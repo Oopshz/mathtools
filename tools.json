@@ -282,16 +282,6 @@
       ],
       "icon": "🥜",
       "kind": "single"
-    },
-    {
-      "name": "admin",
-      "desc": "管理后台 · 工具站",
-      "url": "admin.html",
-      "tags": [
-        "未分类"
-      ],
-      "icon": "🧰",
-      "kind": "single"
     }
   ]
 }

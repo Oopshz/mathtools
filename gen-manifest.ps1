@@ -79,7 +79,8 @@ foreach ($d in Get-ChildItem -LiteralPath $Root -Directory) {
 # ---- 2) 根目录单文件工具（按内容去重）----
 foreach ($f in Get-ChildItem -LiteralPath $Root -File) {
   if ($f.Extension -notmatch '^\.html?$') { continue }
-  if ($f.Name.ToLower() -eq "index.html") { continue }
+  # 站点自身的页面不算工具
+  if (@("index.html","admin.html") -contains $f.Name.ToLower()) { continue }
 
   $hash = (Get-FileHash -LiteralPath $f.FullName -Algorithm MD5).Hash
   if ($seenHash.ContainsKey($hash)) {

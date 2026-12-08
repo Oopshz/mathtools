@@ -67,7 +67,7 @@ for (const d of dirs) {
 
 // 2) 根目录单文件工具（按内容去重）
 const files = fs.readdirSync(ROOT, { withFileTypes: true })
-  .filter((f) => f.isFile() && /\.html?$/i.test(f.name) && f.name.toLowerCase() !== "index.html");
+  .filter((f) => f.isFile() && /\.html?$/i.test(f.name) && !["index.html", "admin.html"].includes(f.name.toLowerCase()));
 
 for (const f of files) {
   const full = path.join(ROOT, f.name);
