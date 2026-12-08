@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>两位数计数器出题器 (双面全局去重版)</title>
+    <style>
+        /* 基础样式 */
+        body {
+            font-family: '楷体', 'KaiTi', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #e0e0e0;
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+            min-height: 100vh;
+            gap: 30px; 
+            padding-bottom: 50px;
+        }
+
+        /* 控制台样式（打印时隐藏） */
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .range-inputs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .range-inputs input {
+            width: 60px;
+            padding: 6px;
+            font-size: 16px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        button {
+            padding: 8px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        /* 横版 A4 纸张容器 */
+        .a4-landscape {
+            width: 1122px; /* 约 297mm */
+            height: 793px; /* 约 210mm */
+            background-color: white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            display: flex;
+            box-sizing: border-box;
+            position: relative; 
+            margin-top: 80px; 
+        }
+        
+        .a4-landscape:nth-of-type(3) { 
+            margin-top: 0;
+        }
+
+        /* 左右半页 */
+        .half-page {
+            width: 50%;
+            height: 100%;
+            padding: 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 左侧半页裁剪虚线 */
+        .half-page.left {
+            border-right: 2px dashed #666;
+        }
+
+        /* 表头信息 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end; 
+            font-size: 28px; 
+            line-height: 1;
+            font-weight: bold;
+            color: #333;
+            height: 42px; 
+            margin-bottom: 10px; 
+            padding: 0 10px;
+        }
+        
+        .header span {
+            display: inline-block;
+            border-bottom: 2.5px solid #333; 
+            width: 140px; 
+            margin-left: 15px;
+            margin-bottom: 4px; 
+        }
+
+        /* 答题区网格：4列3行 */
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px 5px;
+            flex: 1; 
+        }
+
+        /* 单个题目卡片 */
+        .question-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end; 
+            page-break-inside: avoid;
+            position: relative;
+            padding-bottom: 5px;
+        }
+
+        /* 计数器区域 */
+        .abacus {
+            position: relative;
+            width: 85px;
+            height: 160px; 
+            display: flex;
+        }
+
+        /* 计数器中间的竖线 */
+        .rod {
+            position: absolute;
+            bottom: 40px; 
+            width: 2.5px; 
+            height: 120px; 
+            background-color: #333;
+            z-index: 1;
+        }
+        .rod.left { left: 21.25px; }
+        .rod.right { left: 63.75px; }
+
+        /* 珠子容器 */
+        .beads-container {
+            position: absolute;
+            bottom: 40px; 
+            width: 85px;
+            display: flex;
+            flex-direction: column-reverse; 
+            align-items: center;
+            z-index: 2; 
+        }
+        .beads-container.left { left: 21.25px; transform: translateX(-50%); }
+        .beads-container.right { left: 63.75px; transform: translateX(-50%); }
+
+        /* 珠子样式 */
+        .bead {
+            width: 24px;
+            height: 12px;
+            background-color: #7a7a7a;
+            border: 1px solid #555;
+            border-radius: 50%;
+            margin-top: 1px; 
+            box-shadow: inset -1px -1px 2px rgba(0,0,0,0.3), inset 1px 1px 2px rgba(255,255,255,0.5);
+        }
+
+        /* 底部文字区 */
+        .labels {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40px; 
+            border: 2.5px solid #333; 
+            display: flex;
+            background-color: white;
+            box-sizing: border-box;
+            border-radius: 3px; 
+            overflow: hidden; 
+        }
+        .label-item {
+            width: 50%;
+            text-align: center;
+            line-height: 34px; 
+            font-size: 18px; 
+            font-weight: bold; 
+            color: #333;
+        }
+        .label-item.left { border-right: 2px solid #333; } 
+
+        /* 作答区：填数框 */
+        .input-boxes {
+            display: flex;
+            width: 85px; 
+            justify-content: space-around; 
+            margin-top: 8px;
+        }
+        .box {
+            width: 36px;  
+            height: 36px; 
+            border: 2px solid #333; 
+            border-radius: 3px;
+            box-sizing: border-box;
+        }
+
+        /* 作答区：给定数字 */
+        .given-number {
+            display: flex;
+            width: 85px; 
+            margin-top: 8px;
+            line-height: 36px;
+        }
+        .digit-col {
+            width: 50%;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* 打印专属样式 */
+        @media print {
+            body { 
+                background: white; 
+                display: block; 
+                min-height: auto; 
+                padding: 0;
+                margin: 0;
+            }
+            .controls { display: none; }
+            
+            .a4-landscape { 
+                box-shadow: none; 
+                margin: 0 !important; 
+                width: 100vw; 
+                height: 100vh; 
+                page-break-after: always;
+                overflow: hidden; 
+            }
+            
+            .a4-landscape:last-of-type {
+                page-break-after: auto;
+            }
+
+            @page { 
+                size: A4 landscape; 
+                margin: 0; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <div class="range-inputs">
+            <label>数字范围：</label>
+            <input type="number" id="minNum" value="1" min="1" max="99">
+            <span>~</span>
+            <input type="number" id="maxNum" value="99" min="1" max="99">
+        </div>
+        <button onclick="generatePaper()">生成新题目 (双面全局去重)</button>
+    </div>
+
+    <!-- 第一页（正卷） -->
+    <div class="a4-landscape">
+        <div class="half-page left">
+            <div class="header">
+                <div>姓名：<span></span></div>
+                <div>班级：<span></span></div>
+            </div>
+            <div class="questions-grid" id="grid-left-1"></div>
+        </div>
+        <div class="half-page right">
+            <div class="header">
+                <div>姓名：<span></span></div>
+                <div>班级：<span></span></div>
+            </div>
+            <div class="questions-grid" id="grid-right-1"></div>
+        </div>
+    </div>
+
+    <!-- 第二页（反卷） -->
+    <div class="a4-landscape">
+        <div class="half-page left">
+            <div class="questions-grid" id="grid-left-2"></div>
+        </div>
+        <div class="half-page right">
+            <div class="questions-grid" id="grid-right-2"></div>
+        </div>
+    </div>
+
+    <script>
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function createBeads(count) {
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                html += '<div class="bead"></div>';
+            }
+            return html;
+        }
+
+        function createQuestion(num, type) {
+            let tens = Math.floor(num / 10);
+            let units = num % 10;
+
+            let cardHtml = '<div class="question-card">';
+            cardHtml += '<div class="abacus">';
+            cardHtml += '<div class="rod left"></div>';
+            cardHtml += '<div class="rod right"></div>';
+
+            if (type === 0) {
+                cardHtml += `<div class="beads-container left">${createBeads(tens)}</div>`;
+                cardHtml += `<div class="beads-container right">${createBeads(units)}</div>`;
+            }
+
+            cardHtml += '<div class="labels">';
+            cardHtml += '<div class="label-item left">十位</div>';
+            cardHtml += '<div class="label-item right">个位</div>';
+            cardHtml += '</div>';
+            cardHtml += '</div>'; 
+
+            if (type === 0) {
+                cardHtml += '<div class="input-boxes"><div class="box"></div><div class="box"></div></div>';
+            } else {
+                let tensDigit = num >= 10 ? tens : '';
+                let unitsDigit = units;
+                cardHtml += `<div class="given-number">
+                                <div class="digit-col">${tensDigit}</div>
+                                <div class="digit-col">${unitsDigit}</div>
+                             </div>`;
+            }
+            cardHtml += '</div>';
+            return cardHtml;
+        }
+
+        // 洗牌算法 (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generatePaper() {
+            let min = parseInt(document.getElementById('minNum').value) || 1;
+            let max = parseInt(document.getElementById('maxNum').value) || 99;
+
+            if (min < 1) min = 1;
+            if (max > 99) max = 99;
+            if (min > max) {
+                let temp = min; min = max; max = temp;
+                document.getElementById('minNum').value = min;
+                document.getElementById('maxNum').value = max;
+            }
+
+            let allPossibleQuestions = [];
+            for (let i = min; i <= max; i++) {
+                allPossibleQuestions.push({ num: i, type: 0 });
+                allPossibleQuestions.push({ num: i, type: 1 });
+            }
+
+            shuffleArray(allPossibleQuestions);
+
+            let totalNeeded = 24; 
+            let selectedQuestions = [];
+            
+            for (let i = 0; i < totalNeeded; i++) {
+                let index = i % allPossibleQuestions.length;
+                selectedQuestions.push(allPossibleQuestions[index]);
+            }
+
+            let page1Html = [];
+            for (let i = 0; i < 12; i++) {
+                let q = selectedQuestions[i];
+                page1Html.push(createQuestion(q.num, q.type));
+            }
+            page1Html = page1Html.join('');
+
+            let page2Html = [];
+            for (let i = 12; i < 24; i++) {
+                let q = selectedQuestions[i];
+                page2Html.push(createQuestion(q.num, q.type));
+            }
+            page2Html = page2Html.join('');
+
+            document.getElementById('grid-left-1').innerHTML = page1Html;
+            document.getElementById('grid-right-1').innerHTML = page1Html;
+
+            document.getElementById('grid-left-2').innerHTML = page2Html;
+            document.getElementById('grid-right-2').innerHTML = page2Html;
+        }
+
+        window.onload = generatePaper;
+    </script>
+</body>
+</html>

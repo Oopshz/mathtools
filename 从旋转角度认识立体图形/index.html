@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<title></title>
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="viewport" />
+	<script src='js/jquery.min.js'></script>
+	<script src='js/config.js'></script>
+	<script src='js/html2canvas.min.js'></script>
+	<style>
+		html {
+			padding: 0;
+			margin: 0;
+			overflow: hidden;
+		}
+
+		body {
+			width: 100%;
+			height: 100%;
+			padding: 0;
+			margin: 0;
+			overflow: hidden;
+		}
+
+		@media screen and (orientation:portrait) {
+
+			/*竖屏样式*/
+			body {
+				transform-origin: 0 0;
+				transform: rotateZ(90deg) translateY(-100%);
+			}
+		}
+
+		#logo_div {
+			background-repeat: no-repeat;
+			background-image: url(icon/logo.png);
+			background-size: auto 100%;
+		}
+
+		#tool_name_area {
+			position: absolute;
+			left: 0;
+			text-align: center;
+			font-size: 30px;
+			color: #ffffff;
+			font-family: 方正黑体,黑体,Microsoft YaHei;
+			font-weight: bold;
+		}
+
+		#titlebar{
+			display: flex;
+			background-image: linear-gradient(#00aac3, #009cb5);
+		}
+	</style>
+
+</head>
+
+<body>
+	<script>
+		const WIDTH_SCALE = 1;
+		var screenWidth = window.innerWidth;
+		var screenHeight = window.innerHeight;
+		var os = function () {
+			var ua = navigator.userAgent,
+				isWindowsPhone = /(?:Windows Phone)/.test(ua),
+				isSymbian = /(?:SymbianOS)/.test(ua) || isWindowsPhone,
+				isAndroid = /(?:Android)/.test(ua),
+				isFireFox = /(?:Firefox)/.test(ua),
+				isChrome = /(?:Chrome|CriOS)/.test(ua),
+				isTablet = /(?:iPad|PlayBook)/.test(ua) || (isAndroid && !/(?:Mobile)/.test(ua)) || (isFireFox && /(?:Tablet)/.test(ua)),
+				isPhone = /(?:iPhone)/.test(ua) && !isTablet,
+				isiPad = ua.indexOf("iPad") != -1,
+				isPc = !isPhone && !isAndroid && !isSymbian && !isiPad;
+
+			return {
+				isiPad: isiPad,
+				isTablet: isTablet,
+				isPhone: isPhone,
+				isAndroid: isAndroid,
+				isPc: isPc
+			};
+		}();
+
+		window.onload = function () {
+			document.title = toolConfig.toolName;
+			$('#tool_name_area').html(toolConfig.toolName);
+			//Pad
+			if (os.isTablet) {
+				document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no');
+			}
+			resize();
+			window.addEventListener("resize", resize)
+
+		};
+		function resize() {
+			var body = document.getElementsByTagName('body')[0];
+			var html = document.getElementsByTagName('html')[0];
+			var width = html.clientWidth;
+			var height = html.clientHeight;
+			var max = width > height ? width : height;
+			var min = width > height ? height : width;
+			body.style.width = max + "px";
+			body.style.height = min + "px";
+			screenWidth = max;
+			screenHeight = min;
+			var scale = Math.min(width,height)*8/6000;
+			if (max == width && os.isiPad) {
+				screenHeight -= 60 * scale;
+				$('#operateArea').css({
+					bottom: 60 * scale + 'px'
+				})
+			}
+
+
+			//顶层title   
+			$('#titlebar').css({
+				width: screenWidth + 'px',
+				height: 60 * scale + 'px'
+			})
+
+
+			$('#conclusionImg').css({
+				width: 50 * scale + 'px',
+				height: 50 * scale + 'px'
+			})
+
+			$('#saveImg').css({
+				width: 50 * scale + 'px',
+				height: 50 * scale + 'px'
+			})
+
+			$('#resetImg').css({
+				width: 50 * scale + 'px',
+				height: 50 * scale + 'px'
+			})
+
+			var logoHeight = parseInt(40 * scale);
+			$('#logo_div').css({
+				width: 1126 * (logoHeight / 120) + 'px',
+				height: logoHeight + 'px',
+				'margin-left': 10 * scale + 'px',
+				'margin-top': 10 * scale + 'px'
+			});
+
+			$('#show_content').css({
+				width: screenWidth + 'px',
+				height: screenHeight - $('#titlebar').height() + 'px'
+			})
+
+
+			$('#content_iframe').css({
+				width: $('#show_content').width() + 'px',
+				height: $('#show_content').height() + 'px'
+			})
+
+
+			$('#tool_name_area').css({
+				"width": screenWidth + 'px',
+				"line-height": 60 * scale + 'px',
+				"font-size": 36 * scale + 'px',
+				"font-weight": 'bold',
+			});
+
+			if (toolConfig.type == 2) {
+				$('#resetdiv').css({
+					"right": 34 * scale + 'px'
+				})
+			} else {
+				$('#resetdiv').css({
+					"right": 105 * scale + 'px'
+				})
+			}
+			document.getElementById('content_iframe').src = 'main.html';
+		}
+
+		function reset() {
+			closeconclusion();
+			document.getElementById('content_iframe').src = 'main.html';
+		}
+	</script>
+
+	<div id="titlebar" >
+		<div id="logo_div">
+		</div>
+
+		<div id="tool_name_area">
+
+		</div>
+	</div>
+	<div id="show_content">
+		<iframe frameborder="0" id="content_iframe">
+			您的浏览器不支持iframe，请升级
+		</iframe>
+	</div>
+
+
+</body>
+
+</html>

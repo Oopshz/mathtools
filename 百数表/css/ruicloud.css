@@ -1,0 +1,122 @@
+.dialoginfo {
+    width: 100vw;
+    height: 10vh;
+    border-radius: 1vh;
+    position: fixed;
+    top: 5%;
+    z-index: 999999;
+    text-align: center;
+    font-family: æ–¹æ­£é»‘ä½“,é»‘ä½“,MicrosoftÂ YaHei;
+    font-size: 4vh;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+}
+
+.dialogInner {
+    border-radius: 1vh;
+    padding: 2vh;
+    background:white;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+}
+
+.dialogerror {
+    color: #ff4d4f;
+    box-shadow: 0.2vh 0.2vh 0.5vh #dd9495 ,
+    -0.2vh -0.2vh 0.5vh #dd9495;
+}
+.dialogwarning {
+    color: #faad14;
+    box-shadow: 0.2vh 0.2vh 0.5vh #e0bc72,
+    -0.2vh -0.2vh 0.5vh #e0bc72;
+}
+.dialogsuccess {
+    color: #52c41a;
+    box-shadow: 0.2vh 0.2vh 0.5vh #b1eb94,
+    -0.2vh -0.2vh 0.5vh #b1eb94;
+}
+
+.dialoginfo img{
+    display: inline-block;
+    width: 5vh;
+    height: 5vh;
+    margin-right: 2vh;
+}
+
+button[class*=keyboardactive] {
+    background-color: #ffad49;
+    box-shadow: #f29c33 0.2vh 0.2vh 0.5vh inset,
+        #f29c33 -0.2vh -0.2vh 0.5vh inset;
+    border-radius: 1vh;
+    color: white;
+    outline: none;
+    border: none;
+}
+
+.keyboardshow {
+    background-color: #43c7cb;
+    box-shadow: #08abb1 0.2vh 0.2vh 0.5vh inset,
+        #08abb1 -0.2vh -0.2vh 0.5vh inset;
+    border-radius: 1vh;
+    color: white;
+    cursor: pointer;
+    width: 22vh;
+    height: 11.5vh;
+    font-size: 9vh;
+    margin-left: 2%;
+    margin-bottom: 1.5vh;
+    margin-top: 1.5vh;
+    font-family: æ–¹æ­£é»‘ä½“,é»‘ä½“,MicrosoftÂ YaHei;
+    outline: none;
+    border: none;
+}
+
+
+.keyboardnumber {
+    background-color: #fff8ef;
+    display: none;
+    width: 31vh;
+    border-collapse: collapse;
+    border: 0.2vh solid #f04310;
+    padding: 0.5vh;
+    font-family: æ–¹æ­£é»‘ä½“,é»‘ä½“,MicrosoftÂ YaHei;
+    -moz-border-radius: 0.5vh;
+    -webkit-border-radius: 0.5vh;
+    border-radius: 0.5vh;
+    -moz-box-shadow: 0 0 0.5vh #999;
+    -webkit-box-shadow: 0 0 0.5vh #999;
+    box-shadow: 0 0 0.5vh #999
+}
+
+.keyboardnumber table {
+    color: white;
+}
+
+.keyboardnumber tr {
+    height: 10vh;
+}
+
+.keyboardnumber td {
+    font-family: æ–¹æ­£é»‘ä½“,é»‘ä½“,MicrosoftÂ YaHei;
+    width: 10vh;
+    text-align: center;
+    border: #fff8ef 0.2vh solid;
+    border-radius: 1vh;
+    background: linear-gradient(#ffb151, #ff9f3e);
+    font-size: 4vh;
+}
+
+.keyboardnumber td:hover {
+    background: linear-gradient(#fcce6d, #ef9223);
+    cursor: pointer;
+}
+
+#keyboardnumberDiv {
+    position: absolute;
+}

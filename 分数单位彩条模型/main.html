@@ -1,0 +1,210 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<!DOCTYPE html>
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <script src="./js/tool.js"></script>
+    <title>分数片</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        body {
+            background-color: #f3eadc;
+            overflow: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        
+        #canvasBgView {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            position: relative;
+            background-image: radial-gradient(#0f5969, #102f3a);
+        }
+        
+        #operationDiv {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            background-color: #009cb5;
+            z-index: 1000;
+            width: 100%;
+            height: 11%;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            align-content: center;
+        }
+        
+        #clearBtn {
+            background: url("./img/clear.png");
+            background-size: 100% 100%;
+            width: 16.9vh;
+            height: 8vh;
+            outline: none;
+            border: none;
+        }
+        
+        #typeDiv {
+            height: 8vh;
+            width: 37vh;
+            line-height: 8vh;
+            background-color: #d5eef8;
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            font-weight: bold;
+            font-size: 3vh;
+            /* border-radius: 4vh;*/
+            margin: 0 2vh;
+            background: url("./img/dragBgDiv.png");
+            background-size: 100% auto;
+            /* color: #0091a7; */
+        }
+        
+        #typeDiv>div {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            align-content: center;
+        }
+        
+        #typeDiv button {
+            margin-left: 0.5vh;
+            height: 5vh;
+            width: 9.13vh;
+            outline: none;
+            border: none;
+        }
+        
+        #pieceBtn0 {
+            margin-right: 0.6vh;
+            background: url("./img/dragBtn1.png");
+            background-size: 100% auto;
+        }
+        
+        #pieceBtn0[class=selected] {
+            background: url("./img/dragBtn1s.png");
+            background-size: 100% auto;
+        }
+        
+        #pieceBtn1 {
+            margin-right: 2vh;
+            background: url("./img/dragBtn2.png");
+            background-size: 100% auto;
+        }
+        
+        #pieceBtn1[class=selected] {
+            background: url("./img/dragBtn2s.png");
+            background-size: 100% auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="canvasBgView">
+        <canvas id="bgCanvas"></canvas>
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <img id="trashImg" src="./img/delete.png" style="display: none;" />
+    <img id="trashSelectedImg" src="./img/deletes.png" style="display: none;" />
+    <div id="operationDiv">
+        <div id="typeDiv">
+            <div>
+                <button id="pieceBtn0" onclick="changePieceType(this,0)" class="selected"></button>
+                <button id="pieceBtn1" onclick="changePieceType(this,1)"></button>
+            </div>
+        </div>
+        <button id="clearBtn" onclick="clearCanvas()"></button>
+    </div>
+
+
+    <script type="text/javascript" language="javascript">
+        var toolTitle = "分数片";
+        var bgCanvas = document.getElementById("bgCanvas");
+        var bgContext = bgCanvas.getContext('2d');
+        var canvas = document.getElementById("canvas");
+        var context = canvas.getContext('2d');
+
+        var trashImg = document.getElementById('trashImg');
+        var trashSelectedImg = document.getElementById('trashSelectedImg');
+
+        var screenRatio = getPixelRatio(context);
+        var SCREENWIDTH, SCREENHEIGHT;
+        var startX, startY;
+
+        var barPerWidth, barPerHeight;
+        var bars = new Array();
+        var selectedBarIndex;
+        var selectedBarGroupIndex;
+        var trashX, trashY, trashWidth, trashHeight;
+        var borderWidth;
+        var canvasBgView = document.getElementById("canvasBgView");
+        var canvasLeft, canvasTop;
+        var gridX, gridY, rows, columns;
+        var pieceType = 0;
+        const colors = [
+            '#00a0e9',
+            '#f75541',
+            '#ffa800',
+            '#00cda1',
+            '#9dc51c',
+            '#dd5395',
+            '#b28850',
+            '#f29b76',
+            '#815ca4',
+            '#e0d019',
+            '',
+            '#ffa8ce',
+            '',
+            '',
+            '',
+            '#7f2d00'
+        ];
+        const borderColors = [
+            '#42c4ff',
+            '#ff8475',
+            '#ffbd3e',
+            '#27f3c7',
+            '#b9eb18',
+            '#ff8ec4',
+            '#f1bc75',
+            '#ffccb6',
+            '#a783c9',
+            '#f8ea4a',
+            '',
+            '#ffd4e7',
+            '',
+            '',
+            '',
+            '#9d410f'
+        ]
+
+        var barBox;
+        var girdShow = false;
+
+		function changePieceType(_0x4cdb30,_0x595aa7){if(pieceType!=_0x595aa7){document['getElementById']('pieceBtn'+pieceType)['className']='';pieceType=_0x595aa7;_0x4cdb30['className']='selected';}}function clearCanvas(){bars=[];context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);drawBgCanvas();}function touchdown(_0x325fd4){var _0x325fd4=_0x325fd4||window['event'];_0x325fd4['preventDefault']();if(_0x325fd4['type']['indexOf']('ouch')>-0x1){startX=_0x325fd4['touches'][0x0]['clientX']-canvasLeft;startY=_0x325fd4['touches'][0x0]['clientY']-canvasTop;}else{startX=_0x325fd4['clientX']-canvasLeft;startY=_0x325fd4['clientY']-canvasTop;}startX*=screenRatio;startY*=screenRatio;selectedBarIndex=-0x1;selectedBarGroupIndex=-0x1;for(let _0x4ee2f6=0x0;_0x4ee2f6<bars['length'];_0x4ee2f6++){let _0x4137c6=bars[_0x4ee2f6];if(startX>_0x4137c6['x']&&startY>_0x4137c6['y']&&startX<_0x4137c6['x']+_0x4137c6['width']&&startY<_0x4137c6['y']+barPerHeight){selectedBarIndex=_0x4ee2f6;selectedBarGroupIndex=_0x4137c6['group'];}}if(selectedBarIndex==-0x1){for(let _0x3395af=0x0;_0x3395af<barBox['length'];_0x3395af++){let _0x4f9631=barBox[_0x3395af];if(startX>_0x4f9631['x']&&startY>_0x4f9631['y']&&startX<_0x4f9631['x']+barPerHeight&&startY<_0x4f9631['y']+barPerHeight){if(pieceType==0x0){bars['push']({'type':_0x4f9631['type'],'x':startX-barPerWidth*0.5/_0x4f9631['type']-borderWidth,'y':startY-barPerHeight/0x2-borderWidth,'color':_0x4f9631['color'],'width':barPerWidth/_0x4f9631['type'],'borderColor':_0x4f9631['borderColor'],'group':0x1});selectedBarIndex=bars['length']-0x1;}else{for(let _0x37519a=0x0;_0x37519a<_0x4f9631['type'];_0x37519a++){bars['push']({'type':_0x4f9631['type'],'x':startX-barPerWidth*0.5/_0x4f9631['type']-borderWidth+(_0x37519a+0.5)*_0x4f9631['width'],'y':startY-barPerHeight/0x2-borderWidth,'color':_0x4f9631['color'],'width':barPerWidth/_0x4f9631['type'],'borderColor':_0x4f9631['borderColor'],'group':0x1});}selectedBarGroupIndex=0x1;selectedBarIndex=bars['length']-0x1;}}}}console['log'](selectedBarIndex);if(selectedBarIndex==-0x1&&selectedBarGroupIndex==-0x1){for(let _0x16ba16=0x0;_0x16ba16<bars['length'];_0x16ba16++){if(bars[_0x16ba16]['group']!=-0x1){bars[_0x16ba16]['group']=-0x1;}}}else{drawBgCanvas();let _0x1afe29=bars[selectedBarIndex];context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);if(selectedBarGroupIndex!=-0x1){for(let _0x1aad9e=0x0;_0x1aad9e<bars['length'];_0x1aad9e++){let _0x179a83=bars[_0x1aad9e];if(_0x179a83['group']==selectedBarGroupIndex){drawBar(context,_0x179a83,_0x179a83['x']+_0x179a83['width']*0.5);}}}else{drawBar(context,_0x1afe29,_0x1afe29['x']+_0x1afe29['width']*0.5);}}lastX=startX;lastY=startY;canvas['addEventListener']('touchmove',touchmove);canvas['addEventListener']('touchend',touchup);canvas['addEventListener']('mousemove',touchmove);canvas['addEventListener']('mouseup',touchup);}function touchmove(_0x465eab){var _0x465eab=_0x465eab||window['event'];_0x465eab['preventDefault']();var _0x1cc2e7,_0x5b8506;if(_0x465eab['type']['indexOf']('ouch')>-0x1){_0x1cc2e7=_0x465eab['touches'][0x0]['clientX']-canvasLeft;_0x5b8506=_0x465eab['touches'][0x0]['clientY']-canvasTop;}else{_0x1cc2e7=_0x465eab['clientX']-canvasLeft;_0x5b8506=_0x465eab['clientY']-canvasTop;}_0x1cc2e7*=screenRatio;_0x5b8506*=screenRatio;let _0x294f8c=_0x1cc2e7-lastX;let _0xea03ee=_0x5b8506-lastY;if(selectedBarIndex==-0x1&&selectedBarGroupIndex==-0x1){context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);context['beginPath']();context['strokeStyle']='red';context['lineWidth']=0x2;context['strokeRect'](Math['min'](startX,_0x1cc2e7),Math['min'](startY,_0x5b8506),Math['abs'](_0x1cc2e7-startX),Math['abs'](_0x5b8506-startY));}else{if(selectedBarGroupIndex!=-0x1){context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);for(let _0x35b725=0x0;_0x35b725<bars['length'];_0x35b725++){let _0x3df3=bars[_0x35b725];if(_0x3df3['group']==selectedBarGroupIndex){_0x3df3['x']+=_0x294f8c;_0x3df3['y']+=_0xea03ee;drawBar(context,_0x3df3,_0x3df3['x']+_0x3df3['width']*0.5);}}}else if(selectedBarIndex!=-0x1){let _0x6eb2b5=bars[selectedBarIndex];_0x6eb2b5['x']+=_0x1cc2e7-lastX;_0x6eb2b5['y']+=_0x5b8506-lastY;context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);drawBar(context,_0x6eb2b5,_0x6eb2b5['x']+_0x6eb2b5['width']*0.5);}context['fill']();if(_0x1cc2e7>trashX&&_0x5b8506>trashY&&_0x1cc2e7<trashX+trashWidth&&_0x5b8506<trashY+trashHeight){bgContext['drawImage'](trashSelectedImg,trashX,trashY,trashWidth,trashHeight);}else{bgContext['drawImage'](trashImg,trashX,trashY,trashWidth,trashHeight);}}lastX=_0x1cc2e7;lastY=_0x5b8506;}function touchup(_0x5ef924){var _0x5ef924=_0x5ef924||window['event'];_0x5ef924['preventDefault']();var _0x5c9bbb,_0x306299;if(_0x5ef924['type']['indexOf']('ouch')>-0x1){_0x5c9bbb=_0x5ef924['changedTouches'][0x0]['clientX']-canvasLeft;_0x306299=_0x5ef924['changedTouches'][0x0]['clientY']-canvasTop;}else{_0x5c9bbb=_0x5ef924['clientX']-canvasLeft;_0x306299=_0x5ef924['clientY']-canvasTop;}_0x5c9bbb*=screenRatio;_0x306299*=screenRatio;if(selectedBarIndex==-0x1&&selectedBarGroupIndex==-0x1){context['beginPath']();context['fillStyle']='transparent';context['lineWidth']=0x2;context['rect'](Math['min'](startX,_0x5c9bbb),Math['min'](startY,_0x306299),Math['abs'](_0x5c9bbb-startX),Math['abs'](_0x306299-startY));context['fill']();let _0x472bb9=![];for(let _0x2ddd64=0x0;_0x2ddd64<bars['length'];_0x2ddd64++){let _0x43bf26=bars[_0x2ddd64];if(context['isPointInPath'](_0x43bf26['x']+_0x43bf26['width']/0x2,_0x43bf26['y']+barPerHeight/0x2)){_0x43bf26['group']=0x2;_0x472bb9=!![];}else{_0x43bf26['group']=-0x1;}}selectedBarGroupIndex=0x2;}else if(_0x5c9bbb>trashX&&_0x306299>trashY&&_0x5c9bbb<trashX+trashWidth&&_0x306299<trashY+trashHeight){if(selectedBarGroupIndex!=-0x1){for(let _0x4f2139=bars['length']-0x1;_0x4f2139>=0x0;_0x4f2139--){if(bars[_0x4f2139]['group']==selectedBarGroupIndex||_0x4f2139==selectedBarIndex){bars['splice'](_0x4f2139,0x1);}}}else{bars['splice'](selectedBarIndex,0x1);}context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);}else if(selectedBarGroupIndex!=-0x1||selectedBarIndex!=-0x1){var _0x5992dd=-0x1;var _0x290cd3=0x2710;var _0x40729e=0x0,_0x2aa420=0x0;var _0x2921ec;if(selectedBarGroupIndex!=-0x1){_0x2921ec=[selectedBarIndex,bars['length']-bars[selectedBarIndex]['type']];}else{_0x2921ec=[selectedBarIndex];}for(let _0x1864fb=0x0;_0x1864fb<_0x2921ec['length'];_0x1864fb++){let _0x89e4e4=_0x2921ec[_0x1864fb];if(_0x89e4e4<0x0){continue;}var _0x44b64b=bars[_0x89e4e4]['x'],_0x48db2c=bars[_0x89e4e4]['y'];for(let _0x319adf=0x0;_0x319adf<bars['length'];_0x319adf++){let _0x6152=bars[_0x319adf];if(_0x319adf==_0x89e4e4||selectedBarGroupIndex>=0x0&&_0x6152['group']==selectedBarGroupIndex){continue;}for(let _0x5a2a78=0x0;_0x5a2a78<0x4;_0x5a2a78++){let _0x2c9fac,_0x1fdf9a;switch(_0x5a2a78){case 0x0:_0x2c9fac=0x0;_0x1fdf9a=0x0;break;case 0x1:_0x2c9fac=bars[_0x89e4e4]['width'];_0x1fdf9a=0x0;break;case 0x2:_0x2c9fac=0x0;_0x1fdf9a=barPerHeight;break;case 0x3:_0x2c9fac=bars[_0x89e4e4]['width'];_0x1fdf9a=barPerHeight;break;}let _0x596236=_0x44b64b+_0x2c9fac;let _0x4753d9=_0x48db2c+_0x1fdf9a;let _0x16c293=Math['pow'](_0x596236-_0x6152['x'],0x2)+Math['pow'](_0x4753d9-_0x6152['y'],0x2);if(_0x16c293<_0x290cd3){_0x290cd3=_0x16c293;_0x40729e=0x0-_0x2c9fac;_0x2aa420=0x0-_0x1fdf9a;_0x5992dd=_0x319adf;selectedBarIndex=_0x89e4e4;}_0x16c293=Math['pow'](_0x596236-_0x6152['x'],0x2)+Math['pow'](_0x4753d9-_0x6152['y']-barPerHeight,0x2);if(_0x16c293<_0x290cd3){_0x290cd3=_0x16c293;_0x40729e=0x0-_0x2c9fac;_0x2aa420=barPerHeight-_0x1fdf9a;_0x5992dd=_0x319adf;selectedBarIndex=_0x89e4e4;}_0x16c293=Math['pow'](_0x596236-_0x6152['x']-_0x6152['width'],0x2)+Math['pow'](_0x4753d9-_0x6152['y'],0x2);if(_0x16c293<_0x290cd3){_0x290cd3=_0x16c293;_0x40729e=_0x6152['width']-_0x2c9fac;_0x2aa420=0x0-_0x1fdf9a;_0x5992dd=_0x319adf;selectedBarIndex=_0x89e4e4;}_0x16c293=Math['pow'](_0x596236-_0x6152['x']-_0x6152['width'],0x2)+Math['pow'](_0x4753d9-_0x6152['y']-barPerHeight,0x2);if(_0x16c293<_0x290cd3){_0x290cd3=_0x16c293;_0x40729e=_0x6152['width']-_0x2c9fac;_0x2aa420=barPerHeight-_0x1fdf9a;_0x5992dd=_0x319adf;selectedBarIndex=_0x89e4e4;}}}}if(_0x290cd3<0x190){let _0x29b7d1=bars[_0x5992dd]['x']+_0x40729e-bars[selectedBarIndex]['x'];let _0x1d8fa1=bars[_0x5992dd]['y']+_0x2aa420-bars[selectedBarIndex]['y'];for(let _0x916754=0x0;_0x916754<bars['length'];_0x916754++){let _0x5beac4=bars[_0x916754];if(_0x5beac4['group']!=-0x1||selectedBarIndex>=0x0&&_0x916754==selectedBarIndex){_0x5beac4['x']+=_0x29b7d1;_0x5beac4['y']+=_0x1d8fa1;}}}}for(let _0x193bd6=0x0;_0x193bd6<bars['length'];_0x193bd6++){if(bars[_0x193bd6]['group']!=0x2){bars[_0x193bd6]['group']=-0x1;}}selectedBarIndex=-0x1;selectedBarGroupIndex=-0x1;drawBgCanvas();context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);canvas['removeEventListener']('touchmove',touchmove);canvas['removeEventListener']('mousemove',touchmove);canvas['removeEventListener']('touchend',touchup);canvas['removeEventListener']('mouseup',touchup);}function drawBgCanvas(){bgContext['clearRect'](0x0,0x0,bgCanvas['width'],bgCanvas['height']);bgContext['textBaseline']='middle';bgContext['textAlign']='center';bgContext['font']='bold\x20'+barPerHeight*0.3+'px\x20方正黑体,\x20黑体,\x20Microsoft\x20YaHei';bgContext['lineWidth']=0x2;for(let _0x1faa6c=0x0;_0x1faa6c<barBox['length'];_0x1faa6c++){let _0x493d32=barBox[_0x1faa6c];bgContext['beginPath']();bgContext['fillStyle']=_0x493d32['color'];bgContext['strokeStyle']=_0x493d32['borderColor'];bgContext['fillRect'](_0x493d32['x'],_0x493d32['y'],barPerHeight,barPerHeight);bgContext['strokeRect'](_0x493d32['x'],_0x493d32['y'],barPerHeight,barPerHeight);bgContext['fill']();drawFraction(bgContext,_0x493d32['type'],0x1,_0x493d32['x']+barPerHeight/0x2,_0x493d32['y']+barPerHeight*0.5,barPerHeight*0.3,'#ffffff');}for(let _0x1fbc42=0x0;_0x1fbc42<bars['length'];_0x1fbc42++){if(_0x1fbc42==selectedBarIndex){continue;}let _0xea5391=bars[_0x1fbc42];if(selectedBarGroupIndex>=0x0&&_0xea5391['group']==selectedBarGroupIndex){continue;}drawBar(bgContext,_0xea5391,_0xea5391['x']+_0xea5391['width']*0.5);}}function drawFraction(_0x1ca1c0,_0x16bf80,_0x42a011,_0xdb810b,_0x17e7cc,_0x470656,_0x52c173){_0x1ca1c0['beginPath']();_0x1ca1c0['font']='bold\x20'+_0x470656*1.5+'px\x20方正黑体,\x20黑体,\x20Microsoft\x20YaHei';_0x1ca1c0['textBaseline']='middle';_0x1ca1c0['textAlign']='center';_0x1ca1c0['lineCap']='round';_0x1ca1c0['fillStyle']=_0x52c173;_0x1ca1c0['strokeStyle']=_0x52c173;_0x1ca1c0['lineWidth']=_0x470656/0x7;if(_0x16bf80==0x1){_0x1ca1c0['fillText'](_0x16bf80,_0xdb810b,_0x17e7cc);}else{_0x1ca1c0['fillText'](_0x16bf80,_0xdb810b,_0x17e7cc+_0x470656*0.8);_0x1ca1c0['fillText'](_0x42a011,_0xdb810b,_0x17e7cc-_0x470656*0.8);_0x1ca1c0['moveTo'](_0xdb810b-_0x470656*0.7,_0x17e7cc);_0x1ca1c0['lineTo'](_0xdb810b+_0x470656*0.7,_0x17e7cc);}_0x1ca1c0['stroke']();}function drawBar(_0x2f86ac,_0x2649ac,_0x22e6fb){_0x2f86ac['beginPath']();_0x2f86ac['textBaseline']='middle';_0x2f86ac['textAlign']='center';_0x2f86ac['font']='bold\x20'+barPerHeight*0.3+'px\x20Comic\x20Sans\x20MS';_0x2f86ac['lineWidth']=0x2;_0x2f86ac['fillStyle']=_0x2649ac['color'];if(_0x2649ac['group']==0x2){_0x2f86ac['strokeStyle']='red';}else{_0x2f86ac['strokeStyle']=_0x2649ac['borderColor'];}_0x2f86ac['fillRect'](_0x2649ac['x'],_0x2649ac['y'],_0x2649ac['width'],barPerHeight);_0x2f86ac['strokeRect'](_0x2649ac['x'],_0x2649ac['y'],_0x2649ac['width'],barPerHeight);_0x2f86ac['fill']();drawFraction(_0x2f86ac,_0x2649ac['type'],0x1,_0x22e6fb,_0x2649ac['y']+barPerHeight*0.5,barPerHeight*0.3,'#ffffff');}window['onload']=function(){var _0x4516fd='rzya03d1560bb650f06';SCREENWIDTH=document['documentElement']['clientWidth'];SCREENHEIGHT=document['documentElement']['clientHeight'];borderWidth=0x0;canvas['style']['width']=SCREENWIDTH+'px';canvas['style']['height']=SCREENHEIGHT+'px';canvas['width']=Math['round'](SCREENWIDTH*screenRatio);canvas['height']=Math['round'](SCREENHEIGHT*screenRatio);bgCanvas['style']['width']=SCREENWIDTH+'px';bgCanvas['style']['height']=SCREENHEIGHT+'px';bgCanvas['width']=Math['round'](SCREENWIDTH*screenRatio);bgCanvas['height']=Math['round'](SCREENHEIGHT*screenRatio);canvasLeft=0x0;canvasTop=0x0;barPerWidth=Math['floor'](Math['min'](canvas['width']*0.8,(canvas['height']-0xa*screenRatio*0xd)*0.8));barPerHeight=barPerWidth/0xc;barBox=new Array();for(let _0x1b21b2=0x0;_0x1b21b2<0xa;_0x1b21b2++){barBox['push']({'type':_0x1b21b2+0x1,'x':barPerHeight,'y':canvas['height']*0.88-(0xc-_0x1b21b2)*(barPerHeight+0xa*screenRatio),'color':colors[_0x1b21b2],'width':barPerWidth/(_0x1b21b2+0x1),'borderColor':borderColors[_0x1b21b2]});}i=0xb;barBox['push']({'type':i+0x1,'x':barPerHeight,'y':canvas['height']*0.88-0x2*(barPerHeight+0xa*screenRatio),'color':colors[i],'width':barPerWidth/(i+0x1),'borderColor':borderColors[i]});i=0xf;barBox['push']({'type':i+0x1,'x':barPerHeight,'y':canvas['height']*0.88-0x1*(barPerHeight+0xa*screenRatio),'color':colors[i],'width':barPerWidth/(i+0x1),'borderColor':borderColors[i]});trashHeight=canvas['height']*0.08*0.9;trashWidth=trashHeight*0x19a/0x8e;trashX=canvas['width']-trashWidth-0xa*screenRatio;trashY=canvas['height']*0.88-trashHeight-0xa*screenRatio;rows=Math['floor'](canvas['height']/barPerWidth)-0x2;columns=Math['floor'](canvas['width']/barPerWidth)-0x3;gridX=(canvas['width']-barPerWidth*columns)/0x2;gridY=(canvas['height']-barPerWidth*rows)*0.6;drawBgCanvas();canvas['addEventListener']('touchstart',touchdown);canvas['addEventListener']('mousedown',touchdown);};
+
+    </script>
+</body>
+
+</html>

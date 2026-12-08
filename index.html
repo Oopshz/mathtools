@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具站 · Toolbox</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f5f6f8; --panel:#fff; --panel-2:#fafbfd; --line:#e4e7ec; --line-2:#eef0f4;
+  --text:#111418; --muted:#69707d; --brand:#2f6bff; --brand-2:#7c5cff; --brand-soft:#edf2ff;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 10px 28px -14px rgba(16,24,40,.18);
+  --radius:14px; --warn:#c2410c;
+}
+html[data-theme="dark"]{
+  --bg:#0b0e12; --panel:#12171e; --panel-2:#161c24; --line:#232a34; --line-2:#1c232c;
+  --text:#e9edf3; --muted:#8d97a6; --brand:#6890ff; --brand-2:#a78bfa; --brand-soft:#17223c;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 32px -16px rgba(0,0,0,.8); --warn:#fb923c;
+}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--text); min-height:100vh;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(60% 40% at 12% -8%, color-mix(in srgb,var(--brand) 14%, transparent), transparent 70%),
+             radial-gradient(50% 34% at 92% -6%, color-mix(in srgb,var(--brand-2) 12%, transparent), transparent 72%);
+}
+.wrap{width:min(1180px,100% - 40px); margin:0 auto; position:relative; z-index:1}
+a{color:inherit; text-decoration:none}
+button{font:inherit; color:inherit; cursor:pointer; border:0; background:none}
+input,select{font:inherit; color:inherit}
+.hidden{display:none !important}
+.muted{color:var(--muted)}
+
+.top{position:sticky; top:0; z-index:40; backdrop-filter:blur(14px); background:color-mix(in srgb,var(--bg) 78%, transparent); border-bottom:1px solid var(--line-2)}
+.top-in{display:flex; align-items:center; gap:14px; height:60px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; letter-spacing:.2px; flex:0 0 auto}
+.logo{width:26px; height:26px; border-radius:8px; display:grid; place-items:center; color:#fff; font-size:13px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2)); box-shadow:0 4px 12px -4px color-mix(in srgb,var(--brand) 60%, transparent)}
+.search{flex:1 1 auto; position:relative; max-width:520px}
+.search svg{position:absolute; left:11px; top:50%; transform:translateY(-50%); width:16px; height:16px; opacity:.45}
+.search input{width:100%; height:38px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2);
+  padding:0 34px; outline:none; transition:.15s}
+.search input:focus{border-color:color-mix(in srgb,var(--brand) 55%, var(--line)); background:var(--panel);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 14%, transparent)}
+.search kbd{position:absolute; right:9px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--muted);
+  border:1px solid var(--line); border-radius:5px; padding:1px 5px; background:var(--panel)}
+.acts{display:flex; align-items:center; gap:8px; flex:0 0 auto}
+.icon-btn{width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background:var(--panel);
+  display:grid; place-items:center; font-size:15px; transition:.15s}
+.icon-btn:hover{border-color:color-mix(in srgb,var(--brand) 45%, var(--line)); color:var(--brand)}
+.btn{height:36px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:var(--panel);
+  font-weight:600; font-size:13.5px; display:inline-flex; align-items:center; gap:6px; transition:.15s; white-space:nowrap}
+.btn:hover{border-color:color-mix(in srgb,var(--brand) 45%, var(--line))}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2)); border-color:transparent; color:#fff;
+  box-shadow:0 6px 18px -10px color-mix(in srgb,var(--brand) 90%, transparent)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.sm{height:30px; padding:0 10px; font-size:12.5px; border-radius:8px}
+
+main{padding:26px 0 60px}
+.hero{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:18px}
+.hero h1{margin:0 0 4px; font-size:26px; letter-spacing:-.4px}
+.hero p{margin:0; font-size:13.5px}
+.stats{display:flex; gap:8px; flex-wrap:wrap}
+.stat{border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:6px 11px; font-size:12.5px;
+  color:var(--muted); display:flex; align-items:center; gap:6px; box-shadow:var(--shadow)}
+.stat b{color:var(--text); font-weight:650}
+.banner{display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px solid var(--line);
+  background:var(--panel); border-left:3px solid var(--brand); border-radius:10px; padding:10px 14px;
+  font-size:13px; margin-bottom:16px; box-shadow:var(--shadow)}
+.banner.err{border-left-color:var(--warn)}
+.banner .grow{flex:1 1 220px}
+
+.filters{display:flex; align-items:center; gap:12px; margin:0 0 16px; flex-wrap:wrap}
+.chips{display:flex; gap:7px; flex-wrap:wrap; flex:1 1 auto}
+.chip{height:30px; padding:0 11px; border-radius:999px; border:1px solid var(--line); background:var(--panel);
+  font-size:12.5px; color:var(--muted); display:inline-flex; align-items:center; gap:6px; transition:.15s}
+.chip:hover{color:var(--text); border-color:color-mix(in srgb,var(--brand) 40%, var(--line))}
+.chip.on{background:var(--brand-soft); border-color:color-mix(in srgb,var(--brand) 45%, transparent); color:var(--brand); font-weight:600}
+.chip .n{opacity:.6; font-size:11px}
+.sorts{display:flex; gap:8px; align-items:center}
+select.sel{height:32px; border-radius:9px; border:1px solid var(--line); background:var(--panel); padding:0 9px; font-size:12.5px; outline:none}
+
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:14px}
+.card{position:relative; border:1px solid var(--line); background:var(--panel); border-radius:var(--radius);
+  padding:15px 15px 13px; display:flex; flex-direction:column; gap:10px; box-shadow:var(--shadow);
+  transition:transform .18s ease, border-color .18s ease; overflow:hidden}
+.card::after{content:""; position:absolute; inset:0 0 auto; height:2px; opacity:0; transition:.2s;
+  background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+.card:hover{transform:translateY(-3px); border-color:color-mix(in srgb,var(--brand) 34%, var(--line))}
+.card:hover::after{opacity:1}
+.card-h{display:flex; align-items:center; gap:11px}
+.ico{width:40px; height:40px; border-radius:11px; display:grid; place-items:center; font-size:19px; flex:0 0 auto; overflow:hidden;
+  background:linear-gradient(150deg, hsl(var(--h) 92% 96%), hsl(calc(var(--h) + 40) 88% 92%));
+  border:1px solid hsl(var(--h) 60% 88%)}
+html[data-theme="dark"] .ico{background:linear-gradient(150deg, hsl(var(--h) 45% 20%), hsl(calc(var(--h) + 40) 40% 16%));
+  border-color:hsl(var(--h) 30% 26%)}
+.ico img{width:100%; height:100%; object-fit:cover}
+.ico.cjk{font-size:17px; font-weight:700; color:hsl(var(--h) 55% 38%)}
+html[data-theme="dark"] .ico.cjk{color:hsl(var(--h) 70% 78%)}
+.card-t{min-width:0; flex:1 1 auto}
+.card-t h3{margin:0; font-size:14.5px; font-weight:650; letter-spacing:-.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.card-t .sub{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.fav{width:28px; height:28px; border-radius:8px; color:var(--muted); font-size:14px; display:grid; place-items:center; flex:0 0 auto}
+.fav:hover{background:var(--panel-2); color:#eab308}
+.fav.on{color:#eab308}
+.desc{margin:0; font-size:13px; color:var(--muted); line-height:1.5; min-height:39px;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.card-f{display:flex; align-items:center; gap:8px; margin-top:auto; padding-top:2px}
+.tags{display:flex; gap:5px; flex-wrap:wrap; flex:1 1 auto; min-width:0}
+.tag{font-size:11px; color:var(--muted); background:var(--panel-2); border:1px solid var(--line-2);
+  border-radius:6px; padding:1px 6px; white-space:nowrap}
+.card-acts{display:flex; gap:6px; flex:0 0 auto}
+
+.sk{border:1px solid var(--line); background:var(--panel); border-radius:var(--radius); padding:15px; box-shadow:var(--shadow)}
+.sk i{display:block; border-radius:6px; background:linear-gradient(90deg,var(--line-2),var(--line),var(--line-2));
+  background-size:200% 100%; animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.sk .l1{width:40px; height:40px; border-radius:11px; margin-bottom:12px}
+.sk .l2{width:62%; height:12px; margin-bottom:8px}
+.sk .l3{width:100%; height:10px; margin-bottom:6px}
+.sk .l4{width:78%; height:10px}
+
+.empty{border:1px dashed var(--line); border-radius:var(--radius); padding:52px 20px; text-align:center; color:var(--muted); background:var(--panel-2)}
+.empty .big{font-size:30px; margin-bottom:10px; opacity:.5}
+.empty b{display:block; color:var(--text); font-size:15px; margin-bottom:4px}
+
+footer{border-top:1px solid var(--line-2); padding:18px 0 34px; color:var(--muted); font-size:12.5px}
+footer .wrap{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+
+.modal{position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:20px;
+  background:color-mix(in srgb,#0a0d12 52%, transparent); backdrop-filter:blur(4px)}
+.sheet{width:min(560px,100%); max-height:88vh; overflow:auto; background:var(--panel); border:1px solid var(--line);
+  border-radius:18px; box-shadow:0 30px 80px -30px rgba(0,0,0,.55); animation:pop .18s ease}
+@keyframes pop{from{transform:translateY(8px) scale(.99); opacity:0}}
+.sheet-h{display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-bottom:1px solid var(--line-2)}
+.sheet-h h2{margin:0; font-size:16px}
+.sheet-b{padding:16px 18px; display:flex; flex-direction:column; gap:13px}
+.sheet-f{padding:14px 18px 18px; display:flex; gap:8px; justify-content:flex-end; border-top:1px solid var(--line-2)}
+.field{display:flex; flex-direction:column; gap:6px}
+.field label{font-size:12.5px; font-weight:600}
+.field .hint{font-size:11.5px; color:var(--muted); font-weight:400}
+.field input,.field select{height:38px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2);
+  padding:0 11px; outline:none; transition:.15s; width:100%}
+.field input:focus,.field select:focus{border-color:color-mix(in srgb,var(--brand) 55%, var(--line));
+  background:var(--panel); box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 13%, transparent)}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+details.schema{border:1px solid var(--line-2); border-radius:10px; padding:9px 11px; background:var(--panel-2)}
+details.schema summary{font-size:12.5px; font-weight:600; cursor:pointer; color:var(--muted)}
+details.schema pre{margin:9px 0 0; font-size:11.5px; line-height:1.5; overflow:auto; color:var(--muted);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+.toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,14px); z-index:80; opacity:0; pointer-events:none;
+  background:var(--text); color:var(--bg); font-size:13px; padding:9px 15px; border-radius:10px; transition:.2s;
+  box-shadow:0 14px 40px -14px rgba(0,0,0,.6)}
+.toast.on{opacity:1; transform:translate(-50%,0)}
+
+@media(max-width:720px){
+  .top-in{height:auto; padding:10px 0; flex-wrap:wrap}
+  .search{order:3; flex-basis:100%; max-width:none}
+  .acts{margin-left:auto}
+  .hero h1{font-size:22px}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./"><span class="logo">◧</span><span id="brandName">工具箱</span></a>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" placeholder="搜索工具名称、描述或分类…" autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </div>
+    <div class="acts">
+      <button id="refreshBtn" class="icon-btn" title="重新读取清单 (R)">⟳</button>
+      <button id="themeBtn" class="icon-btn" title="切换深浅色 (T)">◐</button>
+      <button id="settingsBtn" class="btn">⚙ 数据源</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1 id="siteTitle">工具箱</h1>
+      <p id="siteDesc" class="muted">读取清单中的工具集合</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <section class="filters">
+    <div class="chips" id="chips"></div>
+    <div class="sorts">
+      <select id="sortSel" class="sel">
+        <option value="default">默认排序</option>
+        <option value="name">名称 A→Z</option>
+        <option value="fav">收藏优先</option>
+      </select>
+    </div>
+  </section>
+
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty hidden"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span id="footLeft">本工具站 · 纯静态单文件</span>
+    <span id="footRight"></span>
+  </div>
+</footer>
+
+<div id="modal" class="modal hidden">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-h">
+      <h2>数据源设置</h2>
+      <button class="icon-btn" id="closeModal" title="关闭">✕</button>
+    </div>
+    <div class="sheet-b">
+      <div class="field">
+        <label>链接基准 <span class="hint">留空用户名与仓库 = 读取同目录的 tools.json</span></label>
+        <select id="fLink">
+          <option value="relative">相对本站（推荐，本地 / Pages 都可用）</option>
+          <option value="pages">GitHub Pages 绝对地址</option>
+          <option value="githack">raw.githack 预览</option>
+        </select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="fOwner">GitHub 用户名 / 组织</label>
+          <input id="fOwner" placeholder="留空则用本地 tools.json" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="fRepo">仓库名</label>
+          <input id="fRepo" placeholder="tools" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fUrl">或粘贴仓库地址 <span class="hint">自动拆分到上面两栏</span></label>
+        <input id="fUrl" placeholder="https://github.com/owner/repo" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="fBranch">分支 <span class="hint">留空用默认分支</span></label>
+          <input id="fBranch" placeholder="main" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="fRoot">工具根目录 <span class="hint">仓库模式生效</span></label>
+          <input id="fRoot" placeholder="留空 = 仓库根" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fMode">识别方式 <span class="hint">仓库模式下生效</span></label>
+        <select id="fMode">
+          <option value="auto">自动（清单 → 目录扫描 → README）</option>
+          <option value="manifest">只读 tools.json 清单</option>
+          <option value="scan">扫描目录里的 index.html</option>
+          <option value="readme">解析 README 中的 .html 链接</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fToken">访问令牌 <span class="hint">可选，仅存本机；私有库或避免限流</span></label>
+        <input id="fToken" type="password" placeholder="ghp_xxx（公开库无需填）" autocomplete="off">
+      </div>
+      <details class="schema">
+        <summary>tools.json 清单格式</summary>
+        <pre>{
+  "title": "我的工具箱",
+  "description": "一句话介绍",
+  "linkBase": "relative",
+  "tools": [
+    {
+      "name": "七巧板",
+      "desc": "拖动拼板认识图形组合",
+      "url": "七巧板/index.html",
+      "tags": ["图形与几何"],
+      "icon": "🧩",
+      "kind": "app"
+    }
+  ]
+}</pre>
+        <div class="hint" style="margin-top:8px">kind：app = 文件夹工具，single = 单文件 HTML；url 可写相对路径或完整链接。</div>
+      </details>
+    </div>
+    <div class="sheet-f">
+      <button class="btn" id="clearCache">清除缓存</button>
+      <button class="btn" id="resetCfg">回到本地模式</button>
+      <button class="btn primary" id="saveCfg">保存并读取</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LS = { cfg: "toolbox:cfg", fav: "toolbox:fav", theme: "toolbox:theme", cache: "toolbox:cache:v1" };
+  var TTL = 10 * 60 * 1000;
+  var DEFAULT_CFG = { owner: "", repo: "", branch: "", root: "", mode: "auto", token: "", link: "relative" };
+  var SKIP = /(^|\/)(node_modules|dist|build|assets|images|img|docs?|\.github|\.git)(\/|$)/i;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function readJSON(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+  function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function trimPath(p) { return String(p || "").replace(/^\/+|\/+$/g, "").replace(/\/{2,}/g, "/"); }
+  function hashHue(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+  function b64utf8(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  function firstChar(s) { return String(s || "?").trim().charAt(0); }
+  function guessIcon(name) {
+    var n = String(name);
+    var map = [
+      [/竖式|加减|除法|乘法|凑十|分成/, "✏️"], [/七巧|拼/, "🧩"], [/角|三角/, "📐"], [/计数|数位|计数器/, "🧮"],
+      [/分数/, "🧱"], [/多边形|方格|图形|视图|立体/, "📐"], [/百数/, "💯"], [/统计/, "📊"],
+      [/骰|可能/, "🎲"], [/钟|时间/, "⏰"], [/规律|消消/, "🎯"], [/游戏|比赛|花生/, "🎮"],
+      [/出题|填空/, "📝"], [/钉板/, "📌"]
+    ];
+    for (var i = 0; i < map.length; i++) if (map[i][0].test(n)) return map[i][1];
+    return "";
+  }
+
+  var cfg = Object.assign({}, DEFAULT_CFG, readJSON(LS.cfg, {}));
+  var favs = new Set(readJSON(LS.fav, []));
+  var state = {
+    tools: [], meta: null, pagesBase: "", branch: "", linkBase: cfg.link || "relative",
+    loading: true, error: null, q: "", tag: "", sort: "default", onlyFav: false, source: "demo"
+  };
+
+  var qs = new URLSearchParams(location.search);
+  if (qs.get("repo")) { var pp = qs.get("repo").split("/"); cfg.owner = pp[0] || ""; cfg.repo = pp[1] || ""; }
+  if (qs.get("root") != null) cfg.root = qs.get("root");
+  if (qs.get("mode")) cfg.mode = qs.get("mode");
+  if (qs.get("link")) state.linkBase = qs.get("link");
+
+  (function initTheme() {
+    var t = localStorage.getItem(LS.theme) || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t;
+  })();
+
+  /* ---------- 链接解析 ---------- */
+  function resolveUrl(u) {
+    if (!u) return "#";
+    if (/^https?:\/\//i.test(u)) return u;
+    var p = trimPath(String(u).replace(/^\.\//, ""));
+    if (state.linkBase === "pages" && state.pagesBase) return state.pagesBase + encodeURI(p);
+    if (state.linkBase === "githack" && cfg.owner && cfg.repo) {
+      return "https://raw.githack.com/" + cfg.owner + "/" + cfg.repo + "/" + (state.branch || "main") + "/" + encodeURI(p);
+    }
+    return encodeURI(p);
+  }
+
+  function normalizeTool(t) {
+    var name = t.name || t.title || "未命名工具";
+    var rawUrl = t.url || t.href || t.path || "";
+    var src = t.source || "";
+    if (!src && cfg.owner && cfg.repo && rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+      src = "https://github.com/" + cfg.owner + "/" + cfg.repo + "/blob/" + (state.branch || "main") + "/" + trimPath(rawUrl);
+    }
+    return {
+      name: name,
+      desc: t.desc || t.description || "",
+      tags: Array.isArray(t.tags) ? t.tags.slice(0, 4) : [],
+      icon: t.icon || guessIcon(name),
+      thumb: t.thumb || t.image || "",
+      kind: t.kind === "single" ? "single" : "app",
+      raw: rawUrl,
+      url: resolveUrl(rawUrl),
+      source: src
+    };
+  }
+
+  function applyManifest(j) {
+    var arr = Array.isArray(j) ? j : (j.tools || []);
+    if (!Array.isArray(arr)) arr = [];
+    state.tools = arr.map(normalizeTool);
+    return {
+      title: (Array.isArray(j) ? "" : j.title) || "",
+      desc: (Array.isArray(j) ? "" : j.description) || "",
+      linkBase: (Array.isArray(j) ? "" : j.linkBase) || ""
+    };
+  }
+
+  /* ---------- 本地模式：读同目录 tools.json ---------- */
+  function loadLocal(force) {
+    state.loading = true; state.error = null;
+    if (cfg.owner && cfg.repo) state.pagesBase = "https://" + cfg.owner + ".github.io/" + cfg.repo + "/";
+    return fetch("./tools.json" + (force ? "?t=" + Date.now() : ""), { cache: "no-cache" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        var head = applyManifest(j);
+        if (head.linkBase && !qs.get("link")) {
+          state.linkBase = head.linkBase;
+          state.tools = state.tools.map(function (t) { var c = Object.assign({}, t); c.url = resolveUrl(t.raw); return c; });
+        }
+        state.source = "local";
+        state.meta = { title: head.title || "我的工具箱", desc: head.desc || "", local: true };
+        state.loading = false;
+        render();
+        setBanner({ type: "info", text: "本地清单模式 · ./tools.json · " + state.tools.length + " 个工具。想直读 GitHub 仓库，点右上角「数据源」。", action: null });
+        return true;
+      })
+      .catch(function (e) {
+        state.loading = false;
+        var hint = location.protocol === "file:"
+          ? "浏览器禁止 file:// 读取 ./tools.json。起个本地服务（npx serve .）或部署到 GitHub Pages，就能真实加载。"
+          : "没找到 ./tools.json（" + e.message + "）。放到站点根目录，或点「去设置」填 GitHub 仓库。";
+        renderDemo();
+        setBanner({ type: "warn", text: hint, action: "openSettings" });
+        return false;
+      });
+  }
+
+  /* ---------- 远程模式：GitHub API ---------- */
+  function gh(path) {
+    var headers = { Accept: "application/vnd.github+json" };
+    if (cfg.token) headers.Authorization = "Bearer " + cfg.token;
+    return fetch("https://api.github.com" + path, { headers: headers }).then(function (res) {
+      if (res.status === 404) return null;
+      if (res.status === 403 || res.status === 429) throw new Error("RATE_LIMIT");
+      if (res.status === 401) throw new Error("BAD_TOKEN");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+
+  var strategies = {
+    manifest: function (c, branch) {
+      var p = [trimPath(c.root), "tools.json"].filter(Boolean).join("/");
+      return gh("/repos/" + c.owner + "/" + c.repo + "/contents/" + p + "?ref=" + encodeURIComponent(branch))
+        .then(function (file) {
+          if (!file || !file.content) return { tools: [] };
+          var j = JSON.parse(b64utf8(file.content));
+          var arr = Array.isArray(j) ? j : (j.tools || []);
+          return {
+            tools: Array.isArray(arr) ? arr : [],
+            header: { title: (Array.isArray(j) ? "" : j.title) || "", desc: (Array.isArray(j) ? "" : j.description) || "" }
+          };
+        })
+        .catch(function (e) { if (e.message === "RATE_LIMIT" || e.message === "BAD_TOKEN") throw e; return { tools: [] }; });
+    },
+
+    scan: function (c, branch) {
+      return gh("/repos/" + c.owner + "/" + c.repo + "/git/trees/" + encodeURIComponent(branch) + "?recursive=1")
+        .then(function (tree) {
+          if (!tree || !tree.tree) return { tools: [] };
+          var root = trimPath(c.root);
+          var blobs = tree.tree.filter(function (n) { return n.type === "blob"; });
+          var inRoot = blobs.filter(function (n) { return !root || n.path.indexOf(root + "/") === 0; });
+          var out = [], seenSha = {}, seenDir = {};
+
+          inRoot.forEach(function (n) {
+            var m = n.path.match(/^(.*?)\/index\.html?$/i);
+            if (!m) return;
+            var dir = m[1];
+            var rel = root ? dir.slice(root.length + 1) : dir;
+            if (!rel || SKIP.test(rel) || seenDir[rel]) return;
+            seenDir[rel] = 1;
+            var segs = rel.split("/");
+            out.push({ name: segs[segs.length - 1], desc: "", url: dir + "/index.html", tags: segs.length > 1 ? [segs[0]] : [], kind: "app" });
+          });
+
+          inRoot.forEach(function (n) {
+            if (!/\.html?$/i.test(n.path) || /\/index\.html?$/i.test(n.path)) return;
+            if (SKIP.test(n.path) || seenSha[n.sha]) return;
+            seenSha[n.sha] = 1;
+            out.push({ name: n.path.split("/").pop().replace(/\.html?$/i, ""), desc: "", url: n.path, tags: [], kind: "single" });
+          });
+
+          return { tools: out };
+        })
+        .catch(function (e) { if (e.message === "RATE_LIMIT" || e.message === "BAD_TOKEN") throw e; return { tools: [] }; });
+    },
+
+    readme: function (c, branch) {
+      return gh("/repos/" + c.owner + "/" + c.repo + "/readme?ref=" + encodeURIComponent(branch))
+        .then(function (file) {
+          if (!file || !file.content) return { tools: [] };
+          var md = b64utf8(file.content), re = /\[([^\]\n]{2,60})\]\(([^)\s]+\.html?[^)\s]*)\)/g, m, out = [], seen = {};
+          while ((m = re.exec(md))) {
+            if (seen[m[2]]) continue;
+            seen[m[2]] = 1;
+            out.push({ name: m[1], desc: "来自 README", url: m[2], tags: ["readme"], kind: "app" });
+          }
+          return { tools: out.slice(0, 200) };
+        })
+        .catch(function (e) { if (e.message === "RATE_LIMIT" || e.message === "BAD_TOKEN") throw e; return { tools: [] }; });
+    }
+  };
+
+  function discover(c, branch) {
+    var modes = cfg.mode === "auto" ? ["manifest", "scan", "readme"] : [cfg.mode];
+    var i = 0;
+    function step() {
+      if (i >= modes.length) return Promise.resolve({ tools: [] });
+      var m = modes[i++];
+      return Promise.resolve(strategies[m](c, branch)).then(function (r) {
+        if (r && r.tools && r.tools.length) return r;
+        return step();
+      });
+    }
+    return step();
+  }
+
+  function cacheKey() {
+    return [LS.cache, cfg.owner, cfg.repo, cfg.branch || "-", cfg.root || "-", cfg.mode].join("|").toLowerCase();
+  }
+
+  function loadRemote(force) {
+    var ck = cacheKey();
+    if (!force) {
+      var cached = readJSON(ck, null);
+      if (cached && cached.t && Date.now() - cached.t < TTL) {
+        state.tools = cached.tools; state.meta = cached.meta; state.source = "remote";
+        state.pagesBase = cached.meta.pagesBase || ""; state.branch = cached.meta.branch || "";
+        state.loading = false; state.error = null;
+        render(); return Promise.resolve(true);
+      }
+    }
+    state.loading = true; state.error = null;
+    var base = "/repos/" + cfg.owner + "/" + cfg.repo;
+    return gh(base).then(function (repoInfo) {
+      if (!repoInfo) throw new Error("NOT_FOUND");
+      var branch = cfg.branch || repoInfo.default_branch || "main";
+      state.branch = branch;
+      return gh(base + "/pages").catch(function () { return null; }).then(function (pages) {
+        state.pagesBase = pages && pages.html_url
+          ? pages.html_url.replace(/\/$/, "") + "/"
+          : "https://" + cfg.owner + ".github.io/" + cfg.repo + "/";
+        return discover({ owner: cfg.owner, repo: cfg.repo, root: cfg.root }, branch).then(function (r) {
+          state.tools = (r.tools || []).map(normalizeTool);
+          state.meta = {
+            title: (r.header && r.header.title) || repoInfo.name,
+            desc: (r.header && r.header.desc) || repoInfo.description || "",
+            stars: repoInfo.stargazers_count, pushed: repoInfo.pushed_at,
+            branch: branch, pagesBase: state.pagesBase,
+            hasPages: !!(pages && pages.html_url),
+            full: repoInfo.full_name
+          };
+          state.source = "remote"; state.loading = false; state.error = null;
+          writeJSON(ck, { t: Date.now(), tools: state.tools, meta: state.meta });
+          render();
+          if (!state.tools.length) {
+            setBanner({ type: "warn", text: "连上仓库了，但没找到工具。检查「工具根目录」，或改用 tools.json 清单。", action: "openSettings" });
+          }
+          return true;
+        });
+      });
+    }).catch(function (err) {
+      state.loading = false;
+      var msg = "读取仓库失败：" + (err.message || "未知错误");
+      if (err.message === "NOT_FOUND") msg = "仓库不存在或未公开：" + cfg.owner + "/" + cfg.repo;
+      if (err.message === "RATE_LIMIT") msg = "GitHub API 触发限流（未登录 60 次/小时）。稍后再试，或在数据源里填访问令牌。";
+      if (err.message === "BAD_TOKEN") msg = "访问令牌无效，请更新。";
+      state.error = msg;
+      renderDemo();
+      setBanner({ type: "error", text: msg, action: "retry" });
+      return false;
+    });
+  }
+
+  function load(force) {
+    return (cfg.owner && cfg.repo) ? loadRemote(force) : loadLocal(force);
+  }
+
+  /* ---------- 演示数据 ---------- */
+  function renderDemo() {
+    state.source = "demo"; state.loading = false;
+    state.meta = { title: "工具箱", desc: "把仓库或本地目录里的工具收进一个页面" };
+    state.tools = [
+      { name: "七巧板", desc: "拖动七块拼板自由拼搭，认识图形组合与分割", tags: ["图形与几何"], icon: "🧩", kind: "app" },
+      { name: "百数表", desc: "1~100 数表，找规律、练数数与跳数", tags: ["数与运算"], icon: "💯", kind: "app" },
+      { name: "钟表", desc: "拨动时针分针，认识整时、半时与经过时间", tags: ["综合与实践"], icon: "⏰", kind: "app" },
+      { name: "统计图", desc: "画条形图、折线图并读图分析数据", tags: ["统计与概率"], icon: "📊", kind: "app" }
+    ].map(function (t) { t.demo = true; return normalizeTool(t); });
+    render();
+  }
+
+  /* ---------- 渲染 ---------- */
+  function setBanner(b) {
+    var el = $("#banner");
+    if (!b) { el.className = "banner hidden"; el.innerHTML = ""; return; }
+    el.className = "banner" + (b.type === "error" || b.type === "warn" ? " err" : "");
+    el.innerHTML = "<span>" + esc(b.text) + '</span><span class="grow"></span>' +
+      (b.action ? '<button class="btn sm primary" id="bannerAct">' + (b.action === "retry" ? "重试" : "去设置") + "</button>" : "");
+    var btn = $("#bannerAct");
+    if (btn) btn.onclick = b.action === "retry" ? function () { load(true); } : openSettings;
+  }
+
+  function fmtDate(iso) {
+    var d = new Date(iso); if (isNaN(d)) return "";
+    var diff = (Date.now() - d.getTime()) / 86400000;
+    if (diff < 1) return "今天";
+    if (diff < 30) return Math.floor(diff) + " 天前";
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function render() {
+    var m = state.meta || {};
+    $("#siteTitle").textContent = m.title || "工具箱";
+    $("#siteDesc").textContent = m.desc || "";
+    $("#brandName").textContent = m.title || "工具箱";
+    document.title = (m.title || "工具箱");
+
+    var s = [];
+    if (!state.loading) s.push('<span class="stat">🧰 <b>' + state.tools.length + "</b> 个工具</span>");
+    if (m.stars != null) s.push('<span class="stat">★ <b>' + m.stars + "</b></span>");
+    if (m.branch) s.push('<span class="stat">⑂ <b>' + esc(m.branch) + "</b></span>");
+    if (m.pushed) s.push('<span class="stat">更新 <b>' + esc(fmtDate(m.pushed)) + "</b></span>");
+    if (state.source === "local") s.push('<span class="stat">📄 tools.json</span>');
+    if (m.hasPages) s.push('<span class="stat">🌐 Pages 已启用</span>');
+    $("#stats").innerHTML = s.join("");
+
+    renderChips();
+    renderGrid();
+
+    $("#footLeft").textContent = state.source === "local"
+      ? "数据源：./tools.json（本地清单）"
+      : state.source === "remote" ? "数据源：github.com/" + (m.full || "") : "本工具站 · 纯静态单文件";
+    $("#footRight").textContent = state.tools.length ? state.tools.length + " 个工具" : "";
+  }
+
+  function renderChips() {
+    var counts = {};
+    state.tools.forEach(function (t) { (t.tags || []).forEach(function (g) { counts[g] = (counts[g] || 0) + 1; }); });
+    var tags = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); }).slice(0, 14);
+    var h = '<button class="chip ' + (state.tag === "" && !state.onlyFav ? "on" : "") + '" data-tag="">全部 <span class="n">' + state.tools.length + "</span></button>";
+    h += '<button class="chip ' + (state.onlyFav ? "on" : "") + '" data-fav="1">★ 收藏 <span class="n">' + favs.size + "</span></button>";
+    tags.forEach(function (g) {
+      h += '<button class="chip ' + (state.tag === g ? "on" : "") + '" data-tag="' + esc(g) + '">' + esc(g) + ' <span class="n">' + counts[g] + "</span></button>";
+    });
+    var el = $("#chips");
+    el.innerHTML = h;
+    Array.prototype.forEach.call(el.querySelectorAll(".chip"), function (b) {
+      b.onclick = function () {
+        if (b.dataset.fav) state.onlyFav = !state.onlyFav;
+        else { state.tag = b.dataset.tag || ""; state.onlyFav = false; }
+        render();
+      };
+    });
+  }
+
+  function currentList() {
+    var q = state.q.trim().toLowerCase();
+    var list = state.tools.filter(function (t) {
+      if (state.onlyFav && !favs.has(t.name)) return false;
+      if (state.tag && (t.tags || []).indexOf(state.tag) === -1) return false;
+      if (!q) return true;
+      return (t.name + " " + (t.desc || "") + " " + (t.tags || []).join(" ") + " " + (t.raw || "")).toLowerCase().indexOf(q) > -1;
+    });
+    if (state.sort === "name") list.sort(function (a, b) { return a.name.localeCompare(b.name, "zh"); });
+    if (state.sort === "fav") list.sort(function (a, b) { return (favs.has(b.name) ? 1 : 0) - (favs.has(a.name) ? 1 : 0); });
+    return list;
+  }
+
+  function renderGrid() {
+    var grid = $("#grid"), empty = $("#empty");
+
+    if (state.loading) {
+      var sk = "";
+      for (var i = 0; i < 6; i++) sk += '<div class="sk"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i></div>';
+      grid.innerHTML = sk; empty.className = "empty hidden"; return;
+    }
+
+    var list = currentList();
+    if (!list.length) {
+      grid.innerHTML = "";
+      empty.className = "empty";
+      empty.innerHTML = state.tools.length
+        ? '<div class="big">🔍</div><b>没有匹配的工具</b><span>换个关键词，或点「全部」清空筛选</span>'
+        : '<div class="big">📦</div><b>清单里还没有工具</b><span>在 tools.json 里加条目，或运行 node gen-manifest.js 自动扫描</span>';
+      return;
+    }
+    empty.className = "empty hidden";
+
+    grid.innerHTML = list.map(function (t) {
+      var hue = hashHue(t.name);
+      var url = t.demo ? "#" : (t.url || "#");
+      var iconHtml = t.thumb
+        ? '<img src="' + esc(t.thumb) + '" alt="" loading="lazy">'
+        : (t.icon ? esc(t.icon) : esc(firstChar(t.name)));
+      var sub = t.kind === "single" ? "单文件 HTML" : "交互式教具";
+      var isFav = favs.has(t.name);
+      return '<article class="card">' +
+        '<div class="card-h">' +
+          '<div class="ico' + (t.icon || t.thumb ? "" : " cjk") + '" style="--h:' + hue + '">' + iconHtml + "</div>" +
+          '<div class="card-t"><h3 title="' + esc(t.name) + '">' + esc(t.name) + '</h3><div class="sub" title="' + esc(t.raw || "") + '">' + esc(sub) + "</div></div>" +
+          '<button class="fav ' + (isFav ? "on" : "") + '" data-fav="' + esc(t.name) + '" title="收藏">' + (isFav ? "★" : "☆") + "</button>" +
+        "</div>" +
+        '<p class="desc">' + esc(t.desc || "暂无描述") + "</p>" +
+        '<div class="card-f">' +
+          '<div class="tags">' + (t.tags || []).slice(0, 2).map(function (g) { return '<span class="tag">' + esc(g) + "</span>"; }).join("") + "</div>" +
+          '<div class="card-acts">' +
+            (t.source ? '<a class="btn sm" href="' + esc(t.source) + '" target="_blank" rel="noopener" title="查看源码">源码</a>' : "") +
+            '<a class="btn sm primary" href="' + esc(url) + '" target="_blank" rel="noopener">打开 ↗</a>' +
+          "</div>" +
+        "</div>" +
+      "</article>";
+    }).join("");
+
+    Array.prototype.forEach.call(grid.querySelectorAll(".fav"), function (b) {
+      b.onclick = function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var n = b.dataset.fav;
+        if (favs.has(n)) favs.delete(n); else favs.add(n);
+        writeJSON(LS.fav, Array.from(favs));
+        render();
+        toast(favs.has(n) ? "已收藏 " + n : "已取消收藏");
+      };
+    });
+    Array.prototype.forEach.call(grid.querySelectorAll('a[href="#"]'), function (a) {
+      a.onclick = function (e) { e.preventDefault(); toast("演示数据：先把工具放进清单"); };
+    });
+  }
+
+  /* ---------- 设置 ---------- */
+  function openSettings() {
+    $("#fOwner").value = cfg.owner || "";
+    $("#fRepo").value = cfg.repo || "";
+    $("#fUrl").value = cfg.owner && cfg.repo ? "https://github.com/" + cfg.owner + "/" + cfg.repo : "";
+    $("#fBranch").value = cfg.branch || "";
+    $("#fRoot").value = cfg.root || "";
+    $("#fMode").value = cfg.mode || "auto";
+    $("#fToken").value = cfg.token || "";
+    $("#fLink").value = state.linkBase || "relative";
+    $("#modal").classList.remove("hidden");
+    setTimeout(function () { $("#fOwner").focus(); }, 60);
+  }
+  function closeSettings() { $("#modal").classList.add("hidden"); }
+  function parseRepoUrl(v) {
+    var m = String(v || "").trim().match(/github\.com[/:]([^/\s]+)\/([^/\s#?]+)/i);
+    return m ? { owner: m[1], repo: m[2].replace(/\.git$/i, "") } : null;
+  }
+  function saveCfg() {
+    var owner = $("#fOwner").value.trim(), repo = $("#fRepo").value.trim();
+    var fromUrl = parseRepoUrl($("#fUrl").value);
+    if (fromUrl && (!owner || !repo)) { owner = fromUrl.owner; repo = fromUrl.repo; }
+    cfg = {
+      owner: owner.replace(/^@/, ""), repo: repo,
+      branch: $("#fBranch").value.trim(),
+      root: trimPath($("#fRoot").value),
+      mode: $("#fMode").value,
+      token: $("#fToken").value.trim(),
+      link: $("#fLink").value
+    };
+    state.linkBase = cfg.link;
+    writeJSON(LS.cfg, cfg);
+    closeSettings();
+    toast(cfg.owner && cfg.repo ? "已切换为仓库模式，正在读取…" : "已切回本地清单模式");
+    load(true);
+  }
+  function toast(msg) {
+    var el = $("#toast");
+    el.textContent = msg; el.classList.add("on");
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove("on"); }, 2200);
+  }
+
+  /* ---------- 事件 ---------- */
+  var qt;
+  $("#q").addEventListener("input", function (e) {
+    clearTimeout(qt);
+    var v = e.target.value;
+    qt = setTimeout(function () { state.q = v; renderGrid(); }, 110);
+  });
+  $("#sortSel").addEventListener("change", function (e) { state.sort = e.target.value; renderGrid(); });
+  $("#themeBtn").onclick = function () {
+    var t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+    localStorage.setItem(LS.theme, t);
+  };
+  $("#refreshBtn").onclick = function () { toast("正在重新读取…"); load(true); };
+  $("#settingsBtn").onclick = openSettings;
+  $("#closeModal").onclick = closeSettings;
+  $("#saveCfg").onclick = saveCfg;
+  $("#resetCfg").onclick = function () {
+    localStorage.removeItem(LS.cfg);
+    cfg = Object.assign({}, DEFAULT_CFG);
+    state.linkBase = "relative";
+    closeSettings(); toast("已回到本地清单模式"); load(true);
+  };
+  $("#clearCache").onclick = function () {
+    Object.keys(localStorage).forEach(function (k) { if (k.indexOf(LS.cache) === 0) localStorage.removeItem(k); });
+    toast("缓存已清除");
+  };
+  $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeSettings(); });
+  $("#fUrl").addEventListener("input", function (e) {
+    var r = parseRepoUrl(e.target.value);
+    if (r) { $("#fOwner").value = r.owner; $("#fRepo").value = r.repo; }
+  });
+  $("#fLink").addEventListener("change", function (e) {
+    state.linkBase = e.target.value;
+    state.tools = state.tools.map(function (t) { var c = Object.assign({}, t); c.url = resolveUrl(t.raw); return c; });
+    renderGrid();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || tag === "select";
+    if (e.key === "Escape") { closeSettings(); return; }
+    if (typing) { if (e.key === "Enter" && e.target.closest(".sheet")) saveCfg(); return; }
+    if (e.key === "/") { e.preventDefault(); $("#q").focus(); }
+    if (e.key === "r" || e.key === "R") load(true);
+    if (e.key === "t" || e.key === "T") $("#themeBtn").onclick();
+  });
+
+  load(false);
+})();
+</script>
+</body>
+</html>

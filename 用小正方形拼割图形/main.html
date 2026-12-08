@@ -1,0 +1,262 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <title>用小正方形拼割图形</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #016b93;
+            overflow: hidden;
+        }
+
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        #bgCanvas {
+            background-color: #eaf4fb;
+        }
+
+        #operationBgDiv {
+            position: absolute;
+            left: 0;
+            top: 90%;
+            width: 100%;
+            height: 10%;
+            background-color: #009cb5;
+        }
+
+        #operationDiv {
+            height: 100%;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+
+        }
+
+        #operationDiv button[id^=result] {
+            width: 8.3vmin;
+            height: 7vmin;
+            border: 0px;
+            margin: 1vmin;
+            outline: none;
+        }
+
+        #operationDiv button[id^=graph] {
+            width: 11.16vmin;
+            height: 8.49vmin;
+            border: 0px;
+            outline: none;
+        }
+
+        #operationDiv #result0 {
+            background: url("./img/btncut.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result0[class=selected] {
+            background: url("./img/btncutselcted.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result1 {
+            background: url("./img/btnmove.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+
+        #result6 {
+            background: url("./img/del.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result1[class=selected] {
+            background: url("./img/btnmoveselcted.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result2 {
+            background: url("./img/btnwrite.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result2[class=selected] {
+            background: url("./img/btnwriteselcted.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result0[class="disable"] {
+            background: url("./img/btncutdisalbe.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result3 {
+            background: url("./img/btnstroke.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result3[class=selected] {
+            background: url("./img/btnstrokeselcted.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result4 {
+            background: url("./img/btncopy.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result4[class=selected] {
+            background: url("./img/btncopyselcted.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result5 {
+            background: url("./img/btneraser.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+        #operationDiv #result5[class=selected] {
+            background: url("./img/btneraserselcted.png");
+            background-repeat: no-repeat;
+            background-size: 8.3vmin 7vmin;
+        }
+
+
+        label {
+            font-size: 3.5vh;
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            color: #699a00;
+        }
+
+        input {
+            width: 3.5vh;
+            height: 3.5vh;
+            border: 2px solid #4c2b03;
+            border-radius: 1vh;
+            color: #333333;
+        }
+
+        .operationPartDiv {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+        }
+
+        #composeBtn {
+            margin: 1vmin;
+            outline: none;
+            border: none;
+            width: 8.25vh;
+            height: 3vh;
+            background: url("./img/composeBtn.png");
+            background-repeat: no-repeat;
+            background-size: 8.25vh 3vh;
+        }
+
+        #composeBtn[class=selected] {
+            background: url("./img/composeBtns.png");
+            background-repeat: no-repeat;
+            background-size: 8.25vh 3vh;
+        }
+    </style>
+</head>
+
+
+<body>
+    <div id="operationBgDiv">
+
+
+        <div id="operationDiv">
+            <button onclick="changeGraph(0)" class="selected" id="graph0" style="display:none"></button>
+            <button onclick="changeGraph(1)" id="graph1" style="display:none"></button>
+            <button onclick="changeMode(0)" class="selected" id="result0"></button>
+            <div class="operationPartDiv">
+                <button onclick="changeMode(1)" id="result1"></button>
+                <button id="composeBtn" onclick="changeComposeMode(this)"></button>
+            </div>
+
+            <button onclick="changeToPen(0);" id="result2"></button>
+            <button onclick="changeToPen(1);" id="result5"></button>
+            <button onclick="clearPenPath();" id="result6"></button>
+            <button onclick="changeMode(3)" id="result3"></button>
+        </div>
+    </div>
+    <img id="burin" src="./img/burin.png" style="display:none">
+    <canvas id="bgCanvas"></canvas>
+    <canvas id="pathCanvas"></canvas>
+    <canvas id="canvas1"></canvas>
+    <canvas id="canvas2"></canvas>
+    <script type="text/javascript" language="javascript">
+        var toolTitle = "拼小正方形求周长";
+        var SCREENWIDTH, SCREENHEIGHT, gridItemSize;
+        var bgCanvas = document.getElementById("bgCanvas");
+        var bgContext = bgCanvas.getContext('2d');
+        var canvas1 = document.getElementById("canvas1");
+        var context1 = canvas1.getContext('2d');
+        var canvas2 = document.getElementById("canvas2");
+        var context2 = canvas2.getContext('2d');
+        var canvaspen = document.getElementById("pathCanvas");
+        var contextpen = canvaspen.getContext('2d');
+        var penColor;
+        var sxIndex, syIndex, exIndex, eyIndex;
+        var graphs = new Array();
+        var rows = 16, columns = 18;
+        var startX, startY;
+        var operationType = 0;
+        var lastX, lastY, x, y;
+        var gridGraphs;
+        var gridGraphType;
+        var cuttingMode = 0;
+        var selectedGraphIndex = -1;
+        var count = 0;
+        const moreline = 10;
+        var lines = new Array();
+        var burin = document.getElementById("burin");
+        var slanted = false;
+        var firstCut = true;
+        var gridOx = 0;
+        var gridOy = 0;
+        var gridWidthScale = 0.85;
+        var addingBoxIndex = -1;
+        var screenRatio;
+        var canvasWidth, canvasHeight;
+        var autoComposed = false;
+        var eraserSize = 40;
+
+        function clearPenPath(){contextpen['clearRect'](0x0,0x0,canvaspen['width'],canvaspen['height']);}function getPixelRatio(_0x33488c){var _0x1c3580=_0x33488c['backingStorePixelRatio']||_0x33488c['webkitBackingStorePixelRatio']||_0x33488c['mozBackingStorePixelRatio']||_0x33488c['msBackingStorePixelRatio']||_0x33488c['oBackingStorePixelRatio']||_0x33488c['backingStorePixelRatio']||0x1;return(window['devicePixelRatio']||0x1)/_0x1c3580;};function drawBg(){bgContext['clearRect'](0x0,0x0,canvas1['width'],canvas1['height']);bgContext['beginPath']();bgContext['strokeStyle']='#a5a5a5';bgContext['lineWidth']=0x1;for(var _0x478703=0x0;_0x478703<=rows;_0x478703++){bgContext['moveTo'](startX,startY+_0x478703*gridItemSize);bgContext['lineTo'](startX+columns*gridItemSize,startY+_0x478703*gridItemSize);}for(var _0x478703=0x0;_0x478703<=columns;_0x478703++){bgContext['moveTo'](startX+_0x478703*gridItemSize,startY);bgContext['lineTo'](startX+_0x478703*gridItemSize,startY+rows*gridItemSize);}bgContext['stroke']();bgContext['beginPath']();bgContext['fillStyle']='#e4f1fa';bgContext['strokeStyle']='#c3dcee';bgContext['lineWidth']=0x2;bgContext['fillRect'](0x0,0x0,canvas1['width']*(0x1-gridWidthScale),canvas1['height']);bgContext['strokeRect'](0x0,0x0,canvas1['width']*(0x1-gridWidthScale),canvas1['height']/0x4);bgContext['strokeRect'](0x0,canvas1['height']/0x4,canvas1['width']*(0x1-gridWidthScale),canvas1['height']/0x4);bgContext['strokeRect'](0x0,canvas1['height']/0x2,canvas1['width']*(0x1-gridWidthScale),canvas1['height']/0x4);bgContext['strokeRect'](0x0,canvas1['height']*0x3/0x4,canvas1['width']*(0x1-gridWidthScale),canvas1['height']/0x4);bgContext['beginPath']();bgContext['fillStyle']='rgba(177,231,60,0.6)';bgContext['strokeStyle']='#699a00';var _0xd42c2e=canvas1['width']*(0x1-gridWidthScale)/0x2;var _0x4ecef8=canvas1['height']*0.25*0.5;var _0x1403a6=canvas1['width']*(0x1-gridWidthScale)*0.8;bgContext['rect'](_0xd42c2e-_0x1403a6/0x2,canvas1['height']*0.25*0.4-_0x1403a6/0x10,_0x1403a6,_0x1403a6/0x10);bgContext['rect'](_0xd42c2e-_0x1403a6/0x3,canvas1['height']*0.32-_0x1403a6/0x10,_0x1403a6*0x2/0x3,_0x1403a6/0x6);bgContext['rect'](_0xd42c2e-_0x1403a6/0x5,canvas1['height']*0.55-_0x1403a6/0x10,_0x1403a6/2.5,_0x1403a6/2.5);bgContext['rect'](_0xd42c2e-_0x1403a6/0x8,canvas1['height']*0.8,_0x1403a6/0x4,_0x1403a6/0x4);bgContext['fill']();bgContext['stroke']();bgContext['beginPath']();bgContext['fillStyle']='#333333';bgContext['textBaseline']='middle';bgContext['textAlign']='center';bgContext['font']='bold\x20'+gridItemSize+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';bgContext['fillText']('1×16',_0xd42c2e,canvas1['height']*0.175);bgContext['fillText']('2×8',_0xd42c2e,canvas1['height']*0.425);bgContext['fillText']('4×4',_0xd42c2e,canvas1['height']*0.7);bgContext['fillText']('1×1',_0xd42c2e,canvas1['height']*0.945);}function changeComposeMode(_0xae79ef){autoComposed=!autoComposed;if(autoComposed){_0xae79ef['className']='selected';}else{_0xae79ef['className']='';}changeMode(0x1);}function drawGridGraphs(_0x275e25,_0x509543,_0x2f6734,_0x3be44c,_0x545e7f){var _0x4c4ab1=gridItemSize*0x2-gridItemSize*0x2*Math['cos'](Math['PI']/0x6);_0x275e25['beginPath']();_0x275e25['fillStyle']=_0x3be44c;_0x275e25['strokeStyle']=_0x545e7f;_0x275e25['lineWidth']=0x1;for(var _0x40765e=0x0;_0x40765e<_0x509543['grids']['length'];_0x40765e++){var _0x52165f=_0x509543['grids'][_0x40765e];_0x275e25['moveTo'](_0x52165f['x'],_0x52165f['y']);_0x275e25['lineTo'](_0x52165f['x']+gridItemSize,_0x52165f['y']);_0x275e25['lineTo'](_0x52165f['x']+gridItemSize,_0x52165f['y']+gridItemSize);_0x275e25['lineTo'](_0x52165f['x'],_0x52165f['y']+gridItemSize);_0x275e25['lineTo'](_0x52165f['x'],_0x52165f['y']);}_0x275e25['fill']();_0x275e25['stroke']();if(_0x2f6734){_0x275e25['beginPath']();_0x275e25['strokeStyle']=_0x545e7f;_0x275e25['lineWidth']=0x4;context2['setLineDash']([]);for(var _0x40765e=0x0;_0x40765e<_0x509543['grids']['length'];_0x40765e++){var _0x52165f=_0x509543['grids'][_0x40765e];if(leftSide(_0x52165f['row'],_0x52165f['column'],_0x509543)){_0x275e25['moveTo'](_0x52165f['x'],_0x52165f['y']);_0x275e25['lineTo'](_0x52165f['x'],_0x52165f['y']+gridItemSize);}if(rightSide(_0x52165f['row'],_0x52165f['column'],_0x509543)){_0x275e25['moveTo'](_0x52165f['x']+gridItemSize,_0x52165f['y']);_0x275e25['lineTo'](_0x52165f['x']+gridItemSize,_0x52165f['y']+gridItemSize);}if(topSide(_0x52165f['row'],_0x52165f['column'],_0x509543)){_0x275e25['moveTo'](_0x52165f['x'],_0x52165f['y']);_0x275e25['lineTo'](_0x52165f['x']+gridItemSize,_0x52165f['y']);}if(bottomSide(_0x52165f['row'],_0x52165f['column'],_0x509543)){_0x275e25['moveTo'](_0x52165f['x'],_0x52165f['y']+gridItemSize);_0x275e25['lineTo'](_0x52165f['x']+gridItemSize,_0x52165f['y']+gridItemSize);}}_0x275e25['stroke']();}_0x275e25['beginPath']();_0x275e25['strokeStyle']='red';_0x275e25['lineWidth']=0x4;for(var _0x40765e=0x0;_0x40765e<_0x509543['grids']['length'];_0x40765e++){var _0x52165f=_0x509543['grids'][_0x40765e];if(_0x52165f['left']){_0x275e25['moveTo'](_0x52165f['x'],_0x52165f['y']);_0x275e25['lineTo'](_0x52165f['x'],_0x52165f['y']+gridItemSize);}if(_0x52165f['right']){_0x275e25['moveTo'](_0x52165f['x']+gridItemSize,_0x52165f['y']);_0x275e25['lineTo'](_0x52165f['x']+gridItemSize,_0x52165f['y']+gridItemSize);}if(_0x52165f['top']){_0x275e25['moveTo'](_0x52165f['x'],_0x52165f['y']);_0x275e25['lineTo'](_0x52165f['x']+gridItemSize,_0x52165f['y']);}if(_0x52165f['bottom']){_0x275e25['moveTo'](_0x52165f['x'],_0x52165f['y']+gridItemSize);_0x275e25['lineTo'](_0x52165f['x']+gridItemSize,_0x52165f['y']+gridItemSize);}}_0x275e25['stroke']();}function drawMovingBoxes(_0x40b057,_0x3f38f5,_0x1ca12e){_0x40b057['clearRect'](0x0,0x0,canvas1['width'],canvas1['height']);_0x40b057['beginPath']();_0x40b057['fillStyle']='rgba(177,231,60,0.6)';_0x40b057['strokeStyle']='#699a00';_0x40b057['lineWidth']=0x4;switch(addingBoxIndex){case 0x0:_0x40b057['rect'](_0x3f38f5-0x8*gridItemSize,_0x1ca12e-0.5*gridItemSize,gridItemSize*0x10,gridItemSize);break;case 0x1:_0x40b057['rect'](_0x3f38f5-0x4*gridItemSize,_0x1ca12e-0x1*gridItemSize,gridItemSize*0x8,gridItemSize*0x2);break;case 0x2:_0x40b057['rect'](_0x3f38f5-0x2*gridItemSize,_0x1ca12e-0x2*gridItemSize,gridItemSize*0x4,gridItemSize*0x4);break;case 0x3:_0x40b057['rect'](_0x3f38f5-0.5*gridItemSize,_0x1ca12e-0.5*gridItemSize,gridItemSize,gridItemSize);break;}_0x40b057['fill']();_0x40b057['stroke']();}function pointInGraph(_0x4734c6,_0x38ed71,_0x3cfdbe){var _0x30482f=0x0;var _0x3d0569=0x0;for(var _0x2215a9=0x0;_0x2215a9<_0x4734c6['length'];_0x2215a9++){var _0x1db258=_0x4734c6[_0x2215a9];var _0x357bdd;if(_0x2215a9==_0x4734c6['length']-0x1){_0x357bdd=_0x4734c6[0x0];}else{_0x357bdd=_0x4734c6[_0x2215a9+0x1];}if(_0x1db258['y']==_0x357bdd['y']){}else if(_0x1db258['x']==_0x357bdd['x']){if((_0x1db258['y']-_0x3cfdbe)*(_0x357bdd['y']-_0x3cfdbe)<=0x0){if(_0x1db258['x']<_0x38ed71){_0x30482f++;}else{_0x3d0569++;}}}else if(_0x3cfdbe>_0x4734c6[0x0]['y']&&_0x3cfdbe<_0x4734c6[0x3]['y']){var _0x44367c=(_0x357bdd['y']-_0x1db258['y'])/(_0x357bdd['x']-_0x1db258['x']);var _0x2d70ac=_0x357bdd['y']-_0x44367c*_0x357bdd['x'];var _0x94f066=(_0x3cfdbe-_0x2d70ac)/_0x44367c;if(_0x94f066<_0x38ed71){_0x30482f++;}else{_0x3d0569++;}}}if(_0x30482f%0x2==0x1&&_0x3d0569%0x2==0x1){return!![];}else{return![];}}function bottomSide(_0x28adb1,_0x15924b,_0x34b365){for(var _0x171541=0x0;_0x171541<_0x34b365['grids']['length'];_0x171541++){var _0x4d31b2=_0x34b365['grids'][_0x171541];if(_0x4d31b2['column']==_0x15924b&&_0x4d31b2['row']==_0x28adb1+0x1){return![];}}return!![];}function topSide(_0x52ba64,_0x195b0b,_0x51d9c9){for(var _0x43953e=0x0;_0x43953e<_0x51d9c9['grids']['length'];_0x43953e++){var _0x5e9545=_0x51d9c9['grids'][_0x43953e];if(_0x5e9545['column']==_0x195b0b&&_0x5e9545['row']==_0x52ba64-0x1){return![];}}return!![];}function leftSide(_0x2d7c4b,_0x2b40b3,_0x450a2a){for(var _0x5184f9=0x0;_0x5184f9<_0x450a2a['grids']['length'];_0x5184f9++){var _0x2fad4e=_0x450a2a['grids'][_0x5184f9];if(_0x2fad4e['row']==_0x2d7c4b&&_0x2fad4e['column']+0x1==_0x2b40b3){return![];}}return!![];}function rightSide(_0x115d8d,_0x5a7ab3,_0x46561d){for(var _0x4e449b=0x0;_0x4e449b<_0x46561d['grids']['length'];_0x4e449b++){var _0x20ccea=_0x46561d['grids'][_0x4e449b];if(_0x20ccea['row']==_0x115d8d&&_0x20ccea['column']==_0x5a7ab3+0x1){return![];}}return!![];}function drawLines(){context2['beginPath']();for(var _0x575769=0x0;_0x575769<lines['length'];_0x575769++){if(lines[_0x575769]['type']==0x0){context2['moveTo'](startX+0x2*gridItemSize,startY+lines[_0x575769]['point']*gridItemSize);context2['lineTo'](startX+0xa*gridItemSize,startY+lines[_0x575769]['point']*gridItemSize);}else{context2['moveTo'](startX+lines[_0x575769]['point']*gridItemSize,startY+0x2*gridItemSize);context2['lineTo'](startX+lines[_0x575769]['point']*gridItemSize,startY+0x6*gridItemSize);}}context2['stroke']();}function touchdown(_0x57b5ef){var _0x57b5ef=_0x57b5ef||window['event'];_0x57b5ef['preventDefault']();if(_0x57b5ef['type']['indexOf']('ouch')>-0x1){x=_0x57b5ef['touches'][0x0]['clientX']-canvas2['offsetLeft'];y=_0x57b5ef['touches'][0x0]['clientY']-canvas2['offsetTop'];}else{x=_0x57b5ef['clientX']-canvas2['offsetLeft'];y=_0x57b5ef['clientY']-canvas2['offsetTop'];}if(operationType==0x1){return;}else{operationType=0x1;}x*=screenRatio;y*=screenRatio;console['log'](sxIndex+','+syIndex);if(x<canvas1['width']*(0x1-gridWidthScale)){if(y<canvas1['height']*0.25){addingBoxIndex=0x0;}else if(y<canvas1['height']*0.5){addingBoxIndex=0x1;}else if(y<canvas1['height']*0.75){addingBoxIndex=0x2;}else{addingBoxIndex=0x3;}context1['clearRect'](0x0,0x0,canvas1['width'],canvas1['height']);for(var _0x5ac016=0x0;_0x5ac016<graphs['length'];_0x5ac016++){drawGridGraphs(context1,graphs[_0x5ac016],!![],'rgba(177,231,60,0.6)','#699a00');}drawMovingBoxes(context2,x,y);}else if(cuttingMode==0x3){sxIndex=Math['round']((x-startX)/gridItemSize);syIndex=Math['round']((y-startY)/gridItemSize);}else if(cuttingMode==0x2){context2['beginPath']();context2['strokeStyle']='red';context2['lineWidth']=0x4;context2['moveTo'](x,y);}else if(cuttingMode==0x1){gridOy=((y-startY)/gridItemSize-Math['floor']((y-startY)/gridItemSize))*gridItemSize;gridOx=((x-startX)/gridItemSize-Math['floor']((x-startX)/gridItemSize))*gridItemSize;sxIndex=Math['floor']((x-startX)/gridItemSize);syIndex=Math['floor']((y-startY)/gridItemSize);for(var _0x5ac016=0x0;_0x5ac016<graphs['length'];_0x5ac016++){var _0x4ee6c7=graphs[_0x5ac016];for(var _0x10b169=0x0;_0x10b169<_0x4ee6c7['grids']['length'];_0x10b169++){if(_0x4ee6c7['grids'][_0x10b169]['row']==syIndex&&_0x4ee6c7['grids'][_0x10b169]['column']==sxIndex){selectedGraphIndex=_0x5ac016;break;}}if(selectedGraphIndex!=-0x1){break;}}if(selectedGraphIndex!=-0x1){drawGridGraphs(context2,graphs[selectedGraphIndex],!![],'rgba(177,231,60,0.6)','#699a00');context1['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);for(var _0x5ac016=0x0;_0x5ac016<graphs['length'];_0x5ac016++){if(_0x5ac016!=selectedGraphIndex){drawGridGraphs(context1,graphs[_0x5ac016],!![],'rgba(177,231,60,0.6)','#699a00');}}}}else if(cuttingMode==0x0){lines=new Array();sxIndex=Math['round']((x-startX)/gridItemSize);syIndex=Math['round']((y-startY)/gridItemSize);context2['drawImage'](burin,x,y-0x46);}lastX=x;lastY=y;canvas2['addEventListener']('touchmove',touchmove);canvas2['addEventListener']('touchend',touchup);canvas2['addEventListener']('mousemove',touchmove);canvas2['addEventListener']('mouseup',touchup);};function touchmove(_0xb3328f){var _0xb3328f=_0xb3328f||window['event'];_0xb3328f['preventDefault']();if(operationType==0x0){return;}var _0x2c9c73,_0x2ea774;if(_0xb3328f['type']['indexOf']('ouch')>-0x1){_0x2c9c73=_0xb3328f['touches'][0x0]['clientX']-canvas2['offsetLeft'];_0x2ea774=_0xb3328f['touches'][0x0]['clientY']-canvas2['offsetTop'];}else{_0x2c9c73=_0xb3328f['clientX']-canvas2['offsetLeft'];_0x2ea774=_0xb3328f['clientY']-canvas2['offsetTop'];}_0x2c9c73*=screenRatio;_0x2ea774*=screenRatio;if(addingBoxIndex!=-0x1){drawMovingBoxes(context2,_0x2c9c73,_0x2ea774);}else if(cuttingMode==0x2){context2['lineTo'](_0x2c9c73,_0x2ea774);context2['stroke']();}else if(cuttingMode==0x1){if(selectedGraphIndex!=-0x1){var _0x92ff37=_0x2c9c73-lastX;var _0x521265=_0x2ea774-lastY;var _0x50b459=graphs[selectedGraphIndex];var _0x1c8653=canvas2['width'],_0x48ce0d=canvas2['height'],_0x32270a=-0x64,_0x416993=-0x64;for(var _0x4a664e=0x0;_0x4a664e<_0x50b459['grids']['length'];_0x4a664e++){_0x50b459['grids'][_0x4a664e]['x']+=_0x92ff37;_0x50b459['grids'][_0x4a664e]['y']+=_0x521265;if(_0x50b459['grids'][_0x4a664e]['x']>_0x32270a){_0x32270a=_0x50b459['grids'][_0x4a664e]['x'];}if(_0x50b459['grids'][_0x4a664e]['y']>_0x416993){_0x416993=_0x50b459['grids'][_0x4a664e]['y'];}if(_0x50b459['grids'][_0x4a664e]['x']<_0x1c8653){_0x1c8653=_0x50b459['grids'][_0x4a664e]['x'];}if(_0x50b459['grids'][_0x4a664e]['y']<_0x48ce0d){_0x48ce0d=_0x50b459['grids'][_0x4a664e]['y'];}}_0x92ff37=0x0;_0x521265=0x0;if(_0x48ce0d<0x0){_0x521265=0x0-_0x48ce0d;}else if(_0x416993>canvas2['height']-gridItemSize){_0x521265=canvas2['height']-gridItemSize-_0x416993;}if(_0x1c8653<0x0){_0x92ff37=0x0-_0x1c8653;}else if(_0x32270a>canvas2['width']-gridItemSize){_0x92ff37=canvas2['width']-gridItemSize-_0x32270a;}for(var _0x4a664e=0x0;_0x4a664e<_0x50b459['grids']['length'];_0x4a664e++){_0x50b459['grids'][_0x4a664e]['x']+=_0x92ff37;_0x50b459['grids'][_0x4a664e]['y']+=_0x521265;}context2['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);drawGridGraphs(context2,_0x50b459,!![],'rgba(177,231,60,0.6)','#699a00');}}else if(cuttingMode==0x0||cuttingMode==0x3){context2['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);context2['beginPath']();if(cuttingMode==0x0){context2['drawImage'](burin,_0x2c9c73,_0x2ea774-0x46);context2['strokeStyle']='#f39800';context2['setLineDash']([0xa,0x8]);}else{context2['strokeStyle']='orange';context2['setLineDash']([0x14,0x5]);}context2['lineWidth']=0x4;if(Math['abs'](_0x2c9c73-x)<Math['abs'](_0x2ea774-y)){exIndex=sxIndex;if(_0x2ea774>startY){eyIndex=Math['ceil']((_0x2ea774-startY)/gridItemSize);}else{eyIndex=Math['floor']((_0x2ea774-startY)/gridItemSize);}context2['moveTo'](startX+sxIndex*gridItemSize,startY+syIndex*gridItemSize);context2['lineTo'](startX+exIndex*gridItemSize,startY+eyIndex*gridItemSize);}else{if(_0x2c9c73>x){exIndex=Math['ceil']((_0x2c9c73-startX)/gridItemSize);}else{exIndex=Math['floor']((_0x2c9c73-startX)/gridItemSize);}eyIndex=syIndex;context2['moveTo'](startX+sxIndex*gridItemSize,startY+syIndex*gridItemSize);context2['lineTo'](startX+exIndex*gridItemSize,startY+eyIndex*gridItemSize);}context2['stroke']();}lastX=_0x2c9c73;lastY=_0x2ea774;}function addLine(_0x42998d){var _0x406744=![];for(var _0x5df394=0x0;_0x5df394<lines['length'];_0x5df394++){if(lines[_0x5df394]['type']==_0x42998d['type']&&lines[_0x5df394]['point']==_0x42998d['point']){_0x406744=!![];break;}}if(!_0x406744){lines['push'](_0x42998d);}return!_0x406744;}function touchup(_0x2248a8){var _0x2248a8=_0x2248a8||window['event'];_0x2248a8['preventDefault']();if(operationType==0x0){return;}var _0x3c9c38,_0x4f1e0a;if(_0x2248a8['type']['indexOf']('ouch')>-0x1){_0x3c9c38=_0x2248a8['changedTouches'][0x0]['clientX']-canvas2['offsetLeft'];_0x4f1e0a=_0x2248a8['changedTouches'][0x0]['clientY']-canvas2['offsetTop'];}else{_0x3c9c38=_0x2248a8['clientX']-canvas2['offsetLeft'];_0x4f1e0a=_0x2248a8['clientY']-canvas2['offsetTop'];}_0x3c9c38*=screenRatio;_0x4f1e0a*=screenRatio;if(addingBoxIndex!=-0x1){var _0x5d9c87=new Array();var _0x267975=!![];switch(addingBoxIndex){case 0x0:var _0x3c2aaf=Math['round']((_0x4f1e0a-gridItemSize/0x2-startY)/gridItemSize);var _0x2d6e27=Math['round']((_0x3c9c38-gridItemSize*0x8-startX)/gridItemSize);if(startX+_0x2d6e27*gridItemSize<canvas1['width']*(0x1-gridWidthScale)){_0x267975=![];break;}for(var _0x1b2d3e=0x0;_0x1b2d3e<0x10;_0x1b2d3e++){_0x5d9c87['push']({'row':_0x3c2aaf,'column':_0x2d6e27+_0x1b2d3e,'x':startX+(_0x2d6e27+_0x1b2d3e)*gridItemSize,'y':startY+_0x3c2aaf*gridItemSize,'gridGraphType':-0x1,'left':![],'top':![],'right':![],'bottom':![],'leftEdge':![],'topEdge':![],'rightEdge':![],'bottomEdge':![]});}break;case 0x1:var _0x3c2aaf=Math['round']((_0x4f1e0a-startY-gridItemSize)/gridItemSize);var _0x2d6e27=Math['round']((_0x3c9c38-gridItemSize*0x4-startX)/gridItemSize);if(startX+_0x2d6e27*gridItemSize<canvas1['width']*(0x1-gridWidthScale)){_0x267975=![];break;}for(var _0x1b2d3e=0x0;_0x1b2d3e<0x2;_0x1b2d3e++){for(var _0xf94d6f=0x0;_0xf94d6f<0x8;_0xf94d6f++){_0x5d9c87['push']({'row':_0x3c2aaf+_0x1b2d3e,'column':_0x2d6e27+_0xf94d6f,'x':startX+(_0x2d6e27+_0xf94d6f)*gridItemSize,'y':startY+(_0x3c2aaf+_0x1b2d3e)*gridItemSize,'gridGraphType':-0x1,'left':![],'top':![],'right':![],'bottom':![],'leftEdge':![],'topEdge':![],'rightEdge':![],'bottomEdge':![]});}}break;case 0x2:var _0x3c2aaf=Math['round']((_0x4f1e0a-startY-gridItemSize*0x2)/gridItemSize);var _0x2d6e27=Math['round']((_0x3c9c38-gridItemSize*0x2-startX)/gridItemSize);if(startX+_0x2d6e27*gridItemSize<canvas1['width']*(0x1-gridWidthScale)){_0x267975=![];break;}for(var _0x1b2d3e=0x0;_0x1b2d3e<0x4;_0x1b2d3e++){for(var _0xf94d6f=0x0;_0xf94d6f<0x4;_0xf94d6f++){_0x5d9c87['push']({'row':_0x3c2aaf+_0x1b2d3e,'column':_0x2d6e27+_0xf94d6f,'x':startX+(_0x2d6e27+_0xf94d6f)*gridItemSize,'y':startY+(_0x3c2aaf+_0x1b2d3e)*gridItemSize,'gridGraphType':-0x1,'left':![],'top':![],'right':![],'bottom':![],'leftEdge':![],'topEdge':![],'rightEdge':![],'bottomEdge':![]});}}break;case 0x3:var _0x3c2aaf=Math['round']((_0x4f1e0a-gridItemSize/0x2-startY)/gridItemSize);var _0x2d6e27=Math['round']((_0x3c9c38-gridItemSize/0x2-startX)/gridItemSize);if(startX+_0x2d6e27*gridItemSize<canvas1['width']*(0x1-gridWidthScale)){_0x267975=![];break;}_0x5d9c87['push']({'row':_0x3c2aaf,'column':_0x2d6e27,'x':startX+_0x2d6e27*gridItemSize,'y':startY+_0x3c2aaf*gridItemSize,'gridGraphType':-0x1,'left':![],'top':![],'right':![],'bottom':![],'leftEdge':![],'topEdge':![],'rightEdge':![],'bottomEdge':![]});break;}if(_0x267975){var _0x543bdf=![];for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){for(var _0xf94d6f=0x0;_0xf94d6f<_0x5d9c87['length'];_0xf94d6f++){var _0x3c2aaf=_0x5d9c87[_0xf94d6f]['row'];var _0x2d6e27=_0x5d9c87[_0xf94d6f]['column'];for(var _0x40c4b6=0x0;_0x40c4b6<graphs[_0x1b2d3e]['grids']['length'];_0x40c4b6++){var _0x248854=graphs[_0x1b2d3e]['grids'][_0x40c4b6]['row'];var _0x10a98d=graphs[_0x1b2d3e]['grids'][_0x40c4b6]['column'];if(_0x248854==_0x3c2aaf&&_0x10a98d==_0x2d6e27){_0x543bdf=!![];break;}}if(_0x543bdf){break;}}if(_0x543bdf){break;}}if(!_0x543bdf){graphs['push']({'grids':_0x5d9c87,'left':-0x64,'top':-0x64,'right':0x64,'bottom':0x64});if(autoComposed){selectedGraphIndex=graphs['length']-0x1;composeGraphs();}}}context1['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);context2['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){drawGridGraphs(context1,graphs[_0x1b2d3e],!![],'rgba(177,231,60,0.6)','#699a00');}}else if(cuttingMode==0x3){var _0x39fcb8,_0x18f0ea;if(Math['abs'](_0x3c9c38-x)<0x14&&Math['abs'](_0x4f1e0a-y)<0x14){_0x39fcb8=![];context2['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);}else if(Math['abs'](_0x3c9c38-x)<Math['abs'](_0x4f1e0a-y)){exIndex=sxIndex;eyIndex=Math['floor']((_0x4f1e0a-startY)/gridItemSize);_0x18f0ea={'type':0x1,'point':exIndex};_0x39fcb8=!![];}else{exIndex=Math['floor']((_0x3c9c38-startX)/gridItemSize);eyIndex=syIndex;_0x18f0ea={'type':0x0,'point':eyIndex};_0x39fcb8=!![];}if(!_0x39fcb8){var _0x545dba=(_0x4f1e0a-startY)/gridItemSize-Math['floor']((_0x4f1e0a-startY)/gridItemSize);var _0x1dbb81=(_0x3c9c38-startX)/gridItemSize-Math['floor']((_0x3c9c38-startX)/gridItemSize);if(_0x545dba>0.5){_0x545dba=0x1-_0x545dba;}if(_0x1dbb81>0.5){_0x1dbb81=0x1-_0x1dbb81;}if(_0x545dba<_0x1dbb81){var _0x263a0d=Math['round']((_0x4f1e0a-startY)/gridItemSize);var _0x1f0a99=Math['floor']((_0x3c9c38-startX)/gridItemSize);for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){var _0x5be0e4=graphs[_0x1b2d3e]['grids'];for(var _0xf94d6f=0x0;_0xf94d6f<_0x5be0e4['length'];_0xf94d6f++){if(_0x5be0e4[_0xf94d6f]['row']==_0x263a0d&&_0x5be0e4[_0xf94d6f]['column']==_0x1f0a99){_0x5be0e4[_0xf94d6f]['top']=!_0x5be0e4[_0xf94d6f]['top'];}else if(_0x5be0e4[_0xf94d6f]['row']+0x1==_0x263a0d&&_0x5be0e4[_0xf94d6f]['column']==_0x1f0a99){_0x5be0e4[_0xf94d6f]['bottom']=!_0x5be0e4[_0xf94d6f]['bottom'];}}}}else{var _0x263a0d=Math['floor']((_0x4f1e0a-startY)/gridItemSize);var _0x1f0a99=Math['round']((_0x3c9c38-startX)/gridItemSize);for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){var _0x5be0e4=graphs[_0x1b2d3e]['grids'];for(var _0xf94d6f=0x0;_0xf94d6f<_0x5be0e4['length'];_0xf94d6f++){if(_0x5be0e4[_0xf94d6f]['row']==_0x263a0d&&_0x5be0e4[_0xf94d6f]['column']==_0x1f0a99){_0x5be0e4[_0xf94d6f]['left']=!_0x5be0e4[_0xf94d6f]['left'];}else if(_0x5be0e4[_0xf94d6f]['row']==_0x263a0d&&_0x5be0e4[_0xf94d6f]['column']+0x1==_0x1f0a99){_0x5be0e4[_0xf94d6f]['right']=!_0x5be0e4[_0xf94d6f]['right'];}}}}}else if(_0x18f0ea['type']==0x0){if(exIndex<sxIndex){if(Math['round']((x-startX)/gridItemSize)-Math['floor']((x-startX)/gridItemSize)>0.5){sxIndex--;}var _0x3b6c9c=sxIndex;sxIndex=exIndex;exIndex=_0x3b6c9c;}for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){var _0x5be0e4=graphs[_0x1b2d3e]['grids'];for(var _0xf94d6f=0x0;_0xf94d6f<_0x5be0e4['length'];_0xf94d6f++){if(_0x5be0e4[_0xf94d6f]['row']==eyIndex&&_0x5be0e4[_0xf94d6f]['column']>=sxIndex&&_0x5be0e4[_0xf94d6f]['column']<=exIndex){_0x5be0e4[_0xf94d6f]['top']=!_0x5be0e4[_0xf94d6f]['top'];}else if(_0x5be0e4[_0xf94d6f]['row']+0x1==eyIndex&&_0x5be0e4[_0xf94d6f]['column']>=sxIndex&&_0x5be0e4[_0xf94d6f]['column']<=exIndex){_0x5be0e4[_0xf94d6f]['bottom']=!_0x5be0e4[_0xf94d6f]['bottom'];}}}}else{if(eyIndex<syIndex){if(Math['round']((y-startY)/gridItemSize)-Math['floor']((y-startY)/gridItemSize)>0.5){syIndex--;}var _0x3b6c9c=syIndex;syIndex=eyIndex;eyIndex=_0x3b6c9c;}for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){var _0x5be0e4=graphs[_0x1b2d3e]['grids'];for(var _0xf94d6f=0x0;_0xf94d6f<_0x5be0e4['length'];_0xf94d6f++){if(_0x5be0e4[_0xf94d6f]['row']>=syIndex&&_0x5be0e4[_0xf94d6f]['row']<=eyIndex&&_0x5be0e4[_0xf94d6f]['column']==exIndex){_0x5be0e4[_0xf94d6f]['left']=!_0x5be0e4[_0xf94d6f]['left'];}else if(_0x5be0e4[_0xf94d6f]['row']>=syIndex&&_0x5be0e4[_0xf94d6f]['row']<=eyIndex&&_0x5be0e4[_0xf94d6f]['column']+0x1==exIndex){_0x5be0e4[_0xf94d6f]['right']=!_0x5be0e4[_0xf94d6f]['right'];}}}}context1['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);context2['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){drawGridGraphs(context1,graphs[_0x1b2d3e],!![],'rgba(177,231,60,0.6)','#699a00');}}else if(cuttingMode==0x2){}else if(cuttingMode==0x1){if(selectedGraphIndex!=-0x1){var _0xef0eb2=graphs[selectedGraphIndex];exIndex=Math['round']((_0x3c9c38-gridOx-startX)/gridItemSize);eyIndex=Math['round']((_0x4f1e0a-gridOy-startY)/gridItemSize);var _0x782122=exIndex-sxIndex;var _0x2be412=eyIndex-syIndex;var _0x1c691d=_0x3c9c38-lastX;var _0x2e29e5=_0x4f1e0a-lastY;var _0x30c8a0=canvas2['width'],_0xf76788=canvas2['height'],_0x36cbdf=-0x64,_0x159b2f=-0x64;for(var _0x1b2d3e=0x0;_0x1b2d3e<_0xef0eb2['grids']['length'];_0x1b2d3e++){if(_0xef0eb2['grids'][_0x1b2d3e]['column']>_0x36cbdf){_0x36cbdf=_0xef0eb2['grids'][_0x1b2d3e]['column'];}if(_0xef0eb2['grids'][_0x1b2d3e]['row']>_0x159b2f){_0x159b2f=_0xef0eb2['grids'][_0x1b2d3e]['row'];}if(_0xef0eb2['grids'][_0x1b2d3e]['column']<_0x30c8a0){_0x30c8a0=_0xef0eb2['grids'][_0x1b2d3e]['column'];}if(_0xef0eb2['grids'][_0x1b2d3e]['row']<_0xf76788){_0xf76788=_0xef0eb2['grids'][_0x1b2d3e]['row'];}}var _0x3c2aaf=Math['floor'](canvas2['height']*0.95/gridItemSize);var _0x2d6e27=Math['floor'](canvas2['width']*0.95/gridItemSize);var _0x10a98d=0x0-Math['floor'](startX/gridItemSize);var _0x248854=0x0-Math['floor'](startY/gridItemSize);_0x36cbdf+=0x0-_0x10a98d;_0x30c8a0+=0x0-_0x10a98d;_0x159b2f+=0x0-_0x248854;_0xf76788+=0x0-_0x248854;if(_0x782122>0x0&&_0x782122>_0x2d6e27-_0x36cbdf){_0x782122=_0x2d6e27-_0x36cbdf;}else if(_0x782122<0x0&&Math['abs'](_0x782122)>Math['abs'](_0x30c8a0)){_0x782122=0x0-Math['abs'](_0x30c8a0);}if(_0x2be412>0x0&&_0x2be412>_0x3c2aaf-_0x159b2f){_0x2be412=_0x3c2aaf-_0x159b2f;}else if(_0x2be412<0x0&&Math['abs'](_0x2be412)>Math['abs'](_0xf76788)){_0x2be412=0x0-Math['abs'](_0xf76788);}var _0x36cec1=0x186a0;for(var _0x1b2d3e=0x0;_0x1b2d3e<_0xef0eb2['grids']['length'];_0x1b2d3e++){_0xef0eb2['grids'][_0x1b2d3e]['rowTmp']=_0xef0eb2['grids'][_0x1b2d3e]['row']+_0x2be412;_0xef0eb2['grids'][_0x1b2d3e]['columnTmp']=_0xef0eb2['grids'][_0x1b2d3e]['column']+_0x782122;var _0xbf0a3c=startX+_0xef0eb2['grids'][_0x1b2d3e]['columnTmp']*gridItemSize;if(_0xbf0a3c<_0x36cec1){_0x36cec1=_0xbf0a3c;}}if(_0x36cec1<canvas1['width']*(0x1-gridWidthScale)){graphs['splice'](selectedGraphIndex,0x1);}else{var _0x543bdf=![];for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){if(_0x1b2d3e!=selectedGraphIndex){for(var _0xf94d6f=0x0;_0xf94d6f<_0xef0eb2['grids']['length'];_0xf94d6f++){var _0x3c2aaf=_0xef0eb2['grids'][_0xf94d6f]['rowTmp'];var _0x2d6e27=_0xef0eb2['grids'][_0xf94d6f]['columnTmp'];for(var _0x40c4b6=0x0;_0x40c4b6<graphs[_0x1b2d3e]['grids']['length'];_0x40c4b6++){var _0x248854=graphs[_0x1b2d3e]['grids'][_0x40c4b6]['row'];var _0x10a98d=graphs[_0x1b2d3e]['grids'][_0x40c4b6]['column'];if(_0x248854==_0x3c2aaf&&_0x10a98d==_0x2d6e27){_0x543bdf=!![];break;}}if(_0x543bdf){break;}}}if(_0x543bdf){break;}}if(_0x543bdf){for(var _0x1b2d3e=0x0;_0x1b2d3e<_0xef0eb2['grids']['length'];_0x1b2d3e++){_0xef0eb2['grids'][_0x1b2d3e]['x']=startX+_0xef0eb2['grids'][_0x1b2d3e]['column']*gridItemSize;_0xef0eb2['grids'][_0x1b2d3e]['y']=startY+_0xef0eb2['grids'][_0x1b2d3e]['row']*gridItemSize;}}else{_0xef0eb2['left']+=_0x782122;_0xef0eb2['right']+=_0x782122;_0xef0eb2['top']+=_0x2be412;_0xef0eb2['bottom']+=_0x2be412;for(var _0x1b2d3e=0x0;_0x1b2d3e<_0xef0eb2['grids']['length'];_0x1b2d3e++){_0xef0eb2['grids'][_0x1b2d3e]['row']+=_0x2be412;_0xef0eb2['grids'][_0x1b2d3e]['column']+=_0x782122;_0xef0eb2['grids'][_0x1b2d3e]['x']=startX+_0xef0eb2['grids'][_0x1b2d3e]['column']*gridItemSize;_0xef0eb2['grids'][_0x1b2d3e]['y']=startY+_0xef0eb2['grids'][_0x1b2d3e]['row']*gridItemSize;}if(autoComposed){composeGraphs();}}}context1['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);context2['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){drawGridGraphs(context1,graphs[_0x1b2d3e],!![],'rgba(177,231,60,0.6)','#699a00');}}}else if(cuttingMode==0x0){var _0x39fcb8,_0x18f0ea;if(Math['abs'](_0x3c9c38-x)<0xa&&Math['abs'](_0x4f1e0a-y)<0xa){_0x39fcb8=![];context2['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);}else if(Math['abs'](_0x3c9c38-x)<Math['abs'](_0x4f1e0a-y)){exIndex=sxIndex;eyIndex=Math['floor']((_0x4f1e0a-startY)/gridItemSize);_0x18f0ea={'type':0x1,'point':exIndex};_0x39fcb8=addLine(_0x18f0ea);}else{exIndex=Math['floor']((_0x3c9c38-startX)/gridItemSize);eyIndex=syIndex;_0x18f0ea={'type':0x0,'point':eyIndex};_0x39fcb8=addLine(_0x18f0ea);}console['log']('('+sxIndex+','+syIndex+'),('+exIndex+','+eyIndex+')');if(_0x39fcb8){drawLines();var _0x4858be=new Array();if(_0x18f0ea['type']==0x0){if(exIndex<sxIndex){var _0x3b6c9c=sxIndex;sxIndex=exIndex;exIndex=_0x3b6c9c;}for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){var _0x47895f=graphs[_0x1b2d3e];if(_0x47895f['top']<eyIndex&&_0x47895f['bottom']+0x1>eyIndex){var _0x3274b9=new Array();var _0x37f2bb=_0x47895f['grids'];for(var _0xf94d6f=0x0;_0xf94d6f<_0x37f2bb['length'];_0xf94d6f++){var _0x37aa45=![];var _0x3b6d09='';for(var _0x40c4b6=0x0;_0x40c4b6<_0x3274b9['length'];_0x40c4b6++){var _0x2144ba=_0x3274b9[_0x40c4b6];for(var _0xdf0572=0x0;_0xdf0572<_0x2144ba['length'];_0xdf0572++){if(checkIfNeighbour(_0x2144ba[_0xdf0572],_0x37f2bb[_0xf94d6f],0x0,eyIndex,sxIndex,exIndex)){_0x37aa45=!![];_0x3b6d09+=_0x40c4b6+';';}}}if(!_0x37aa45){var _0x407e3e=new Array();_0x407e3e['push'](_0x37f2bb[_0xf94d6f]);_0x3274b9['push'](_0x407e3e);}else if(_0x3b6d09['length']>0x0){var _0x5a2d97=new Array();_0x5a2d97['push'](_0x37f2bb[_0xf94d6f]);var _0x541646=_0x3b6d09['substring'](0x0,_0x3b6d09['length']-0x1)['split'](';');for(var _0xdf0572=_0x541646['length']-0x1;_0xdf0572>=0x0;_0xdf0572--){_0x5a2d97=_0x5a2d97['concat'](_0x3274b9[_0x541646[_0xdf0572]]);_0x3274b9[_0x541646[_0xdf0572]]=new Array();}for(var _0xdf0572=_0x3274b9['length']-0x1;_0xdf0572>=0x0;_0xdf0572--){if(_0x3274b9[_0xdf0572]['length']==0x0){_0x3274b9['splice'](_0xdf0572,0x1);}}_0x3274b9['push'](_0x5a2d97);}}for(var _0x40c4b6=0x0;_0x40c4b6<_0x3274b9['length'];_0x40c4b6++){var _0x2b47ce=_0x3274b9[_0x40c4b6];_0x4858be['push']({'grids':_0x2b47ce,'left':0x0,'top':0x0,'right':0x64,'bottom':0x64});}}else{_0x4858be['push'](_0x47895f);}}}else{if(eyIndex<syIndex){var _0x3b6c9c=syIndex;syIndex=eyIndex;eyIndex=_0x3b6c9c;}for(var _0x1b2d3e=0x0;_0x1b2d3e<graphs['length'];_0x1b2d3e++){var _0x47895f=graphs[_0x1b2d3e];if(_0x47895f['left']<exIndex&&_0x47895f['right']+0x1>exIndex){var _0x3274b9=new Array();var _0x37f2bb=_0x47895f['grids'];for(var _0xf94d6f=0x0;_0xf94d6f<_0x37f2bb['length'];_0xf94d6f++){var _0x37aa45=![];var _0x3b6d09='';for(var _0x40c4b6=0x0;_0x40c4b6<_0x3274b9['length'];_0x40c4b6++){var _0x2144ba=_0x3274b9[_0x40c4b6];for(var _0xdf0572=0x0;_0xdf0572<_0x2144ba['length'];_0xdf0572++){if(checkIfNeighbour(_0x2144ba[_0xdf0572],_0x37f2bb[_0xf94d6f],0x1,exIndex,syIndex,eyIndex)){_0x37aa45=!![];_0x3b6d09+=_0x40c4b6+';';}}}if(!_0x37aa45){var _0x407e3e=new Array();_0x407e3e['push'](_0x37f2bb[_0xf94d6f]);_0x3274b9['push'](_0x407e3e);}else if(_0x3b6d09['length']>0x0){var _0x5a2d97=new Array();_0x5a2d97['push'](_0x37f2bb[_0xf94d6f]);var _0x541646=_0x3b6d09['substring'](0x0,_0x3b6d09['length']-0x1)['split'](';');for(var _0xdf0572=_0x541646['length']-0x1;_0xdf0572>=0x0;_0xdf0572--){_0x5a2d97=_0x5a2d97['concat'](_0x3274b9[_0x541646[_0xdf0572]]);_0x3274b9[_0x541646[_0xdf0572]]=new Array();}for(var _0xdf0572=_0x3274b9['length']-0x1;_0xdf0572>=0x0;_0xdf0572--){if(_0x3274b9[_0xdf0572]['length']==0x0){_0x3274b9['splice'](_0xdf0572,0x1);}}_0x3274b9['push'](_0x5a2d97);}}for(var _0x40c4b6=0x0;_0x40c4b6<_0x3274b9['length'];_0x40c4b6++){var _0x2b47ce=_0x3274b9[_0x40c4b6];_0x4858be['push']({'grids':_0x2b47ce,'left':0x0,'top':0x0,'right':0x64,'bottom':0x64});}}else{_0x4858be['push'](_0x47895f);}}}graphs=_0x4858be;console['log'](graphs);configEdge();changeMode(0x1);}}firstCut=![];console['log'](graphs);selectedGraphIndex=-0x1;addingBoxIndex=-0x1;operationType=0x0;canvas2['removeEventListener']('touchmove',touchmove);canvas2['removeEventListener']('mousemove',touchmove);canvas2['removeEventListener']('touchend',touchup);canvas2['removeEventListener']('mouseup',touchup);};function composeGraphs(){var _0xba4bd8=graphs[selectedGraphIndex];var _0x3b2e6f=new Array();var _0xc8d708='';for(var _0x48f746=0x0;_0x48f746<graphs['length'];_0x48f746++){if(_0x48f746!=selectedGraphIndex){var _0x366047=![];for(var _0x5017f2=0x0;_0x5017f2<_0xba4bd8['grids']['length'];_0x5017f2++){var _0x43e94c=_0xba4bd8['grids'][_0x5017f2]['row'];var _0x2eb830=_0xba4bd8['grids'][_0x5017f2]['column'];for(var _0x19ac98=0x0;_0x19ac98<graphs[_0x48f746]['grids']['length'];_0x19ac98++){var _0x5362d4=graphs[_0x48f746]['grids'][_0x19ac98]['row'];var _0x3eaa44=graphs[_0x48f746]['grids'][_0x19ac98]['column'];if(_0x43e94c==_0x5362d4&&_0x2eb830-0x1==_0x3eaa44||_0x43e94c==_0x5362d4&&_0x2eb830+0x1==_0x3eaa44||_0x43e94c-0x1==_0x5362d4&&_0x2eb830==_0x3eaa44||_0x43e94c+0x1==_0x5362d4&&_0x2eb830==_0x3eaa44){_0x366047=!![];break;}}}if(_0x366047){_0xc8d708+=_0x48f746+';';}else{_0x3b2e6f['push']({'grids':graphs[_0x48f746]['grids'],'left':0x0,'top':0x0,'right':0x64,'bottom':0x64});}}}if(_0xc8d708['length']>0x0){var _0x5ddd58=_0xc8d708['substring'](0x0,_0xc8d708['length']-0x1)['split'](';');var _0x115923=_0xba4bd8['grids'];for(var _0x328ea4=_0x5ddd58['length']-0x1;_0x328ea4>=0x0;_0x328ea4--){_0x115923=_0x115923['concat'](graphs[_0x5ddd58[_0x328ea4]]['grids']);}_0x3b2e6f['push']({'grids':_0x115923,'left':0x0,'top':0x0,'right':0x64,'bottom':0x64});graphs=_0x3b2e6f;configEdge();console['log'](graphs);}}function checkIfNewFamily(_0x36a6f3,_0x4b5a9d,_0xd83086,_0x2df4d7){if(_0x36a6f3==_0xd83086&&_0x4b5a9d-0x1==_0x2df4d7||_0x36a6f3==_0xd83086&&_0x4b5a9d+0x1==_0x2df4d7||_0x36a6f3-0x1==_0xd83086&&_0x4b5a9d==_0x2df4d7||_0x36a6f3+0x1==_0xd83086&&_0x4b5a9d==_0x2df4d7){return!![];}return![];}function checkIfNeighbour(_0x51858e,_0x51f7a7,_0x5ce593,_0x56f010,_0x40a5f9,_0x499353){if(_0x51858e['row']==_0x51f7a7['row']&&_0x51858e['column']-0x1==_0x51f7a7['column']){if(_0x5ce593==0x1){if(_0x51858e['column']==_0x56f010&&_0x51f7a7['row']>=_0x40a5f9&&_0x51f7a7['row']<=_0x499353){return![];}}return!![];}else if(_0x51858e['row']==_0x51f7a7['row']&&_0x51858e['column']+0x1==_0x51f7a7['column']){if(_0x5ce593==0x1){if(_0x51f7a7['column']==_0x56f010&&_0x51f7a7['row']>=_0x40a5f9&&_0x51f7a7['row']<=_0x499353){return![];}}return!![];}else if(_0x51858e['row']-0x1==_0x51f7a7['row']&&_0x51858e['column']==_0x51f7a7['column']){if(_0x5ce593==0x0){if(_0x51858e['row']==_0x56f010&&_0x51f7a7['column']>=_0x40a5f9&&_0x51f7a7['column']<=_0x499353){return![];}}return!![];}else if(_0x51858e['row']+0x1==_0x51f7a7['row']&&_0x51858e['column']==_0x51f7a7['column']){if(_0x5ce593==0x0){if(_0x51f7a7['row']==_0x56f010&&_0x51f7a7['column']>=_0x40a5f9&&_0x51f7a7['column']<=_0x499353){return![];}}return!![];}return![];}function changeToPen(_0x3c2b2e){canvaspen['style']['zIndex']=0xa;canvas2['style']['zIndex']=0x1;document['getElementById']('result'+cuttingMode)['className']='';if(_0x3c2b2e==0x0){penColor='red';document['getElementById']('result2')['className']='selected';cuttingMode=0x2;}else{penColor='blue';document['getElementById']('result5')['className']='selected';cuttingMode=0x5;}}function changeMode(_0x264ab6){if(canvaspen['style']['zIndex']!=-0x1){canvaspen['style']['zIndex']=0x1;}canvas2['style']['zIndex']=0xa;context1['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);context2['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);for(var _0x167cd6=0x0;_0x167cd6<graphs['length'];_0x167cd6++){drawGridGraphs(context1,graphs[_0x167cd6],!![],'rgba(177,231,60,0.6)','#699a00');}if(_0x264ab6!=cuttingMode){document['getElementById']('result'+cuttingMode)['className']='';document['getElementById']('result'+_0x264ab6)['className']='selected';}cuttingMode=_0x264ab6;if(_0x264ab6==0x0){lines=new Array();}}function configEdge(){for(var _0x41af95=0x0;_0x41af95<graphs['length'];_0x41af95++){var _0x36de7d=graphs[_0x41af95];for(var _0x61ba16=0x0;_0x61ba16<_0x36de7d['grids']['length'];_0x61ba16++){var _0x238dce=_0x36de7d['grids'][_0x61ba16];if(!_0x238dce['leftEdge']&&leftSide(_0x238dce['row'],_0x238dce['column'],_0x36de7d)){_0x238dce['leftEdge']=!![];}if(!_0x238dce['rightEdge']&&rightSide(_0x238dce['row'],_0x238dce['column'],_0x36de7d)){_0x238dce['rightEdge']=!![];}if(!_0x238dce['topEdge']&&topSide(_0x238dce['row'],_0x238dce['column'],_0x36de7d)){_0x238dce['topEdge']=!![];}if(!_0x238dce['bottomEdge']&&bottomSide(_0x238dce['row'],_0x238dce['column'],_0x36de7d)){_0x238dce['bottomEdge']=!![];}}}}function changeGraph(_0x47e339){drawBg();gridGraphs=new Array();if(_0x47e339==0x0){for(var _0x1dfd32=0x0;_0x1dfd32<0x10;_0x1dfd32++){gridGraphs['push']({'row':0x1,'column':0x1+_0x1dfd32,'gridGraphType':-0x1,'left':![],'top':![],'right':![],'bottom':![],'leftEdge':![],'topEdge':![],'rightEdge':![],'bottomEdge':![]});}document['getElementById']('graph0')['className']='selected';document['getElementById']('graph1')['className']='';}else{for(var _0x1dfd32=0x0;_0x1dfd32<0x4;_0x1dfd32++){for(var _0x2cf445=0x0;_0x2cf445<0x4;_0x2cf445++){gridGraphs['push']({'row':0x1+_0x1dfd32,'column':0x4+_0x2cf445,'gridGraphType':-0x1,'left':![],'top':![],'right':![],'bottom':![],'leftEdge':![],'topEdge':![],'rightEdge':![],'bottomEdge':![]});}}document['getElementById']('graph1')['className']='selected';document['getElementById']('graph0')['className']='';}for(var _0x1dfd32=0x0;_0x1dfd32<gridGraphs['length'];_0x1dfd32++){gridGraphs[_0x1dfd32]['x']=startX+gridGraphs[_0x1dfd32]['column']*gridItemSize;gridGraphs[_0x1dfd32]['y']=startY+gridGraphs[_0x1dfd32]['row']*gridItemSize;}graphs=new Array();var _0x411756=new Array();for(var _0x1dfd32=0x0;_0x1dfd32<gridGraphs['length'];_0x1dfd32++){_0x411756['push'](gridGraphs[_0x1dfd32]);}console['log'](graphs);if(_0x47e339==0x0){graphs['push']({'grids':_0x411756,'left':0x1,'top':0x1,'right':0x11,'bottom':0x2});}else{graphs['push']({'grids':_0x411756,'left':0x4,'top':0x1,'right':0x8,'bottom':0x5});}configEdge();changeMode(0x0);}function pendown(_0x27fb59){var _0x27fb59=_0x27fb59||window['event'];_0x27fb59['preventDefault']();if(_0x27fb59['type']['indexOf']('ouch')>-0x1){x=_0x27fb59['touches'][0x0]['clientX']-canvaspen['offsetLeft'];y=_0x27fb59['touches'][0x0]['clientY']-canvaspen['offsetTop'];}else{x=_0x27fb59['clientX']-canvaspen['offsetLeft'];y=_0x27fb59['clientY']-canvaspen['offsetTop'];}x*=screenRatio;y*=screenRatio;contextpen['beginPath']();contextpen['strokeStyle']=penColor;if(penColor=='blue'){contextpen['globalCompositeOperation']='destination-out';contextpen['lineWidth']=eraserSize;}else{contextpen['globalCompositeOperation']='source-over';contextpen['lineWidth']=0x5;}contextpen['moveTo'](x,y);document['addEventListener']('touchmove',penmove);document['addEventListener']('touchend',penup);document['addEventListener']('mousemove',penmove);document['addEventListener']('mouseup',penup);}function penmove(_0x588e3b){var _0x588e3b=_0x588e3b||window['event'];_0x588e3b['preventDefault']();var _0x20a822,_0x6730e9;if(_0x588e3b['type']['indexOf']('ouch')>-0x1){_0x20a822=_0x588e3b['touches'][0x0]['clientX']-canvaspen['offsetLeft'];_0x6730e9=_0x588e3b['touches'][0x0]['clientY']-canvaspen['offsetTop'];}else{_0x20a822=_0x588e3b['clientX']-canvaspen['offsetLeft'];_0x6730e9=_0x588e3b['clientY']-canvaspen['offsetTop'];}_0x20a822*=screenRatio;_0x6730e9*=screenRatio;contextpen['lineTo'](_0x20a822,_0x6730e9);contextpen['stroke']();return;lastX=_0x20a822;lastY=_0x6730e9;};function penup(_0x5e1b92){var _0x5e1b92=_0x5e1b92||window['event'];_0x5e1b92['preventDefault']();var _0x3292df,_0x4498e0;if(_0x5e1b92['type']['indexOf']('ouch')>-0x1){_0x3292df=_0x5e1b92['changedTouches'][0x0]['clientX']-canvaspen['offsetLeft'];_0x4498e0=_0x5e1b92['changedTouches'][0x0]['clientY']-canvaspen['offsetTop'];}else{_0x3292df=_0x5e1b92['clientX']-canvaspen['offsetLeft'];_0x4498e0=_0x5e1b92['clientY']-canvaspen['offsetTop'];}_0x3292df*=screenRatio;_0x4498e0*=screenRatio;contextpen['lineTo'](_0x3292df,_0x4498e0);contextpen['stroke']();document['removeEventListener']('touchmove',penmove);document['removeEventListener']('mousemove',penmove);document['removeEventListener']('touchend',penup);document['removeEventListener']('mouseup',penup);};window['onload']=function(){SCREENWIDTH=document['documentElement']['clientWidth'];SCREENHEIGHT=document['documentElement']['clientHeight'];var _0x3ff3f5='rzya03d1560bb650f06';screenRatio=getPixelRatio(context1);canvasWidth=SCREENWIDTH;canvasHeight=SCREENHEIGHT*0.9;bgCanvas['style']['width']=canvasWidth+'px';bgCanvas['style']['height']=canvasHeight+'px';bgCanvas['width']=Math['round'](canvasWidth*screenRatio);bgCanvas['height']=Math['round'](canvasHeight*screenRatio);canvas1['style']['width']=canvasWidth+'px';canvas1['style']['height']=canvasHeight+'px';canvas1['width']=Math['round'](canvasWidth*screenRatio);canvas1['height']=Math['round'](canvasHeight*screenRatio);canvas2['style']['width']=canvasWidth+'px';canvas2['style']['height']=canvasHeight+'px';canvas2['width']=Math['round'](canvasWidth*screenRatio);canvas2['height']=Math['round'](canvasHeight*screenRatio);canvaspen['style']['width']=canvasWidth+'px';canvaspen['style']['height']=canvasHeight+'px';canvaspen['width']=Math['round'](canvasWidth*screenRatio);canvaspen['height']=Math['round'](canvasHeight*screenRatio);gridItemSize=parseInt(Math['min'](bgCanvas['width']*gridWidthScale/columns,bgCanvas['height']/rows));startX=canvas1['width']*(0x1-gridWidthScale);startY=(bgCanvas['height']-gridItemSize*rows)/0x2;columns=Math['round']((canvas1['width']-startX)/gridItemSize);rows=Math['round']((bgCanvas['height']-startY)/gridItemSize);startX=canvas1['width']*(0x1-gridWidthScale);startY=(bgCanvas['height']-gridItemSize*rows)/0x2;changeGraph(0x0);canvas2['addEventListener']('touchstart',touchdown);canvas2['addEventListener']('mousedown',touchdown);canvaspen['addEventListener']('touchstart',pendown);canvaspen['addEventListener']('mousedown',pendown);};
+    </script>
+</body>
+
+</html>

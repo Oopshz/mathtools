@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="20以内进位加法凑十法教学演示：拖拽小方块，把大数凑成十。">
+<title>凑十法演示台 · 20以内进位加法</title>
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --ink:#1f2937; --muted:#64748b; --line:#e2e8f0;
+  --blue:#2563eb; --blue-soft:#eff6ff;
+  --orange:#d97706; --orange-soft:#fff7ed;
+  --green:#059669; --green-soft:#ecfdf5;
+  --radius:16px; --cell:52px; --gap:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:linear-gradient(160deg,#f8fafc 0%,#eef2ff 100%);
+  color:var(--ink);min-height:100vh;padding:20px 14px 40px;-webkit-font-smoothing:antialiased;
+}
+.app{max-width:920px;margin:0 auto}
+
+/* 顶栏 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;padding:5px;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(37,99,235,.12)}
+.logo i{display:block;border-radius:3px}
+.logo i:nth-child(1){background:#60a5fa}.logo i:nth-child(2){background:#3b82f6}
+.logo i:nth-child(3){background:#fbbf24}.logo i:nth-child(4){background:#34d399}
+.topbar h1{font-size:1.25rem;line-height:1.3}
+.topbar p{font-size:.82rem;color:var(--muted);margin-top:2px;letter-spacing:.06em}
+.tag{padding:6px 12px;border-radius:999px;background:var(--blue-soft);color:var(--blue);font-size:.8rem;font-weight:600;border:1px solid #bfdbfe}
+
+/* 面板 */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 28px rgba(30,41,59,.06);padding:18px 20px;margin-bottom:16px}
+
+/* 设置区 */
+.setup-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--muted)}
+.field input{width:86px;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:1.1rem;font-weight:700;text-align:center;color:var(--ink);background:#fff}
+.field input:focus-visible,.btn:focus-visible,.cell:focus-visible,.block:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.math-op{font-size:1.4rem;color:var(--muted);padding-bottom:9px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 16px;font-size:.9rem;cursor:pointer;transition:background .18s,transform .12s,border-color .18s}
+.btn:hover:not(:disabled){background:#f8fafc;border-color:#cbd5e1}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.primary:hover:not(:disabled){background:#1d4ed8;border-color:#1d4ed8}
+.presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.presets>span{font-size:.8rem;color:var(--muted);margin-right:2px}
+.chip{border:1px dashed #cbd5e1;background:#f8fafc;color:#475569;border-radius:999px;padding:5px 12px;font-size:.82rem;cursor:pointer}
+.chip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.setup-tip{font-size:.82rem;color:var(--muted);margin-top:10px;min-height:1.2em}
+
+/* 步骤 */
+.steps{display:flex;gap:8px;list-style:none;flex-wrap:wrap;margin-bottom:14px}
+.steps li{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#f1f5f9;color:#94a3b8;font-size:.82rem;transition:all .25s}
+.steps li b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#e2e8f0;color:#94a3b8;font-size:.75rem}
+.steps li.active{background:var(--blue-soft);color:var(--blue);font-weight:600}
+.steps li.active b{background:var(--blue);color:#fff}
+.steps li.done{background:var(--green-soft);color:var(--green)}
+.steps li.done b{background:var(--green);color:#fff}
+
+/* 舞台 */
+.stage{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 8px 20px;border-radius:14px;background:linear-gradient(180deg,#fbfdff,#f8fafc);border:1px solid #eef2f7;min-height:250px}
+.frame-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 3px 12px rgba(15,23,42,.05)}
+.frame-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.frame-head strong{font-size:.95rem}
+.counter{font-size:.75rem;padding:3px 9px;border-radius:999px;background:var(--blue-soft);color:var(--blue);font-weight:600}
+.counter--orange{background:var(--orange-soft);color:var(--orange)}
+.ten-frame{display:grid;grid-template-columns:repeat(5,var(--cell));grid-template-rows:repeat(2,var(--cell));gap:var(--gap);padding:8px;border:2px solid #dbe3ef;border-radius:12px;background:#fcfdff}
+.cell{position:relative;border:2px dashed #cbd5e1;border-radius:9px;background:#f8fafc;cursor:pointer;transition:background .2s,border-color .2s}
+.cell.target{border-color:#fcd34d;background:var(--orange-soft)}
+.cell.target.strong{border-color:var(--orange);animation:pulse 1.4s ease-in-out infinite}
+.cell.drop-hover{background:#fef3c7;border-color:var(--orange);border-style:solid}
+.cell.ghost::after{content:"";position:absolute;inset:5px;border-radius:7px;background:rgba(245,158,11,.06);border:2px dashed rgba(217,119,6,.25)}
+.frame-foot{font-size:.78rem;color:var(--muted);margin-top:9px;text-align:center;min-height:1.2em}
+.bridge{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--orange);min-width:62px}
+.bridge-line{width:36px;height:2px;background:repeating-linear-gradient(90deg,#fcd34d 0 6px,transparent 6px 10px)}
+.bridge-label{font-size:.72rem;font-weight:600;white-space:nowrap}
+.bridge-arrow{font-size:1.35rem;line-height:1}
+
+/* 方块层 */
+.block-layer{position:absolute;inset:0;pointer-events:none}
+.block{
+  position:absolute;width:46px;height:46px;border-radius:9px;pointer-events:auto;
+  display:grid;place-items:center;color:#fff;font-size:.8rem;font-weight:700;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  transform:translate(-50%,-50%);
+  box-shadow:0 3px 8px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:left .32s cubic-bezier(.2,.8,.2,1),top .32s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .2s;
+}
+.block--big{background:linear-gradient(145deg,#60a5fa,#2563eb)}
+.block--small{background:linear-gradient(145deg,#fbbf24,#f59e0b)}
+.block.dragging{transition:none;cursor:grabbing;transform:translate(-50%,-50%) scale(1.12);z-index:30;box-shadow:0 14px 26px rgba(15,23,42,.28)}
+.block.hint::after{content:"";position:absolute;inset:-5px;border:2px solid var(--orange);border-radius:13px;animation:pulse 1s ease-in-out infinite}
+.block.selected{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--blue),0 6px 14px rgba(15,23,42,.2)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* 工具栏 */
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.toolbar-note{font-size:.78rem;color:var(--muted);margin-left:auto}
+
+/* 结果区 */
+.result{margin-top:16px;padding:16px 18px;border-radius:14px;background:#f8fafc;border:1px solid var(--line)}
+.result-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.result-line{font-size:1.75rem;font-weight:800;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.answer-btn{padding:7px 13px;font-size:.85rem;font-weight:600;color:var(--blue);border-color:#bfdbfe;background:var(--blue-soft)}
+.answer-btn:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd}
+.answer-btn.is-open{color:var(--green);border-color:#a7f3d0;background:var(--green-soft)}
+.result-line .op{margin:0 8px;color:var(--muted);font-weight:500}
+.n.blue{color:var(--blue)}.n.orange{color:var(--orange)}.n.result{color:#dc2626}
+.result-note{font-size:.9rem;color:#475569;margin-top:8px;line-height:1.6}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.flow span{padding:6px 10px;border-radius:8px;background:#eef2f7;font-variant-numeric:tabular-nums;font-size:.9rem}
+.flow b{color:var(--muted)}
+.flow em{font-style:normal;font-weight:700}
+.flow em.g{color:var(--green)}.flow em.o{color:var(--orange)}
+.flow .res{background:#dbeafe;color:#1d4ed8;font-weight:700}
+.success{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 16px;border-radius:14px;background:var(--green-soft);border:1px solid #a7f3d0;animation:pop .4s ease}
+.success-icon{width:32px;height:32px;flex:none;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700}
+.success strong{display:block;color:var(--green);font-size:.95rem}
+.success small{color:#065f46;font-size:.88rem}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.foot{text-align:center;font-size:.8rem;color:var(--muted);line-height:1.7;margin-top:6px}
+[hidden]{display:none!important}
+
+/* ===== 白板模式：默认放大，适合教室大屏远距离观看 ===== */
+:root{--cell:clamp(44px,4.2vw,84px);--gap:clamp(5px,.5vw,9px)}
+body{padding:28px 24px 56px}
+.app{max-width:1460px}
+.topbar{margin-bottom:24px}
+.logo{width:72px;height:72px;padding:8px;border-radius:18px;gap:5px}
+.topbar h1{font-size:2.1rem}
+.topbar p{font-size:1.1rem}
+.tag{padding:10px 18px;font-size:1.1rem}
+.panel{padding:28px 32px;border-radius:22px;margin-bottom:24px}
+.setup-row{gap:16px}
+.field{font-size:1.1rem;gap:10px}
+.field input{width:130px;padding:14px 16px;font-size:1.6rem;border-radius:14px}
+.math-op{font-size:2.1rem;padding-bottom:14px}
+.btn{padding:15px 26px;font-size:1.2rem;border-radius:14px}
+.presets{gap:12px;margin-top:20px}
+.presets>span{font-size:1.05rem}
+.chip{padding:10px 18px;font-size:1.05rem}
+.setup-tip{font-size:1.1rem;margin-top:14px}
+.steps{gap:12px;margin-bottom:20px}
+.steps li{padding:10px 20px;font-size:1.1rem;gap:10px}
+.steps li b{width:30px;height:30px;font-size:1rem}
+.stage{gap:18px;padding:24px 16px 32px;min-height:420px;border-radius:20px}
+.frame-card{padding:20px;border-radius:20px}
+.frame-head{margin-bottom:16px}
+.frame-head strong{font-size:1.5rem}
+.counter{font-size:1.1rem;padding:7px 16px}
+.ten-frame{border-width:3px;padding:12px;border-radius:18px}
+.cell{border-width:3px;border-radius:14px}
+.cell.ghost::after{inset:7px;border-radius:11px;border-width:3px}
+.block{width:clamp(38px,3.7vw,74px);height:clamp(38px,3.7vw,74px);border-radius:12px;font-size:clamp(.7rem,1vw,1.2rem)}
+.block.hint::after{inset:-7px;border-radius:17px;border-width:3px}
+.block.selected{box-shadow:0 0 0 5px #fff,0 0 0 8px var(--blue),0 10px 22px rgba(15,23,42,.2)}
+.frame-foot{font-size:1.1rem;margin-top:14px}
+.bridge{min-width:96px;gap:8px}
+.bridge-line{width:60px;height:3px;background:repeating-linear-gradient(90deg,#fcd34d 0 10px,transparent 10px 16px)}
+.bridge-label{font-size:1.1rem}
+.bridge-arrow{font-size:2.2rem}
+.toolbar{gap:12px;margin-top:20px}
+.toolbar-note{font-size:1.1rem}
+.result{margin-top:24px;padding:26px 30px;border-radius:20px}
+.result-line{font-size:3rem}
+.answer-btn{padding:13px 22px;font-size:1.15rem}
+.result-note{font-size:1.25rem;margin-top:14px}
+.flow{gap:12px;margin-top:18px}
+.flow span{padding:12px 18px;font-size:1.2rem;border-radius:12px}
+.success{margin-top:20px;padding:22px 26px;gap:18px;border-radius:20px}
+.success-icon{width:52px;height:52px;font-size:1.6rem}
+.success strong{font-size:1.35rem}
+.success small{font-size:1.2rem}
+.foot{font-size:1.05rem}
+
+/* 中等屏幕：字号与留白收敛，两摞保持并排 */
+@media(max-width:1280px){
+  .topbar h1{font-size:1.5rem}
+  .topbar p,.tag,.setup-tip,.steps li,.frame-foot,.bridge-label,.toolbar-note{font-size:.95rem}
+  .field input{font-size:1.25rem;width:105px}
+  .btn{font-size:1rem;padding:11px 18px}
+  .presets>span,.chip{font-size:.95rem}
+  .frame-head strong{font-size:1.25rem}
+  .counter{font-size:.95rem}
+  .result-line{font-size:2.1rem}
+  .answer-btn{font-size:1rem}
+  .result-note{font-size:1.05rem}
+  .flow span{font-size:1rem}
+  .success strong{font-size:1.15rem}
+  .success small{font-size:1rem}
+  .panel{padding:18px 20px}
+  .stage{gap:12px;padding:14px 10px 18px}
+  .frame-card{padding:12px}
+  .bridge{min-width:70px}
+  .result{padding:18px 20px}
+}
+/* 窄屏：两摞才改为上下排列 */
+@media(max-width:760px){
+  .stage{flex-direction:column;gap:10px}
+  .bridge{flex-direction:row;min-width:0}
+  .bridge-line{width:2px;height:30px;background:repeating-linear-gradient(180deg,#fcd34d 0 8px,transparent 8px 14px)}
+  .bridge-arrow{transform:rotate(90deg)}
+  .toolbar-note{margin-left:0;width:100%}
+}
+/* 小屏：恢复紧凑尺寸，避免溢出 */
+@media(max-width:640px){
+  :root{--cell:52px;--gap:6px}
+  body{padding:16px 10px 32px}
+  .app{max-width:none}
+  .panel{padding:16px 14px;border-radius:14px;margin-bottom:12px}
+  .topbar h1{font-size:1.4rem}.topbar p{font-size:.9rem}.logo{width:52px;height:52px}
+  .tag{font-size:.85rem;padding:6px 12px}
+  .field input{width:86px;padding:9px 10px;font-size:1.1rem}
+  .btn{padding:10px 14px;font-size:.95rem}
+  .math-op{font-size:1.5rem}
+  .chip{padding:6px 12px;font-size:.9rem}
+  .steps li{padding:7px 12px;font-size:.9rem}
+  .steps li b{width:22px;height:22px}
+  .stage{padding:12px 6px 16px;min-height:0}
+  .frame-card{padding:10px}
+  .frame-head strong{font-size:1.1rem}
+  .counter{font-size:.85rem;padding:4px 10px}
+  .ten-frame{padding:6px;border-width:2px}
+  .cell{border-width:2px;border-radius:8px}
+  .cell.ghost::after{inset:4px;border-width:2px}
+  .block{width:46px;height:46px;font-size:.8rem}
+  .block.hint::after{inset:-5px;border-radius:11px;border-width:2px}
+  .frame-foot{font-size:.85rem}
+  .bridge-line{height:22px}
+  .bridge-label{font-size:.85rem}
+  .bridge-arrow{font-size:1.4rem}
+  .result{padding:16px}
+  .result-line{font-size:1.8rem}
+  .answer-btn{padding:8px 14px;font-size:.95rem}
+  .result-note{font-size:.95rem}
+  .flow span{padding:7px 11px;font-size:.9rem}
+  .success{padding:14px;gap:10px}.success-icon{width:36px;height:36px;font-size:1rem}
+  .success strong{font-size:1rem}.success small{font-size:.95rem}
+  .foot{font-size:.85rem}
+}
+/* 白板一屏适配：1920×1080 全屏演示无需滚动（方块与格子尺寸不缩小） */
+@media (min-width:761px) and (max-height:1100px){
+  body{padding:12px 20px}
+  .topbar{margin-bottom:10px}
+  .logo{width:56px;height:56px;padding:6px}
+  .topbar h1{font-size:1.7rem}
+  .tag{padding:7px 14px;font-size:.95rem}
+  .panel{padding:16px 22px;margin-bottom:12px}
+  .setup-row{gap:12px}
+  .field input{width:110px;padding:9px 12px;font-size:1.3rem}
+  .btn{padding:10px 18px;font-size:1.05rem}
+  .presets{margin-top:8px}
+  .chip{padding:6px 12px;font-size:.95rem}
+  .setup-tip{margin-top:6px;font-size:.95rem}
+  .steps{margin-bottom:10px}
+  .steps li{padding:7px 14px;font-size:.95rem}
+  .steps li b{width:26px;height:26px}
+  .stage{min-height:280px;padding:12px 12px 16px}
+  .frame-card{padding:14px}
+  .frame-head{margin-bottom:10px}
+  .frame-head strong{font-size:1.3rem}
+  .ten-frame{padding:9px}
+  .frame-foot{margin-top:8px;font-size:.95rem}
+  .toolbar{margin-top:10px}
+  .result{margin-top:12px;padding:16px 20px}
+  .result-line{font-size:2.4rem}
+  .result-note{margin-top:8px;font-size:1.05rem}
+  .flow{margin-top:10px}
+  .flow span{padding:8px 12px;font-size:1.05rem}
+  .success{margin-top:12px;padding:14px 18px}
+  .success-icon{width:40px;height:40px}
+  .success strong{font-size:1.15rem}
+  .success small{font-size:1.05rem}
+  .foot{display:none}
+}
+/* 带地址栏的浏览器窗口（可用高度约 960px）再收紧留白，方块尺寸仍不变 */
+@media (min-width:761px) and (max-height:1000px){
+  .topbar{margin-bottom:6px}
+  .setup-tip{display:none}
+  .panel{padding:12px 18px}
+  .presets{margin-top:4px}
+  .btn{padding:8px 16px}
+  .chip{padding:4px 10px}
+  .steps{margin-bottom:6px}
+  .stage{padding:8px 8px 10px}
+  .frame-card{padding:10px}
+  .frame-head{margin-bottom:6px}
+  .ten-frame{padding:6px}
+  .frame-foot{margin-top:4px}
+  .toolbar{margin-top:6px}
+  .result{margin-top:8px;padding:12px 16px}
+  .result-line{font-size:2.1rem}
+}
+/* ===== 学生练习模式：隐藏教学提示，保留操作反馈 ===== */
+.practice-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;margin-bottom:12px;border-radius:12px;background:var(--blue-soft);border:1px solid #bfdbfe;font-size:1rem}
+.practice-bar strong{color:var(--blue)}
+.practice-bar .timer{font-variant-numeric:tabular-nums;font-weight:700;color:#dc2626;font-size:1.25rem}
+.practice-bar .score{color:#475569}
+.answer-input{width:110px;padding:8px 12px;border:2px solid var(--blue);border-radius:10px;font-size:1.6rem;font-weight:700;text-align:center;color:var(--blue);background:#fff}
+.answer-input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+body.practice .setup,body.practice .steps{display:none}
+body.practice #hintBtn,body.practice #demoBtn{display:none}
+body.practice .cell.target,body.practice .cell.target.strong{border-color:#cbd5e1;background:#f8fafc;animation:none}
+body.practice .cell.target.strong{border-color:#cbd5e1}
+body.practice .result-line .n.result{display:none}
+@media(max-width:640px){
+  .practice-bar{padding:8px 10px;gap:8px;font-size:.9rem}
+  .answer-input{width:80px;font-size:1.2rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div><h1>凑十法演示台</h1><p>看大数 · 拆小数 · 凑成十 · 算得快</p></div>
+    </div>
+    <span class="tag">20 以内进位加法</span>
+  </header>
+
+  <section class="panel setup" aria-label="算式设置">
+    <div class="setup-row">
+      <label class="field"><span>加数一</span><input id="aInput" type="number" min="1" max="9" step="1" value="8" inputmode="numeric"></label>
+      <span class="math-op" aria-hidden="true">+</span>
+      <label class="field"><span>加数二</span><input id="bInput" type="number" min="1" max="9" step="1" value="6" inputmode="numeric"></label>
+      <button class="btn primary" id="genBtn" type="button">生成算式</button>
+    </div>
+    <div class="presets" aria-label="常用算式">
+      <span>快速选择</span>
+      <button class="chip" data-a="8" data-b="6" type="button">8 + 6</button>
+      <button class="chip" data-a="9" data-b="5" type="button">9 + 5</button>
+      <button class="chip" data-a="7" data-b="6" type="button">7 + 6</button>
+      <button class="chip" data-a="9" data-b="9" type="button">9 + 9</button>
+      <button class="chip" data-a="6" data-b="8" type="button">6 + 8（大数在后）</button>
+    </div>
+    <p class="setup-tip" id="setupTip"></p>
+  </section>
+
+  <section class="panel lesson" aria-label="教学演示区">
+    <div class="practice-bar" id="practiceBar" hidden>
+      <strong>学生练习</strong><span id="qEl">第 1 题</span>
+      <span class="timer" id="timerEl" aria-label="用时">00:00</span>
+      <span class="score" id="scoreEl">答对 0 / 0</span>
+    </div>
+
+    <ol class="steps" id="steps">
+      <li data-step="1" class="active"><b>1</b> 看大数</li>
+      <li data-step="2"><b>2</b> 拆小数</li>
+      <li data-step="3"><b>3</b> 移一移</li>
+      <li data-step="4"><b>4</b> 凑十算</li>
+    </ol>
+
+    <div class="stage" id="stage">
+      <div class="frame-card">
+        <div class="frame-head"><strong id="bigTitle">大数 8</strong><span class="counter" id="bigCount">8 块</span></div>
+        <div class="ten-frame" id="frameBig" role="group" aria-label="大数十格框"></div>
+        <p class="frame-foot" id="bigFoot">还差 2 格满十</p>
+      </div>
+
+      <div class="bridge" aria-hidden="true">
+        <span class="bridge-line"></span><span class="bridge-label" id="bridgeLabel" hidden>移 2 块</span><span class="bridge-arrow" aria-hidden="true">⬅</span>
+      </div>
+
+      <div class="frame-card">
+        <div class="frame-head"><strong id="smallTitle">小数 6</strong><span class="counter counter--orange" id="smallCount">6 块</span></div>
+        <div class="ten-frame" id="frameSmall" role="group" aria-label="小数十格框"></div>
+        <p class="frame-foot" id="smallFoot">从这里拆出 2 块</p>
+      </div>
+
+      <div class="block-layer" id="blockLayer"></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="randomBtn" type="button">随机出题</button>
+      <button class="btn" id="practiceBtn" type="button">学生练习模式</button>
+      <button class="btn" id="hintBtn" type="button">提示：该移哪几块</button>
+      <button class="btn" id="demoBtn" type="button">自动演示凑十</button>
+      <button class="btn" id="resetBtn" type="button">重置</button>
+      <span class="toolbar-note" id="toolNote">拖动方块，松手会自动吸附到虚线框</span>
+    </div>
+
+    <div class="result" id="result" aria-live="polite">
+      <div class="result-head">
+        <div class="result-line" id="resultLine">8 + 6 = ?</div>
+        <input class="answer-input" id="answerInput" type="number" min="1" max="20" step="1" inputmode="numeric" placeholder="答案" aria-label="填写答案" hidden>
+        <button class="btn answer-btn" id="answerBtn" type="button" aria-pressed="false">显示答案</button>
+      </div>
+      <p class="result-note" id="resultNote"></p>
+      <div class="flow" id="flow" hidden></div>
+    </div>
+    <div class="success" id="success" hidden>
+      <span class="success-icon" aria-hidden="true">✓</span>
+      <div><strong>凑十成功！</strong><small id="successText"></small></div>
+    </div>
+  </section>
+
+  <footer class="foot">教学小提示：先让学生说出「大数是几、还差几格」，再动手拖动，最后一起读出 10 + 几。</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const aInput=$('aInput'), bInput=$('bInput'), genBtn=$('genBtn');
+  const frameBig=$('frameBig'), frameSmall=$('frameSmall');
+  const stage=$('stage'), layer=$('blockLayer');
+  const bigTitle=$('bigTitle'), smallTitle=$('smallTitle');
+  const bigCountEl=$('bigCount'), smallCountEl=$('smallCount');
+  const bigFoot=$('bigFoot'), smallFoot=$('smallFoot');
+  const bridgeLabel=$('bridgeLabel');
+  const resultLine=$('resultLine'), resultNote=$('resultNote'), flow=$('flow');
+  const answerBtn=$('answerBtn');
+  const answerInput=$('answerInput');
+  const randomBtn=$('randomBtn'), practiceBtn=$('practiceBtn');
+  const practiceBar=$('practiceBar'), qEl=$('qEl'), timerEl=$('timerEl'), scoreEl=$('scoreEl');
+  const success=$('success'), successText=$('successText');
+  const toolNote=$('toolNote'), setupTip=$('setupTip');
+  const stepEls=Array.from(document.querySelectorAll('.steps li'));
+
+  let big=8, small=6, originalA=8, originalB=6;
+  let cells=[], cellMap=new Map(), blocks=[], nextId=1;
+  let drag=null, selectedId=null, suppressClick=false;
+  let demoRunning=false, hintActive=false, hintTimer=null, answerVisible=false;
+  let practiceMode=false, answered=false, feedbackText='';
+  let timerId=null, startTime=0, elapsed=0, qIndex=0, correctCount=0, answerCount=0;
+
+  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+  const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const formatTime=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+
+  function setAnswerBtn(){
+    if(practiceMode){
+      answerBtn.textContent=answered?'下一题':'提交答案';
+      answerBtn.classList.toggle('is-open',answered);
+      answerBtn.setAttribute('aria-pressed',String(answered));
+    }else{
+      answerBtn.textContent=answerVisible?'隐藏答案':'显示答案';
+      answerBtn.classList.toggle('is-open',answerVisible);
+      answerBtn.setAttribute('aria-pressed',String(answerVisible));
+    }
+  }
+
+  function build(){
+    clearTimeout(hintTimer);
+    originalA=clamp(parseInt(aInput.value,10)||8,1,9);
+    originalB=clamp(parseInt(bInput.value,10)||6,1,9);
+    aInput.value=originalA; bInput.value=originalB;
+    big=Math.max(originalA,originalB);
+    small=Math.min(originalA,originalB);
+    bigTitle.textContent='大数 '+big;
+    smallTitle.textContent='小数 '+small;
+    setupTip.textContent = originalA<originalB
+      ? '已把大数 '+big+' 放在左边（原式 '+originalA+' + '+originalB+'，加法交换律）。'
+      : originalA===originalB
+        ? '两个数一样大，任选一摞来凑十。'
+        : '大数是 '+big+'，先把它摆满十格框。';
+
+    frameBig.innerHTML=''; frameSmall.innerHTML=''; layer.innerHTML='';
+    cells=[]; cellMap.clear(); blocks=[]; nextId=1;
+    drag=null; selectedId=null; demoRunning=false; hintActive=false; suppressClick=false;
+    answerVisible=false; answered=false; feedbackText=''; answerInput.value=''; setAnswerBtn();
+    clearHintUI();
+    toolNote.textContent='拖动方块，松手会自动吸附到虚线框';
+
+    for(let i=0;i<10;i++) cells.push(createCell('big',i,frameBig));
+    for(let i=0;i<10;i++) cells.push(createCell('small',i,frameSmall));
+    cells.forEach(c=>cellMap.set(c.id,c));
+    for(let i=0;i<big;i++) createBlock('big','big-'+i);
+    for(let i=0;i<small;i++) createBlock('small','small-'+i);
+
+    success.hidden=true; flow.hidden=true;
+    setStep(1);
+    requestAnimationFrame(()=>{ measure(); update(); });
+  }
+
+  function createCell(frame,index,parent){
+    const el=document.createElement('div');
+    el.className='cell';
+    el.dataset.id=frame+'-'+index;
+    el.tabIndex=-1;
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label',(frame==='big'?'大数':'小数')+'框第 '+(index+1)+' 格');
+    parent.appendChild(el);
+    return {id:el.dataset.id,frame,index,el,cx:0,cy:0};
+  }
+
+  function createBlock(origin,cellId){
+    const id=nextId++;
+    const el=document.createElement('div');
+    el.className='block block--'+origin;
+    el.dataset.id=id;
+    el.tabIndex=0;
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label',(origin==='big'?'大数':'小数')+'方块，可拖动；回车选中后再点空格也能移动');
+    layer.appendChild(el);
+    const b={id,origin,cellId,bridged:false,el};
+    blocks.push(b);
+    return b;
+  }
+
+  function measure(){
+    const sr=stage.getBoundingClientRect();
+    cells.forEach(c=>{
+      const r=c.el.getBoundingClientRect();
+      c.cx=r.left-sr.left+r.width/2;
+      c.cy=r.top-sr.top+r.height/2;
+    });
+    blocks.forEach(b=>place(b.id,b.cellId));
+  }
+
+  function place(id,cellId){
+    const b=blocks.find(x=>x.id===id); if(!b) return;
+    const c=cellMap.get(cellId); if(!c) return;
+    b.cellId=cellId;
+    b.el.style.left=c.cx+'px';
+    b.el.style.top=c.cy+'px';
+    b.bridged = b.origin==='small' && c.frame==='big';  // 仅用于计数，方块保持原有颜色
+  }
+
+  function setStep(n){
+    let reached=false;
+    stepEls.forEach((el,i)=>{
+      const step=i+1;
+      el.classList.toggle('active',step===n);
+      el.classList.toggle('done',step<n);
+      if(step===n) reached=true;
+    });
+    return reached;
+  }
+
+  function update(){
+    const bigN=blocks.filter(b=>cellMap.get(b.cellId).frame==='big').length;
+    const smallN=blocks.length-bigN;
+    const moved=blocks.filter(b=>b.bridged).length;
+    const need=10-big;
+    const rest=small-need;
+
+    bigCountEl.textContent=bigN+' 块';
+    smallCountEl.textContent=smallN+' 块';
+    bigFoot.textContent=practiceMode?(bigN+' 块'):(bigN===10?'已经满十！':'还差 '+(10-bigN)+' 格满十');
+    smallFoot.textContent=practiceMode?(smallN+' 块'):(smallN===0?'全部移走了':'这里还剩 '+smallN+' 块');
+    bridgeLabel.textContent='移 '+Math.min(need,small)+' 块';
+    bridgeLabel.hidden = bigN!==10;
+
+    const occupied=new Set(blocks.map(b=>b.cellId));
+    cells.forEach(c=>{
+      const isTarget=c.frame==='big'&&c.index>=big&&c.index<big+Math.min(need,small);
+      const isGhost=c.frame==='small'&&c.index<small&&!occupied.has(c.id);
+      c.el.classList.toggle('target',isTarget);
+      c.el.classList.toggle('ghost',isGhost);
+    });
+
+    const answer=big+small;
+    const eq='<span class="n blue">'+big+'</span><span class="op">+</span><span class="n orange">'+small+'</span><span class="op">=</span><span class="n result">'+(answerVisible?answer:'?')+'</span>';
+    const finalStep='<span class="res">'+(answerVisible?answer:'?')+'</span>';
+
+    if(bigN===10){
+      resultLine.innerHTML=eq;
+      resultNote.textContent=answerVisible
+        ? big+' + '+need+' = 10，还剩 '+rest+' 块，所以 10 + '+rest+' = '+answer+'。'
+        : big+' + '+need+' = 10，还剩 '+rest+' 块。10 + '+rest+' 等于几？点「显示答案」揭晓。';
+      flow.innerHTML='<span>'+big+' + '+small+'</span><b>→</b><span>'+big+' + <em class="g">'+need+'</em> + <em class="o">'+rest+'</em></span><b>→</b><span><em class="g">10</em> + <em class="o">'+rest+'</em></span><b>→</b>'+finalStep;
+      flow.hidden=false;
+      success.hidden=false;
+      successText.textContent=answerVisible
+        ? big+' + '+small+' = 10 + '+rest+' = '+answer
+        : '十格框已满，剩下 '+rest+' 块，点「显示答案」看看结果。';
+      setStep(4);
+    }else{
+      flow.hidden=true; success.hidden=true;
+      resultLine.innerHTML=eq;
+      if(small<need){
+        resultNote.textContent=answerVisible
+          ? '小数 '+small+' 不够补满十格，这一题不需要进位，答案是 '+answer+'。'
+          : '小数 '+small+' 不够补满十格，这一题不需要进位。点「显示答案」揭晓。';
+        setStep(1);
+      }else if(moved===0){
+        resultNote.textContent='大数 '+big+' 还差 '+need+' 格。小数 '+small+' 可以拆成 '+need+' 和 '+rest+'，先把 '+need+' 块拖进橙色空格。';
+        setStep(hintActive?2:1);
+      }else if(smallN===0){
+        resultNote.textContent='小数已全部移入，但十格框还差 '+(need-moved)+' 格，再试试别的算式。';
+        setStep(3);
+      }else{
+        resultNote.textContent='已经移入 '+moved+' 块，再移 '+(need-moved)+' 块就凑成 10 了，剩下 '+(small-moved)+' 块。';
+        setStep(3);
+      }
+    }
+    if(practiceMode){
+      resultNote.textContent=answered?feedbackText:'拖动方块完成凑十，填入答案后提交。';
+    }
+  }
+
+  /* ---------- 提示 ---------- */
+  function clearHintUI(){
+    blocks.forEach(b=>b.el.classList.remove('hint'));
+    cells.forEach(c=>c.el.classList.remove('strong'));
+  }
+  function clearHint(){
+    clearHintUI();
+    hintActive=false;
+    toolNote.textContent='拖动方块，松手会自动吸附到虚线框';
+  }
+  function showHint(){
+    if(demoRunning) return;
+    const need=Math.min(10-big,small);
+    clearHint();
+    if(need<=0){ toolNote.textContent='这一题不需要进位。'; return; }
+    blocks.filter(b=>b.origin==='small').slice(small-need).forEach(b=>b.el.classList.add('hint'));
+    cells.filter(c=>c.frame==='big'&&c.index>=big).slice(0,need).forEach(c=>c.el.classList.add('strong'));
+    hintActive=true; setStep(2);
+    toolNote.textContent='绿色圈的 '+need+' 块就是「拆出来补十」的部分。';
+    clearTimeout(hintTimer); hintTimer=setTimeout(clearHint,5000);
+  }
+
+  /* ---------- 选中（拖拽之外的备用操作） ---------- */
+  function clearSelection(){
+    if(selectedId!=null){
+      const b=blocks.find(x=>x.id===selectedId);
+      if(b) b.el.classList.remove('selected');
+    }
+    selectedId=null;
+    cells.forEach(c=>{c.el.tabIndex=-1;});
+  }
+  function selectBlock(id){
+    clearSelection();
+    selectedId=id;
+    const b=blocks.find(x=>x.id===id); if(!b) return;
+    b.el.classList.add('selected');
+    const occupied=new Set(blocks.map(x=>x.cellId));
+    cells.forEach(c=>{ if(!occupied.has(c.id)) c.el.tabIndex=0; });
+    toolNote.textContent='已选中方块，点一个空虚线框即可放入（Esc 取消）。';
+  }
+
+  /* ---------- 拖拽 ---------- */
+  function findNearest(x,y){
+    let best=null,bd=Infinity;
+    const occupied=new Set(blocks.filter(b=>!drag||b.id!==drag.id).map(b=>b.cellId));
+    cells.forEach(c=>{
+      if(occupied.has(c.id)) return;
+      const d=Math.hypot(c.cx-x,c.cy-y);
+      if(d<bd){bd=d;best=c;}
+    });
+    const size=cells.length?cells[0].el.getBoundingClientRect().width:52;
+    return bd<=Math.max(30,size*0.85)?best:null;
+  }
+  function markDropTarget(c){
+    cells.forEach(x=>x.el.classList.remove('drop-hover'));
+    if(c) c.el.classList.add('drop-hover');
+  }
+  function onPointerDown(e){
+    const el=e.target.closest('.block');
+    if(!el||demoRunning) return;
+    e.preventDefault();
+    const id=Number(el.dataset.id);
+    const b=blocks.find(x=>x.id===id); if(!b) return;
+    const c=cellMap.get(b.cellId);
+    const sr=stage.getBoundingClientRect();
+    drag={id,el,pointerId:e.pointerId,
+      dx:(e.clientX-sr.left)-c.cx, dy:(e.clientY-sr.top)-c.cy,
+      startX:e.clientX,startY:e.clientY,moved:false,origin:b.cellId};
+    if(el.setPointerCapture){try{el.setPointerCapture(e.pointerId);}catch(err){/* 合成事件等场景可忽略 */}}
+    el.classList.add('dragging');
+    clearHint(); clearSelection();
+  }
+  function onPointerMove(e){
+    if(!drag||e.pointerId!==drag.pointerId) return;
+    const sr=stage.getBoundingClientRect();
+    const x=(e.clientX-sr.left)-drag.dx, y=(e.clientY-sr.top)-drag.dy;
+    drag.el.style.left=x+'px'; drag.el.style.top=y+'px';
+    if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6) drag.moved=true;
+    markDropTarget(findNearest(x,y));
+  }
+  function onPointerUp(e){
+    if(!drag||e.pointerId!==drag.pointerId) return;
+    const d=drag; drag=null;
+    d.el.classList.remove('dragging');
+    markDropTarget(null);
+    if(!d.moved){ selectBlock(d.id); return; }
+    const sr=stage.getBoundingClientRect();
+    const x=(e.clientX-sr.left)-d.dx, y=(e.clientY-sr.top)-d.dy;
+    const target=findNearest(x,y);
+    if(target&&target.id!==d.origin){ place(d.id,target.id); clearSelection(); }
+    else place(d.id,d.origin);
+    suppressClick=true;
+    setTimeout(()=>{suppressClick=false;},0);
+    update();
+  }
+  stage.addEventListener('pointerdown',onPointerDown);
+  window.addEventListener('pointermove',onPointerMove);
+  window.addEventListener('pointerup',onPointerUp);
+  window.addEventListener('pointercancel',onPointerUp);
+
+  stage.addEventListener('click',e=>{
+    if(suppressClick){suppressClick=false;return;}
+    const cellEl=e.target.closest('.cell');
+    if(!cellEl||selectedId==null) return;
+    const occupied=blocks.some(b=>b.cellId===cellEl.dataset.id);
+    if(!occupied){ place(selectedId,cellEl.dataset.id); selectedId=null; cells.forEach(c=>c.el.tabIndex=-1); update(); }
+  });
+
+  layer.addEventListener('keydown',e=>{
+    const el=e.target.closest('.block'); if(!el) return;
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();selectBlock(Number(el.dataset.id));}
+    if(e.key==='Escape'){clearSelection();toolNote.textContent='拖动方块，松手会自动吸附到虚线框';}
+  });
+  frameBig.addEventListener('keydown',onCellKey);
+  frameSmall.addEventListener('keydown',onCellKey);
+  function onCellKey(e){
+    if(e.key!=='Enter'&&e.key!==' ') return;
+    const cellEl=e.target.closest('.cell');
+    if(!cellEl||selectedId==null) return;
+    e.preventDefault();
+    const occupied=blocks.some(b=>b.cellId===cellEl.dataset.id);
+    if(!occupied){ place(selectedId,cellEl.dataset.id); selectedId=null; cells.forEach(c=>c.el.tabIndex=-1); update(); }
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearSelection();clearHint();}});
+
+  /* ---------- 自动演示 ---------- */
+  function setControlsDisabled(on){
+    [aInput,bInput,genBtn,randomBtn,practiceBtn,$('hintBtn'),$('resetBtn'),$('demoBtn'),answerBtn].forEach(el=>{el.disabled=on;});
+    document.querySelectorAll('.chip').forEach(el=>{el.disabled=on;});
+  }
+  async function autoDemo(){
+    if(demoRunning) return;
+    setControlsDisabled(true);
+    build();
+    await nextFrame();
+    demoRunning=true;
+    const need=Math.min(10-big,small);
+    const targets=cells.filter(c=>c.frame==='big'&&c.index>=big).slice(0,need);
+    const sources=blocks.filter(b=>b.origin==='small').slice(small-need);
+    setStep(2);
+    toolNote.textContent='正在演示：从小数里取出 '+need+' 块，补进大数的十格框。';
+    for(let i=0;i<need;i++){
+      await new Promise(r=>setTimeout(r,560));
+      place(sources[i].id,targets[i].id);
+      update();
+    }
+    demoRunning=false;
+    setControlsDisabled(false);
+    toolNote.textContent='演示完成，也可以自己动手拖一拖。';
+  }
+
+  /* ---------- 随机出题与学生练习模式 ---------- */
+  function renderTimer(){ timerEl.textContent=formatTime(elapsed); }
+  function updatePracticeBar(){
+    qEl.textContent='第 '+qIndex+' 题';
+    scoreEl.textContent='答对 '+correctCount+' / '+answerCount;
+    renderTimer();
+  }
+  function startTimer(){
+    stopTimer();
+    startTime=Date.now(); elapsed=0; renderTimer();
+    timerId=setInterval(()=>{elapsed=Math.floor((Date.now()-startTime)/1000);renderTimer();},250);
+  }
+  function stopTimer(){
+    if(timerId){clearInterval(timerId);timerId=null;}
+    if(startTime) elapsed=Math.floor((Date.now()-startTime)/1000);
+    renderTimer();
+  }
+  function randomQuestion(){
+    if(demoRunning) return;
+    let a=2,b=2,guard=0;
+    do{
+      a=2+Math.floor(Math.random()*8);
+      b=2+Math.floor(Math.random()*8);
+      guard++;
+    }while((a+b<=10||(a===originalA&&b===originalB))&&guard<200);
+    aInput.value=a; bInput.value=b;
+    qIndex++;
+    build();
+    updatePracticeBar();
+    if(practiceMode) startTimer();
+  }
+  function submitAnswer(){
+    if(answered){ randomQuestion(); return; }
+    const val=parseInt(answerInput.value,10);
+    if(!Number.isFinite(val)||val<1||val>20){
+      toolNote.textContent='请先填写 1–20 之间的答案';
+      answerInput.focus(); return;
+    }
+    stopTimer();
+    answered=true; answerVisible=true; answerCount++;
+    const right=val===big+small;
+    if(right) correctCount++;
+    feedbackText=(right?'答对了！':'答错了，正确答案是 '+(big+small)+'。')+'用时 '+formatTime(elapsed)+'。';
+    setAnswerBtn(); update(); updatePracticeBar();
+    toolNote.textContent=feedbackText;
+    answerInput.blur();
+  }
+  function setPractice(on){
+    if(demoRunning) return;
+    practiceMode=on;
+    document.body.classList.toggle('practice',on);
+    practiceBtn.textContent=on?'退出练习模式':'学生练习模式';
+    practiceBar.hidden=!on;
+    answerInput.hidden=!on;
+    if(on){
+      qIndex=0; correctCount=0; answerCount=0;
+      randomQuestion();
+      toolNote.textContent='练习模式：提示已隐藏，填答案后提交。';
+    }else{
+      stopTimer();
+      answerVisible=false; answered=false; feedbackText='';
+      setAnswerBtn(); build();
+      toolNote.textContent='拖动方块，松手会自动吸附到虚线框';
+    }
+    updatePracticeBar();
+  }
+
+  /* ---------- 绑定 ---------- */
+  genBtn.addEventListener('click',build);
+  aInput.addEventListener('change',build);
+  bInput.addEventListener('change',build);
+  [aInput,bInput].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')build();}));
+  document.querySelectorAll('.chip').forEach(chip=>chip.addEventListener('click',()=>{
+    aInput.value=chip.dataset.a; bInput.value=chip.dataset.b; build();
+  }));
+  $('hintBtn').addEventListener('click',showHint);
+  $('demoBtn').addEventListener('click',autoDemo);
+  $('resetBtn').addEventListener('click',()=>{clearHint();build();if(practiceMode)startTimer();toolNote.textContent='拖动方块，松手会自动吸附到虚线框';});
+  randomBtn.addEventListener('click',randomQuestion);
+  practiceBtn.addEventListener('click',()=>setPractice(!practiceMode));
+  answerInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitAnswer();}});
+  answerBtn.addEventListener('click',()=>{
+    if(practiceMode){ submitAnswer(); return; }
+    answerVisible=!answerVisible;
+    setAnswerBtn();
+    update();
+    toolNote.textContent=answerVisible?'答案已揭晓，可以再点按钮隐藏。':'拖动方块，松手会自动吸附到虚线框';
+  });
+
+  let resizeTimer=null, stageObserver=null;
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(measure,120);});
+  if(window.ResizeObserver){stageObserver=new ResizeObserver(()=>measure());stageObserver.observe(stage);}
+
+  build();
+})();
+</script>
+</body>
+</html>

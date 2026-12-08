@@ -1,0 +1,251 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <script type="text/javascript" src="js/tool.js"></script>
+    <title>七巧板拼图</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: url("./img/bg.jpg");
+            background-repeat: repeat;
+            background-attachment: fixed;
+        }
+
+        body {
+            overflow: hidden;
+            font-family: "Comic Sans MS";
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        #refreshBtn {
+            position: absolute;
+            right: 5vh;
+            bottom: 20vh;
+            width: 8vh;
+            height: 8vh;
+            background: url("./img/refreshBtn.png");
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            border: none;
+            outline: none;
+        }
+
+        canvas {
+            position: absolute;
+            left: 16vh;
+            top: 0;
+        }
+
+        #buttonDiv {
+            background-color: #3b9a9e;
+            width: 16vh;
+            height: 100vh;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            align-content: center;
+        }
+
+        #buttonDiv button[id*="typeBtn"] {
+            width: 9vh;
+            height: 9vh;
+            margin: 2vh;
+            border: none;
+            outline: none;
+        }
+
+        #buttonDiv button[id*="operationBtn"] {
+            width: 12vh;
+            height: 5.4vh;
+            margin: 2vh;
+            border: none;
+            outline: none;
+        }
+
+        #buttonDiv #typeBtn0 {
+            background: url("./img/graph1.png");
+            background-size: 100% 100%;
+        }
+
+        #buttonDiv #typeBtn1 {
+            background: url("./img/graph2.png");
+            background-size: 100% 100%;
+        }
+
+        #buttonDiv #typeBtn2 {
+            background: url("./img/graph3.png");
+            background-size: 100% 100%;
+        }
+
+
+        #buttonDiv #typeBtn4 {
+            background: url("./img/graphicon4.png");
+            background-size: 100% 100%;
+        }
+
+        #buttonDiv #typeBtn0[class="selected"] {
+            background: url("./img/graph1s.png");
+            background-size: 100% 100%;
+        }
+
+        #buttonDiv #typeBtn1[class="selected"] {
+            background: url("./img/graph2s.png");
+            background-size: 100% 100%;
+        }
+
+        #buttonDiv #typeBtn2[class="selected"] {
+            background: url("./img/graph3s.png");
+            background-size: 100% 100%;
+        }
+
+
+        #buttonDiv #typeBtn4[class="selected"] {
+            background: url("./img/graphicon4s.png");
+            background-size: 100% 100%;
+        }
+
+        #buttonDiv #operationBtn0 {
+            background: url("./img/operationbtn1.png");
+            background-size: 100% 100%;
+        }
+
+        #buttonDiv #operationBtn0[class="selected"] {
+            background: url("./img/operationbtn1s.png");
+            background-size: 100% 100%;
+        }
+
+        #buttonDiv #operationBtn1 {
+            margin-top: 6vh;
+            background: url("./img/operationbtn0.png");
+            background-size: 100% 100%;
+        }
+
+        #buttonDiv #operationBtn1[class="selected"] {
+            background: url("./img/operationbtn0s.png");
+            background-size: 100% 100%;
+        }
+    </style>
+
+
+</head>
+
+
+
+<body>
+
+    <canvas id="bgCanvas" width="400" height="400">
+
+        <span>不支持canvas浏览器</span>
+
+    </canvas>
+    <canvas id="canvas" width="400" height="400">
+
+        <span>不支持canvas浏览器</span>
+
+    </canvas>
+
+
+
+    <div id="buttonDiv">
+        <button id="typeBtn0" onclick="changeGraph(0)"></button>
+        <button id="typeBtn1" onclick="changeGraph(1)"></button>
+        <button id="typeBtn2" onclick="changeGraph(2)"></button>
+        <button id="typeBtn4" class="selected" onclick="changeGraph(4)"></button>
+
+        <button id="operationBtn1" onclick="showDetails(1,this)"></button>
+        <button id="operationBtn0" onclick="showDetails(0,this)"></button>
+    </div>
+
+    <img id="rotateHandlerImg" src="./img/rotateHandler.png" style="display: none">
+    <img id="turnoverHandlerImg" src="./img/turnoverHandler.png" style="display: none">
+
+
+    <img class="tangramgraph" src="./img/tangramgraph0.png" style="display: none">
+    <img class="tangramgraph" src="./img/tangramgraph0d.png" style="display: none">
+    <img class="tangramgraph" src="./img/tangramgraph1.png" style="display: none">
+    <img class="tangramgraph" src="./img/tangramgraph1d.png" style="display: none">
+    <img class="tangramgraph" src="./img/tangramgraph2.png" style="display: none">
+    <img class="tangramgraph" src="./img/tangramgraph2d.png" style="display: none">
+
+</body>
+<script type="text/javascript" language="javascript">
+    var SCREENWIDTH = document.documentElement.clientWidth - document.documentElement.clientHeight * 0.16;
+    var SCREENHEIGHT = document.documentElement.clientHeight;
+
+    var toolTitle = "七巧板拼图";
+    var graphType = 4;
+    var DEGERRORALLOWED = 10 * Math.PI / 180;
+    var LOCATIONERRORALLOWED = 5;
+    var POINTERRORALLOWED = 20;
+    var canvas = document.getElementById('canvas');
+    var context = canvas.getContext('2d');
+    var bgCanvas = document.getElementById('bgCanvas');
+    var bgContext = bgCanvas.getContext('2d');
+    var screenRatio = getPixelRatio(context);
+
+
+
+    canvas.style.width = SCREENWIDTH + 'px';
+    canvas.style.height = SCREENHEIGHT + 'px';
+    canvas.width = Math.round(SCREENWIDTH * screenRatio);
+    canvas.height = Math.round(SCREENHEIGHT * screenRatio);
+
+    bgCanvas.style.width = SCREENWIDTH + 'px';
+    bgCanvas.style.height = SCREENHEIGHT + 'px';
+    bgCanvas.width = Math.round(SCREENWIDTH * screenRatio);
+    bgCanvas.height = Math.round(SCREENHEIGHT * screenRatio);
+
+    SCREENWIDTH*=screenRatio;
+    SCREENHEIGHT*=screenRatio;
+
+    var designImg1 = document.getElementById("designpic1");
+    var designImg2 = document.getElementById("designpic2");
+    var designImg3 = document.getElementById("designpic3");
+    var designImg4 = document.getElementById("designpic4");
+    var rotateHandlerImg = document.getElementById("rotateHandlerImg");
+    var turnoverHandlerImg = document.getElementById("turnoverHandlerImg");
+    var imgWidth = 150, imgHeight = 150;
+    const aniDue = 100;
+    var aniTimes = 0;
+    var opration, selectedGraphIndex = -1;
+    var finished = false;
+    const PERPICSCOUNT = 4;
+    var tangramWidth = SCREENHEIGHT * 0.4;
+    var tangramX = (canvas.width - tangramWidth) * 0.15;
+    var tangramY = (canvas.height - tangramWidth) * 0.55;
+    var OprationType = {
+        TRANSLATE: 0,
+        ROTATE: 1,
+        TURNOVER: 2
+    };
+    var GraphType = {
+        TRIANGLE: 0,
+        SQUARE: 1,
+        PARALLELOGRAM: 2
+    };
+    var graphs;
+    var handerSize;
+
+    var showGraphDetails = 0;
+    var heartgraphs = document.getElementsByClassName("tangramgraph");
+    var heartgraphsSize;
+    var currentPart;
+
+    function showDetails(_0x5a3a32,_0x2655ea){if(_0x5a3a32==0x0){selectedGraphIndex=-0x1;initData();drawImages();}else{if(_0x2655ea['className']==''){_0x2655ea['className']='selected';showGraphDetails=0x1;}else{_0x2655ea['className']='';showGraphDetails=0x0;}bgContext['clearRect'](0x0,0x0,canvas['width'],canvas['height']);if(graphType<heartgraphsSize['length']){let _0x4c7eae=(canvas['width']-heartgraphsSize[graphType]['width'])/0x2+r;if(_0x4c7eae+heartgraphsSize[graphType]['width']>canvas['width']){_0x4c7eae=canvas['width']-heartgraphsSize[graphType]['width']-r*0.5;}bgContext['drawImage'](heartgraphs[graphType*0x2+showGraphDetails],_0x4c7eae,(canvas['height']-heartgraphsSize[graphType]['height'])/0x2,heartgraphsSize[graphType]['width'],heartgraphsSize[graphType]['height']);}}}function changeGraph(_0x277b34){if(_0x277b34==graphType){}else{if(graphType>-0x1){document['getElementById']('typeBtn'+graphType)['className']='';}selectedGraphIndex=-0x1;initData();document['getElementById']('operationBtn1')['className']='';showGraphDetails=0x0;graphType=_0x277b34;document['getElementById']('typeBtn'+_0x277b34)['className']='selected';bgContext['clearRect'](0x0,0x0,canvas['width'],canvas['height']);if(graphType<heartgraphsSize['length']){let _0x54c9e7=(canvas['width']-heartgraphsSize[graphType]['width'])/0x2+r;if(_0x54c9e7+heartgraphsSize[graphType]['width']>canvas['width']){_0x54c9e7=canvas['width']-heartgraphsSize[graphType]['width']-r*0.5;}bgContext['drawImage'](heartgraphs[graphType*0x2+showGraphDetails],_0x54c9e7,(canvas['height']-heartgraphsSize[graphType]['height'])/0x2,heartgraphsSize[graphType]['width'],heartgraphsSize[graphType]['height']);}drawImages();}}function refresh(){window['location']['reload']();}function clearCanvas(){context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);}function triangleArea(_0x415a08,_0x18d25a,_0x432125,_0x5882a0,_0x5b6113,_0xaa75e3){var _0x55ca22=0x0;_0x55ca22=((_0x415a08-_0x5b6113)*(_0x5882a0-_0xaa75e3)-(_0x18d25a-_0xaa75e3)*(_0x432125-_0x5b6113))/0x2;if(_0x55ca22<0x0){return 0x0-_0x55ca22;}return _0x55ca22;}function pointInGraph(_0x68139e,_0x4c1dbb,_0x5aede8,_0x297181,_0x59d73d,_0x26cd10,_0x164071,_0x2fd980,_0x277c7d,_0x179de8,_0x51e5d4,_0x150e9d){var _0x5266ec=0x0;var _0x3d3c24=0x0;var _0x4323cb=0x0;var _0x10f0ff=0x0;if(_0x68139e==GraphType['TRIANGLE']){_0x5266ec=triangleArea(_0x5aede8,_0x297181,_0x59d73d,_0x26cd10,_0x164071,_0x2fd980);_0x3d3c24=triangleArea(_0x164071,_0x2fd980,_0x5aede8,_0x297181,_0x277c7d,_0x179de8);_0x4323cb=triangleArea(_0x277c7d,_0x179de8,_0x59d73d,_0x26cd10,_0x5aede8,_0x297181);}else{_0x5266ec=triangleArea(_0x5aede8,_0x297181,_0x59d73d,_0x26cd10,_0x164071,_0x2fd980);_0x3d3c24=triangleArea(_0x164071,_0x2fd980,_0x5aede8,_0x297181,_0x277c7d,_0x179de8);_0x4323cb=triangleArea(_0x277c7d,_0x179de8,_0x51e5d4,_0x150e9d,_0x5aede8,_0x297181);_0x10f0ff=triangleArea(_0x59d73d,_0x26cd10,_0x51e5d4,_0x150e9d,_0x5aede8,_0x297181);}if(_0x5266ec+_0x3d3c24+_0x4323cb+_0x10f0ff>=_0x4c1dbb*1.02){return![];}else{return!![];}}function pointAtPointsOfGraph(_0x10cf1c,_0x3afd7d,_0x2be321){if(Math['pow'](_0x3afd7d-_0x10cf1c['x0'],0x2)+Math['pow'](_0x2be321-_0x10cf1c['y0'],0x2)<POINTERRORALLOWED*POINTERRORALLOWED){return 0x0;}else if(Math['pow'](_0x3afd7d-_0x10cf1c['x1'],0x2)+Math['pow'](_0x2be321-_0x10cf1c['y1'],0x2)<POINTERRORALLOWED*POINTERRORALLOWED){return 0x1;}else if(Math['pow'](_0x3afd7d-_0x10cf1c['x2'],0x2)+Math['pow'](_0x2be321-_0x10cf1c['y2'],0x2)<POINTERRORALLOWED*POINTERRORALLOWED){return 0x2;}else if(_0x10cf1c['graphType']!=GraphType['TRIANGLE']&&Math['pow'](_0x3afd7d-_0x10cf1c['x3'],0x2)+Math['pow'](_0x2be321-_0x10cf1c['y3'],0x2)<POINTERRORALLOWED*POINTERRORALLOWED){return 0x3;}return-0x1;}function touchmove(_0x148167){if(selectedGraphIndex==-0x1){return;}var _0x148167=_0x148167||window['event'];_0x148167['preventDefault']();var _0x1a8dbc,_0x48f516;if(_0x148167['type']['indexOf']('ouch')>-0x1){_0x1a8dbc=_0x148167['touches'][0x0]['clientX']-canvas['offsetLeft'];_0x48f516=_0x148167['touches'][0x0]['clientY']-canvas['offsetTop'];}else{_0x1a8dbc=_0x148167['clientX']-canvas['offsetLeft'];_0x48f516=_0x148167['clientY']-canvas['offsetTop'];}_0x1a8dbc*=screenRatio;_0x48f516*=screenRatio;if(opration==OprationType['TRANSLATE']){var _0x189cd3=_0x1a8dbc-lastX;var _0xdf8a98=_0x48f516-lastY;graphs[selectedGraphIndex]['x']+=_0x189cd3;graphs[selectedGraphIndex]['y']+=_0xdf8a98;graphs[selectedGraphIndex]['x0']+=_0x189cd3;graphs[selectedGraphIndex]['y0']+=_0xdf8a98;graphs[selectedGraphIndex]['x1']+=_0x189cd3;graphs[selectedGraphIndex]['y1']+=_0xdf8a98;graphs[selectedGraphIndex]['x2']+=_0x189cd3;graphs[selectedGraphIndex]['y2']+=_0xdf8a98;graphs[selectedGraphIndex]['x3']+=_0x189cd3;graphs[selectedGraphIndex]['y3']+=_0xdf8a98;for(var _0x31338d=0x0;_0x31338d<graphs[selectedGraphIndex]['borders']['length'];_0x31338d++){graphs[selectedGraphIndex]['borders'][_0x31338d]['x']+=_0x189cd3;graphs[selectedGraphIndex]['borders'][_0x31338d]['y']+=_0xdf8a98;}graphs[selectedGraphIndex]['rotateHandler']['x']+=_0x189cd3;graphs[selectedGraphIndex]['rotateHandler']['y']+=_0xdf8a98;graphs[selectedGraphIndex]['turnoverHandler']['x']+=_0x189cd3;graphs[selectedGraphIndex]['turnoverHandler']['y']+=_0xdf8a98;lastX=_0x1a8dbc;lastY=_0x48f516;drawImages();}else if(opration==OprationType['ROTATE']){var _0x5613bf=getRotatedPoint(graphs[selectedGraphIndex]);var _0xfb4427=getTurnAngle(_0x5613bf['x'],_0x5613bf['y'],startX,startY,_0x1a8dbc,_0x48f516)*Math['PI']/0xb4;console['log']('now\x20deg\x20is\x20'+_0xfb4427);graphs[selectedGraphIndex]['deg']=(graphs[selectedGraphIndex]['oDeg']+_0xfb4427+Math['PI']*0x2)%(Math['PI']*0x2);angle=graphs[selectedGraphIndex]['deg']*0xb4/Math['PI'];var _0x1a8164=getPointXYTurnAngle(_0x5613bf['x'],_0x5613bf['y'],graphs[selectedGraphIndex]['ox0'],graphs[selectedGraphIndex]['oy0'],angle);graphs[selectedGraphIndex]['x0']=_0x1a8164[0x0];graphs[selectedGraphIndex]['y0']=_0x1a8164[0x1];var _0x1c1f54=getPointXYTurnAngle(_0x5613bf['x'],_0x5613bf['y'],graphs[selectedGraphIndex]['ox1'],graphs[selectedGraphIndex]['oy1'],angle);graphs[selectedGraphIndex]['x1']=_0x1c1f54[0x0];graphs[selectedGraphIndex]['y1']=_0x1c1f54[0x1];var _0x862180=getPointXYTurnAngle(_0x5613bf['x'],_0x5613bf['y'],graphs[selectedGraphIndex]['ox2'],graphs[selectedGraphIndex]['oy2'],angle);graphs[selectedGraphIndex]['x2']=_0x862180[0x0];graphs[selectedGraphIndex]['y2']=_0x862180[0x1];var _0x17bec7=getPointXYTurnAngle(_0x5613bf['x'],_0x5613bf['y'],graphs[selectedGraphIndex]['ox3'],graphs[selectedGraphIndex]['oy3'],angle);graphs[selectedGraphIndex]['x3']=_0x17bec7[0x0];graphs[selectedGraphIndex]['y3']=_0x17bec7[0x1];var _0x331b4b=getPointXYTurnAngle(_0x5613bf['x'],_0x5613bf['y'],graphs[selectedGraphIndex]['rotateHandler']['ox'],graphs[selectedGraphIndex]['rotateHandler']['oy'],angle);graphs[selectedGraphIndex]['rotateHandler']['x']=_0x331b4b[0x0];graphs[selectedGraphIndex]['rotateHandler']['y']=_0x331b4b[0x1];var _0x2bfb88=getPointXYTurnAngle(_0x5613bf['x'],_0x5613bf['y'],graphs[selectedGraphIndex]['turnoverHandler']['ox'],graphs[selectedGraphIndex]['turnoverHandler']['oy'],angle);graphs[selectedGraphIndex]['turnoverHandler']['x']=_0x2bfb88[0x0];graphs[selectedGraphIndex]['turnoverHandler']['y']=_0x2bfb88[0x1];for(var _0x31338d=0x0;_0x31338d<graphs[selectedGraphIndex]['borders']['length'];_0x31338d++){var _0x359213=getPointXYTurnAngle(_0x5613bf['x'],_0x5613bf['y'],graphs[selectedGraphIndex]['borders'][_0x31338d]['ox'],graphs[selectedGraphIndex]['borders'][_0x31338d]['oy'],angle);graphs[selectedGraphIndex]['borders'][_0x31338d]['x']=_0x359213[0x0];graphs[selectedGraphIndex]['borders'][_0x31338d]['y']=_0x359213[0x1];}drawImages();}};function getRotatedPoint(_0x3921e3){if(_0x3921e3['graphType']==GraphType['TRIANGLE']){var _0x2574cc=_0x3921e3['ox0'];var _0x1ea9fb=_0x3921e3['oy0'];var _0x89c84f=_0x3921e3['ox1'];var _0x2ade7a=_0x3921e3['oy1'];var _0x56f8da=_0x3921e3['ox2'];var _0x2bda63=_0x3921e3['oy2'];var _0x3f1ebb=Math['sqrt'](Math['pow'](_0x56f8da-_0x2574cc,0x2)+Math['pow'](_0x2bda63-_0x1ea9fb,0x2));var _0x3c959a=Math['sqrt'](Math['pow'](_0x89c84f-_0x2574cc,0x2)+Math['pow'](_0x2ade7a-_0x1ea9fb,0x2));var _0x1db205=Math['sqrt'](Math['pow'](_0x89c84f-_0x56f8da,0x2)+Math['pow'](_0x2ade7a-_0x2bda63,0x2));var _0x2ea869=(_0x3c959a+_0x1db205+_0x3f1ebb)/0x2;var _0x2ee87b=Math['sqrt'](_0x2ea869*(_0x2ea869-_0x3c959a)*(_0x2ea869-_0x1db205)*(_0x2ea869-_0x3f1ebb));h=_0x2ee87b/_0x2ea869;var _0xf26d53=Math['sqrt'](Math['pow'](_0x89c84f-_0x56f8da,0x2)+Math['pow'](_0x2ade7a-_0x2bda63,0x2));var _0x53b35a=Math['sqrt'](Math['pow'](_0x2574cc-_0x56f8da,0x2)+Math['pow'](_0x1ea9fb-_0x2bda63,0x2));var _0x26fd76=Math['sqrt'](Math['pow'](_0x89c84f-_0x2574cc,0x2)+Math['pow'](_0x2ade7a-_0x1ea9fb,0x2));var _0xa5c87f=(_0xf26d53*_0x2574cc+_0x53b35a*_0x89c84f+_0x26fd76*_0x56f8da)/(_0xf26d53+_0x53b35a+_0x26fd76);var _0x574d54=(_0xf26d53*_0x1ea9fb+_0x53b35a*_0x2ade7a+_0x26fd76*_0x2bda63)/(_0xf26d53+_0x53b35a+_0x26fd76);return{'x':_0xa5c87f,'y':_0x574d54};}else{return{'x':(_0x3921e3['ox0']+_0x3921e3['ox2'])/0x2,'y':(_0x3921e3['oy0']+_0x3921e3['oy2'])/0x2};}}function touchup(_0x40e6aa){if(selectedGraphIndex==-0x1){return;}var _0x40e6aa=_0x40e6aa||window['event'];_0x40e6aa['preventDefault']();var _0xa2f8bf,_0x1c22fd;if(_0x40e6aa['type']['indexOf']('ouch')>-0x1){_0xa2f8bf=_0x40e6aa['changedTouches'][0x0]['clientX']-canvas['offsetLeft'];_0x1c22fd=_0x40e6aa['changedTouches'][0x0]['clientY']-canvas['offsetTop'];}else{_0xa2f8bf=_0x40e6aa['clientX']-canvas['offsetLeft'];_0x1c22fd=_0x40e6aa['clientY']-canvas['offsetTop'];}_0xa2f8bf*=screenRatio;_0x1c22fd*=screenRatio;var _0x330dec=getRotatedPoint(graphs[selectedGraphIndex]);if(opration==OprationType['TRANSLATE']){}else if(opration==OprationType['ROTATE']){var _0xd01ac9=getTurnAngle(_0x330dec['x'],_0x330dec['y'],startX,startY,_0xa2f8bf,_0x1c22fd);console['log']('angle\x20is\x20'+_0xd01ac9);var _0x5828c4=_0xd01ac9*Math['PI']/0xb4;graphs[selectedGraphIndex]['deg']=(graphs[selectedGraphIndex]['oDeg']+_0x5828c4+Math['PI']*0x2)%(Math['PI']*0x2);graphs[selectedGraphIndex]['tDeg']=(graphs[selectedGraphIndex]['tDeg']+_0x5828c4)%(Math['PI']*0x2);if(Math['abs'](graphs[selectedGraphIndex]['tDeg'])<DEGERRORALLOWED){graphs[selectedGraphIndex]['deg']-=graphs[selectedGraphIndex]['tDeg'];graphs[selectedGraphIndex]['tDeg']=0x0;}else if(Math['abs'](graphs[selectedGraphIndex]['tDeg']-Math['PI']/0x4)<DEGERRORALLOWED){graphs[selectedGraphIndex]['deg']+=Math['PI']/0x4-graphs[selectedGraphIndex]['tDeg'];graphs[selectedGraphIndex]['tDeg']=Math['PI']/0x4;}else if(Math['abs'](graphs[selectedGraphIndex]['tDeg']-Math['PI']/0x2)<DEGERRORALLOWED){graphs[selectedGraphIndex]['deg']+=Math['PI']/0x2-graphs[selectedGraphIndex]['tDeg'];graphs[selectedGraphIndex]['tDeg']=Math['PI']/0x2;}else if(Math['abs'](graphs[selectedGraphIndex]['tDeg']-Math['PI']*0.75)<DEGERRORALLOWED){graphs[selectedGraphIndex]['deg']+=Math['PI']*0.75-graphs[selectedGraphIndex]['tDeg'];graphs[selectedGraphIndex]['tDeg']=Math['PI']*0.75;}else if(Math['abs'](graphs[selectedGraphIndex]['tDeg']-Math['PI'])<DEGERRORALLOWED){graphs[selectedGraphIndex]['deg']+=Math['PI']-graphs[selectedGraphIndex]['tDeg'];graphs[selectedGraphIndex]['tDeg']=Math['PI'];}else if(Math['abs'](graphs[selectedGraphIndex]['tDeg']-Math['PI']*1.25)<DEGERRORALLOWED){graphs[selectedGraphIndex]['deg']+=Math['PI']*1.25-graphs[selectedGraphIndex]['tDeg'];graphs[selectedGraphIndex]['tDeg']=Math['PI']*1.25;}else if(Math['abs'](graphs[selectedGraphIndex]['tDeg']-Math['PI']*1.5)<DEGERRORALLOWED){graphs[selectedGraphIndex]['deg']+=Math['PI']*1.5-graphs[selectedGraphIndex]['tDeg'];graphs[selectedGraphIndex]['tDeg']=Math['PI']*1.5;}else if(Math['abs'](graphs[selectedGraphIndex]['tDeg']-Math['PI']*1.75)<DEGERRORALLOWED){graphs[selectedGraphIndex]['deg']+=Math['PI']*1.75-graphs[selectedGraphIndex]['tDeg'];graphs[selectedGraphIndex]['tDeg']=Math['PI']*1.75;}else if(Math['abs'](graphs[selectedGraphIndex]['tDeg']-Math['PI']*0x2)<DEGERRORALLOWED){graphs[selectedGraphIndex]['deg']+=Math['PI']*0x2-graphs[selectedGraphIndex]['tDeg'];graphs[selectedGraphIndex]['tDeg']=Math['PI']*0x2;}graphs[selectedGraphIndex]['oDeg']=graphs[selectedGraphIndex]['deg'];_0xd01ac9=graphs[selectedGraphIndex]['deg']*0xb4/Math['PI'];var _0x5055d5=getPointXYTurnAngle(_0x330dec['x'],_0x330dec['y'],graphs[selectedGraphIndex]['ox0'],graphs[selectedGraphIndex]['oy0'],_0xd01ac9);graphs[selectedGraphIndex]['x0']=_0x5055d5[0x0];graphs[selectedGraphIndex]['y0']=_0x5055d5[0x1];var _0x5b016e=getPointXYTurnAngle(_0x330dec['x'],_0x330dec['y'],graphs[selectedGraphIndex]['ox1'],graphs[selectedGraphIndex]['oy1'],_0xd01ac9);graphs[selectedGraphIndex]['x1']=_0x5b016e[0x0];graphs[selectedGraphIndex]['y1']=_0x5b016e[0x1];var _0x1a9223=getPointXYTurnAngle(_0x330dec['x'],_0x330dec['y'],graphs[selectedGraphIndex]['ox2'],graphs[selectedGraphIndex]['oy2'],_0xd01ac9);graphs[selectedGraphIndex]['x2']=_0x1a9223[0x0];graphs[selectedGraphIndex]['y2']=_0x1a9223[0x1];var _0x1ca5c2=getPointXYTurnAngle(_0x330dec['x'],_0x330dec['y'],graphs[selectedGraphIndex]['ox3'],graphs[selectedGraphIndex]['oy3'],_0xd01ac9);graphs[selectedGraphIndex]['x3']=_0x1ca5c2[0x0];graphs[selectedGraphIndex]['y3']=_0x1ca5c2[0x1];var _0x49e474=getPointXYTurnAngle(_0x330dec['x'],_0x330dec['y'],graphs[selectedGraphIndex]['rotateHandler']['ox'],graphs[selectedGraphIndex]['rotateHandler']['oy'],_0xd01ac9);graphs[selectedGraphIndex]['rotateHandler']['x']=_0x49e474[0x0];graphs[selectedGraphIndex]['rotateHandler']['y']=_0x49e474[0x1];var _0x217c5c=getPointXYTurnAngle(_0x330dec['x'],_0x330dec['y'],graphs[selectedGraphIndex]['turnoverHandler']['ox'],graphs[selectedGraphIndex]['turnoverHandler']['oy'],_0xd01ac9);graphs[selectedGraphIndex]['turnoverHandler']['x']=_0x217c5c[0x0];graphs[selectedGraphIndex]['turnoverHandler']['y']=_0x217c5c[0x1];for(var _0x471ed9=0x0;_0x471ed9<graphs[selectedGraphIndex]['borders']['length'];_0x471ed9++){var _0x3458d3=getPointXYTurnAngle(_0x330dec['x'],_0x330dec['y'],graphs[selectedGraphIndex]['borders'][_0x471ed9]['ox'],graphs[selectedGraphIndex]['borders'][_0x471ed9]['oy'],_0xd01ac9);graphs[selectedGraphIndex]['borders'][_0x471ed9]['x']=_0x3458d3[0x0];graphs[selectedGraphIndex]['borders'][_0x471ed9]['y']=_0x3458d3[0x1];}}else if(opration==OprationType['TURNOVER']){var _0x45e2af=_0x330dec['x'];graphs[selectedGraphIndex]['x0']-=(graphs[selectedGraphIndex]['x0']-_0x45e2af)*0x2;graphs[selectedGraphIndex]['x1']-=(graphs[selectedGraphIndex]['x1']-_0x45e2af)*0x2;graphs[selectedGraphIndex]['x2']-=(graphs[selectedGraphIndex]['x2']-_0x45e2af)*0x2;graphs[selectedGraphIndex]['x3']-=(graphs[selectedGraphIndex]['x3']-_0x45e2af)*0x2;graphs[selectedGraphIndex]['rotateHandler']['x']-=(graphs[selectedGraphIndex]['rotateHandler']['x']-_0x45e2af)*0x2;graphs[selectedGraphIndex]['turnoverHandler']['x']-=(graphs[selectedGraphIndex]['turnoverHandler']['x']-_0x45e2af)*0x2;for(var _0x471ed9=0x0;_0x471ed9<graphs[selectedGraphIndex]['borders']['length'];_0x471ed9++){graphs[selectedGraphIndex]['borders'][_0x471ed9]['x']-=(graphs[selectedGraphIndex]['borders'][_0x471ed9]['x']-_0x45e2af)*0x2;}}graphs[selectedGraphIndex]['ox0']=graphs[selectedGraphIndex]['x0'];graphs[selectedGraphIndex]['oy0']=graphs[selectedGraphIndex]['y0'];graphs[selectedGraphIndex]['ox1']=graphs[selectedGraphIndex]['x1'];graphs[selectedGraphIndex]['oy1']=graphs[selectedGraphIndex]['y1'];graphs[selectedGraphIndex]['ox2']=graphs[selectedGraphIndex]['x2'];graphs[selectedGraphIndex]['oy2']=graphs[selectedGraphIndex]['y2'];if(graphs[selectedGraphIndex]['graphType']!=GraphType['TRIANGLE']){graphs[selectedGraphIndex]['ox3']=graphs[selectedGraphIndex]['x3'];graphs[selectedGraphIndex]['oy3']=graphs[selectedGraphIndex]['y3'];}for(var _0x1567a3=0x0;_0x1567a3<graphs[selectedGraphIndex]['borders']['length'];_0x1567a3++){graphs[selectedGraphIndex]['borders'][_0x1567a3]['ox']=graphs[selectedGraphIndex]['borders'][_0x1567a3]['x'];graphs[selectedGraphIndex]['borders'][_0x1567a3]['oy']=graphs[selectedGraphIndex]['borders'][_0x1567a3]['y'];}graphs[selectedGraphIndex]['rotateHandler']['ox']=graphs[selectedGraphIndex]['rotateHandler']['x'];graphs[selectedGraphIndex]['rotateHandler']['oy']=graphs[selectedGraphIndex]['rotateHandler']['y'];graphs[selectedGraphIndex]['turnoverHandler']['ox']=graphs[selectedGraphIndex]['turnoverHandler']['x'];graphs[selectedGraphIndex]['turnoverHandler']['oy']=graphs[selectedGraphIndex]['turnoverHandler']['y'];graphs[selectedGraphIndex]['oDeg']=0x0;let _0x955395=0x0,_0x2732d7=0x0;for(let _0x410fa8=0x0;_0x410fa8<graphs[selectedGraphIndex]['borders']['length'];_0x410fa8++){_0x955395+=graphs[selectedGraphIndex]['borders'][_0x410fa8]['x'];_0x2732d7+=graphs[selectedGraphIndex]['borders'][_0x410fa8]['y'];}_0x955395/=0x4;_0x2732d7/=0x4;if(_0x955395<0x0||_0x955395>canvas['width']||_0x2732d7<0x0||_0x2732d7>canvas['height']){graphs[selectedGraphIndex]=currentPart;}drawImages();document['removeEventListener']('touchmove',touchmove);document['removeEventListener']('mousemove',touchmove);document['removeEventListener']('touchend',touchup);document['removeEventListener']('mouseup',touchup);};function drawImages(){context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);context['lineJoin']='round';context['lineCap']='round';for(var _0x4e67ca=0x0;_0x4e67ca<0x7;_0x4e67ca++){var _0x30bc56=graphs[_0x4e67ca];context['beginPath']();context['setLineDash']([]);context['lineJoin']='round';context['strokeStyle']=_0x30bc56['strokeColor'];context['fillStyle']=_0x30bc56['fillColor'];context['lineWidth']=0x2;context['moveTo'](_0x30bc56['x0'],_0x30bc56['y0']);context['lineTo'](_0x30bc56['x1'],_0x30bc56['y1']);context['lineTo'](_0x30bc56['x2'],_0x30bc56['y2']);if(_0x30bc56['graphType']!=GraphType['TRIANGLE']){context['lineTo'](_0x30bc56['x3'],_0x30bc56['y3']);}context['lineTo'](_0x30bc56['x0'],_0x30bc56['y0']);context['fill']();context['stroke']();if(_0x4e67ca==selectedGraphIndex){context['beginPath']();context['strokeStyle']='#316ad2';context['lineWidth']=0x2;context['setLineDash']([0xa,0x8]);context['moveTo'](_0x30bc56['borders'][0x0]['x'],_0x30bc56['borders'][0x0]['y']);context['lineTo'](_0x30bc56['borders'][0x1]['x'],_0x30bc56['borders'][0x1]['y']);context['lineTo'](_0x30bc56['borders'][0x2]['x'],_0x30bc56['borders'][0x2]['y']);context['lineTo'](_0x30bc56['borders'][0x3]['x'],_0x30bc56['borders'][0x3]['y']);context['lineTo'](_0x30bc56['borders'][0x0]['x'],_0x30bc56['borders'][0x0]['y']);context['stroke']();context['drawImage'](rotateHandlerImg,_0x30bc56['rotateHandler']['x']-handerSize/0x2,_0x30bc56['rotateHandler']['y']-handerSize/0x2,handerSize,handerSize);context['drawImage'](turnoverHandlerImg,_0x30bc56['turnoverHandler']['x']-handerSize/0x2,_0x30bc56['turnoverHandler']['y']-handerSize/0x2,handerSize,handerSize);}}}window['onload']=function(){var _0x2d1144='rzya03d1560bb650f06';initData();drawImages();canvas['addEventListener']('touchstart',_0x52263f);canvas['addEventListener']('mousedown',_0x52263f);function _0x52263f(_0x1223c6){var _0x1223c6=_0x1223c6||window['event'];_0x1223c6['preventDefault']();if(_0x1223c6['type']['indexOf']('ouch')>-0x1){startX=_0x1223c6['touches'][0x0]['clientX']-canvas['offsetLeft'];startY=_0x1223c6['touches'][0x0]['clientY']-canvas['offsetTop'];}else{startX=_0x1223c6['clientX']-canvas['offsetLeft'];startY=_0x1223c6['clientY']-canvas['offsetTop'];}startX*=screenRatio;startY*=screenRatio;if(graphs==undefined||graphs['length']==0x0){return;}if(selectedGraphIndex!=-0x1){if(Math['pow'](startX-graphs[selectedGraphIndex]['rotateHandler']['x'],0x2)+Math['pow'](startY-graphs[selectedGraphIndex]['rotateHandler']['y'],0x2)<handerSize*handerSize){opration=OprationType['ROTATE'];}else if(Math['pow'](startX-graphs[selectedGraphIndex]['turnoverHandler']['x'],0x2)+Math['pow'](startY-graphs[selectedGraphIndex]['turnoverHandler']['y'],0x2)<handerSize*handerSize){opration=OprationType['TURNOVER'];}else if(pointInGraph(graphs[selectedGraphIndex]['graphType'],graphs[selectedGraphIndex]['area'],startX,startY,graphs[selectedGraphIndex]['x0'],graphs[selectedGraphIndex]['y0'],graphs[selectedGraphIndex]['x1'],graphs[selectedGraphIndex]['y1'],graphs[selectedGraphIndex]['x2'],graphs[selectedGraphIndex]['y2'],graphs[selectedGraphIndex]['x3'],graphs[selectedGraphIndex]['y3'])){opration=OprationType['TRANSLATE'];}else{selectedGraphIndex=-0x1;}}if(selectedGraphIndex==-0x1){for(var _0x5cee94=graphs['length']-0x1;_0x5cee94>=0x0;_0x5cee94--){if(pointInGraph(graphs[_0x5cee94]['graphType'],graphs[_0x5cee94]['area'],startX,startY,graphs[_0x5cee94]['x0'],graphs[_0x5cee94]['y0'],graphs[_0x5cee94]['x1'],graphs[_0x5cee94]['y1'],graphs[_0x5cee94]['x2'],graphs[_0x5cee94]['y2'],graphs[_0x5cee94]['x3'],graphs[_0x5cee94]['y3'])){selectedGraphIndex=_0x5cee94;lastX=startX;lastY=startY;console['log']('select\x20graph\x20'+selectedGraphIndex);break;}}}if(selectedGraphIndex==-0x1){drawImages();return;}else{if(Math['pow'](startX-graphs[selectedGraphIndex]['rotateHandler']['x'],0x2)+Math['pow'](startY-graphs[selectedGraphIndex]['rotateHandler']['y'],0x2)<handerSize*handerSize){opration=OprationType['ROTATE'];}else if(Math['pow'](startX-graphs[selectedGraphIndex]['turnoverHandler']['x'],0x2)+Math['pow'](startY-graphs[selectedGraphIndex]['turnoverHandler']['y'],0x2)<handerSize*handerSize){opration=OprationType['TURNOVER'];}else if(pointInGraph(graphs[selectedGraphIndex]['graphType'],graphs[selectedGraphIndex]['area'],startX,startY,graphs[selectedGraphIndex]['x0'],graphs[selectedGraphIndex]['y0'],graphs[selectedGraphIndex]['x1'],graphs[selectedGraphIndex]['y1'],graphs[selectedGraphIndex]['x2'],graphs[selectedGraphIndex]['y2'],graphs[selectedGraphIndex]['x3'],graphs[selectedGraphIndex]['y3'])){opration=OprationType['TRANSLATE'];}else{selectedGraphIndex=-0x1;return;}var _0x56a631=graphs['splice'](selectedGraphIndex,0x1)[0x0];graphs['push'](_0x56a631);selectedGraphIndex=graphs['length']-0x1;currentPart={};currentPart['graphType']=_0x56a631['graphType'];currentPart['x']=_0x56a631['x'];currentPart['y']=_0x56a631['y'];currentPart['width']=_0x56a631['width'];currentPart['height']=_0x56a631['height'];currentPart['x0']=_0x56a631['x0'];currentPart['x1']=_0x56a631['x1'];currentPart['x2']=_0x56a631['x2'];currentPart['x3']=_0x56a631['x3'];currentPart['y0']=_0x56a631['y0'];currentPart['y1']=_0x56a631['y1'];currentPart['y2']=_0x56a631['y2'];currentPart['y3']=_0x56a631['y3'];currentPart['deg']=_0x56a631['deg'];currentPart['oDeg']=_0x56a631['oDeg'];currentPart['fillColor']=_0x56a631['fillColor'];currentPart['strokeColor']=_0x56a631['strokeColor'];currentPart['area']=_0x56a631['area'];currentPart['ox0']=_0x56a631['ox0'];currentPart['ox1']=_0x56a631['ox1'];currentPart['ox2']=_0x56a631['ox2'];currentPart['ox3']=_0x56a631['ox3'];currentPart['oy0']=_0x56a631['oy0'];currentPart['oy1']=_0x56a631['oy1'];currentPart['oy2']=_0x56a631['oy2'];currentPart['oy3']=_0x56a631['oy3'];currentPart['borders']=[];for(let _0x313feb=0x0;_0x313feb<_0x56a631['borders']['length'];_0x313feb++){currentPart['borders']['push']({'x':_0x56a631['borders'][_0x313feb]['x'],'y':_0x56a631['borders'][_0x313feb]['y']});}currentPart['rotateHandler']={'x':_0x56a631['rotateHandler']['x'],'y':_0x56a631['rotateHandler']['y']};currentPart['turnoverHandler']={'x':_0x56a631['turnoverHandler']['x'],'y':_0x56a631['turnoverHandler']['y']};drawImages();}lastX=startX;lastY=startY;document['addEventListener']('touchmove',touchmove);document['addEventListener']('touchend',touchup);document['addEventListener']('mousemove',touchmove);document['addEventListener']('mouseup',touchup);}};function getTurnAngle(_0x15a1ba,_0x1a6ce1,_0x3515d7,_0x4e711c,_0x93d293,_0x11fb46){var _0x51f429=0x0;var _0x162337=0x0;var _0x5a67a0=0x0;if(_0x3515d7!=_0x15a1ba){_0x162337=Math['atan']((_0x1a6ce1-_0x4e711c)/(_0x3515d7-_0x15a1ba));_0x162337=_0x162337*0xb4/Math['PI'];if(_0x1a6ce1-_0x4e711c>0x0&&_0x3515d7-_0x15a1ba<0x0){_0x162337=_0x162337+0xb4;}else if(_0x1a6ce1-_0x4e711c<0x0&&_0x3515d7-_0x15a1ba<0x0){_0x162337=_0x162337+0xb4;}else if(_0x1a6ce1-_0x4e711c<0x0&&_0x3515d7-_0x15a1ba>0x0){_0x162337=_0x162337+0x168;}if(_0x3515d7-_0x15a1ba>0x0&&_0x1a6ce1-_0x4e711c==0x0){_0x162337=0x0;}else if(_0x3515d7-_0x15a1ba<0x0&&_0x1a6ce1-_0x4e711c==0x0){_0x162337=0xb4;}}else{if(_0x1a6ce1-_0x4e711c>0x0){_0x162337=0x5a;}else if(_0x1a6ce1-_0x4e711c<0x0){_0x162337=0x10e;}else{_0x162337=0x0;}}if(_0x93d293!=_0x15a1ba){_0x5a67a0=Math['atan']((_0x1a6ce1-_0x11fb46)/(_0x93d293-_0x15a1ba));_0x5a67a0=_0x5a67a0*0xb4/Math['PI'];if(_0x1a6ce1-_0x11fb46>0x0&&_0x93d293-_0x15a1ba<0x0){_0x5a67a0=_0x5a67a0+0xb4;}else if(_0x1a6ce1-_0x11fb46<0x0&&_0x93d293-_0x15a1ba<0x0){_0x5a67a0=_0x5a67a0+0xb4;}else if(_0x1a6ce1-_0x11fb46<0x0&&_0x93d293-_0x15a1ba>0x0){_0x5a67a0=_0x5a67a0+0x168;}if(_0x93d293-_0x15a1ba>=0x0&&_0x1a6ce1-_0x11fb46==0x0){_0x5a67a0=0x0;}else if(_0x93d293-_0x15a1ba<0x0&&_0x1a6ce1-_0x11fb46==0x0){_0x5a67a0=0xb4;}}else{if(_0x1a6ce1-_0x11fb46>0x0){_0x5a67a0=0x5a;}else if(_0x1a6ce1-_0x11fb46<0x0){_0x5a67a0=0x10e;}else{_0x5a67a0=0x0;}}_0x51f429=_0x162337-_0x5a67a0;if(_0x51f429<0x0){_0x51f429=_0x51f429+0x168;}else if(_0x51f429>=0x168){_0x51f429=_0x51f429-0x168;}return _0x51f429;}function getPointXYTurnAngle(_0x2fbd7c,_0x269b75,_0x1ed975,_0x1e7f19,_0x2a4085){var _0x164a20=new Array();var _0x29f680=0x0;_0x29f680=Math['sqrt']((_0x1ed975-_0x2fbd7c)*(_0x1ed975-_0x2fbd7c)+(_0x269b75-_0x1e7f19)*(_0x269b75-_0x1e7f19));var _0x422f03=0x0;var _0x331643=0x0;var _0x36c31a=0x0;var _0x4549a2=0x0;if(_0x1ed975!=_0x2fbd7c){_0x422f03=Math['atan']((_0x269b75-_0x1e7f19)/(_0x1ed975-_0x2fbd7c));_0x422f03=_0x422f03*0xb4/Math['PI'];if(_0x269b75-_0x1e7f19>0x0&&_0x1ed975-_0x2fbd7c<0x0){_0x422f03=_0x422f03+0xb4;}else if(_0x269b75-_0x1e7f19<0x0&&_0x1ed975-_0x2fbd7c<0x0){_0x422f03=_0x422f03+0xb4;}else if(_0x269b75-_0x1e7f19<0x0&&_0x1ed975-_0x2fbd7c>0x0){_0x422f03=_0x422f03+0x168;}if(_0x1ed975-_0x2fbd7c>=0x0&&_0x269b75-_0x1e7f19==0x0){_0x422f03=0x0;}else if(_0x1ed975-_0x2fbd7c<0x0&&_0x269b75-_0x1e7f19==0x0){_0x422f03=0xb4;}}else{if(_0x269b75-_0x1e7f19>0x0){_0x422f03=0x5a;}else if(_0x269b75-_0x1e7f19<0x0){_0x422f03=0x10e;}else{_0x422f03=0x0;}}_0x331643=_0x422f03-_0x2a4085;_0x36c31a=_0x29f680*Math['cos'](_0x331643*Math['PI']/0xb4);_0x4549a2=_0x29f680*Math['sin'](_0x331643*Math['PI']/0xb4);_0x164a20[0x0]=_0x36c31a+_0x2fbd7c;_0x164a20[0x1]=-_0x4549a2+_0x269b75;return _0x164a20;}function initData(){graphs=new Array();handerSize=tangramWidth/0xa;graphs['push']({'graphType':GraphType['TRIANGLE'],'x':tangramX,'y':tangramY,'width':0x0,'height':0x0,'x0':tangramX,'y0':tangramY,'x1':tangramX,'y1':tangramY+tangramWidth,'x2':tangramX+tangramWidth/0x2,'y2':tangramY+tangramWidth/0x2,'x3':0x0,'y3':0x0,'deg':0x0,'oDeg':0x0,'fillColor':'#fe2d0a','strokeColor':'#4e0b0b','area':tangramWidth*tangramWidth/0x4});graphs['push']({'graphType':GraphType['TRIANGLE'],'x':tangramX,'y':tangramY,'width':0x0,'height':0x0,'x0':tangramX,'y0':tangramY,'x1':tangramX+tangramWidth,'y1':tangramY,'x2':tangramX+tangramWidth/0x2,'y2':tangramY+tangramWidth/0x2,'x3':0x0,'y3':0x0,'deg':0x0,'oDeg':0x0,'fillColor':'#ffe019','strokeColor':'#4e0b0b','area':tangramWidth*tangramWidth/0x4});graphs['push']({'graphType':GraphType['TRIANGLE'],'x':tangramX,'y':tangramY,'width':0x0,'height':0x0,'x0':tangramX+tangramWidth/0x4,'y0':tangramY+tangramWidth*0x3/0x4,'x1':tangramX+tangramWidth*0x3/0x4,'y1':tangramY+tangramWidth*0x3/0x4,'x2':tangramX+tangramWidth/0x2,'y2':tangramY+tangramWidth/0x2,'x3':0x0,'y3':0x0,'deg':0x0,'oDeg':0x0,'fillColor':'#f9d7b3','strokeColor':'#4e0b0b','area':tangramWidth*tangramWidth/0x10});graphs['push']({'graphType':GraphType['TRIANGLE'],'x':tangramX,'y':tangramY,'width':0x0,'height':0x0,'x0':tangramX+tangramWidth/0x2,'y0':tangramY+tangramWidth,'x1':tangramX+tangramWidth,'y1':tangramY+tangramWidth/0x2,'x2':tangramX+tangramWidth,'y2':tangramY+tangramWidth,'x3':0x0,'y3':0x0,'deg':0x0,'oDeg':0x0,'fillColor':'#743482','strokeColor':'#4e0b0b','area':tangramWidth*tangramWidth/0x8});graphs['push']({'graphType':GraphType['TRIANGLE'],'x':tangramX,'y':tangramY,'width':0x0,'height':0x0,'x0':tangramX+tangramWidth,'y0':tangramY,'x1':tangramX+tangramWidth,'y1':tangramY+tangramWidth/0x2,'x2':tangramX+tangramWidth*0x3/0x4,'y2':tangramY+tangramWidth/0x4,'x3':0x0,'y3':0x0,'deg':0x0,'oDeg':0x0,'fillColor':'#00bcbb','strokeColor':'#4e0b0b','area':tangramWidth*tangramWidth/0x10});graphs['push']({'graphType':GraphType['SQUARE'],'x':tangramX,'y':tangramY,'width':0x0,'height':0x0,'x0':tangramX+tangramWidth/0x2,'y0':tangramY+tangramWidth/0x2,'x1':tangramX+tangramWidth*0x3/0x4,'y1':tangramY+tangramWidth*0x3/0x4,'x2':tangramX+tangramWidth,'y2':tangramY+tangramWidth/0x2,'x3':tangramX+tangramWidth*0x3/0x4,'y3':tangramY+tangramWidth/0x4,'deg':0x0,'oDeg':0x0,'fillColor':'#8dcc01','strokeColor':'#4e0b0b','area':tangramWidth*tangramWidth/0x8});graphs['push']({'graphType':GraphType['PARALLELOGRAM'],'x':tangramX,'y':tangramY,'width':0x0,'height':0x0,'x0':tangramX,'y0':tangramY+tangramWidth,'x1':tangramX+tangramWidth/0x2,'y1':tangramY+tangramWidth,'x2':tangramX+tangramWidth*0x3/0x4,'y2':tangramY+tangramWidth*0x3/0x4,'x3':tangramX+tangramWidth/0x4,'y3':tangramY+tangramWidth*0x3/0x4,'deg':0x0,'oDeg':0x0,'fillColor':'#feb145','strokeColor':'#4e0b0b','area':tangramWidth*tangramWidth/0x8});for(var _0x2c7491=0x0;_0x2c7491<graphs['length'];_0x2c7491++){graphs[_0x2c7491]['ox0']=graphs[_0x2c7491]['x0'];graphs[_0x2c7491]['oy0']=graphs[_0x2c7491]['y0'];graphs[_0x2c7491]['ox1']=graphs[_0x2c7491]['x1'];graphs[_0x2c7491]['oy1']=graphs[_0x2c7491]['y1'];graphs[_0x2c7491]['ox2']=graphs[_0x2c7491]['x2'];graphs[_0x2c7491]['oy2']=graphs[_0x2c7491]['y2'];graphs[_0x2c7491]['tDeg']=0x0;if(graphs[_0x2c7491]['graphType']!=GraphType['TRIANGLE']){graphs[_0x2c7491]['ox3']=graphs[_0x2c7491]['x3'];graphs[_0x2c7491]['oy3']=graphs[_0x2c7491]['y3'];}switch(_0x2c7491){case 0x0:graphs[_0x2c7491]['borders']=[{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y0']},{'x':graphs[_0x2c7491]['x1'],'y':graphs[_0x2c7491]['y1']},{'x':graphs[_0x2c7491]['x2'],'y':graphs[_0x2c7491]['y1']},{'x':graphs[_0x2c7491]['x2'],'y':graphs[_0x2c7491]['y0']}];graphs[_0x2c7491]['rotateHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x2'])/0x2-handerSize,'y':graphs[_0x2c7491]['y0']-handerSize};graphs[_0x2c7491]['turnoverHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x2'])/0x2+handerSize,'y':graphs[_0x2c7491]['y0']-handerSize};break;case 0x1:graphs[_0x2c7491]['borders']=[{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y0']},{'x':graphs[_0x2c7491]['x1'],'y':graphs[_0x2c7491]['y1']},{'x':graphs[_0x2c7491]['x1'],'y':graphs[_0x2c7491]['y2']},{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y2']}];graphs[_0x2c7491]['rotateHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x1'])/0x2-handerSize,'y':graphs[_0x2c7491]['y0']-handerSize};graphs[_0x2c7491]['turnoverHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x1'])/0x2+handerSize,'y':graphs[_0x2c7491]['y0']-handerSize};break;case 0x2:graphs[_0x2c7491]['borders']=[{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y0']},{'x':graphs[_0x2c7491]['x1'],'y':graphs[_0x2c7491]['y1']},{'x':graphs[_0x2c7491]['x1'],'y':graphs[_0x2c7491]['y2']},{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y2']}];graphs[_0x2c7491]['rotateHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x1'])/0x2-handerSize,'y':graphs[_0x2c7491]['y2']-handerSize};graphs[_0x2c7491]['turnoverHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x1'])/0x2+handerSize,'y':graphs[_0x2c7491]['y2']-handerSize};break;case 0x3:graphs[_0x2c7491]['borders']=[{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y0']},{'x':graphs[_0x2c7491]['x2'],'y':graphs[_0x2c7491]['y2']},{'x':graphs[_0x2c7491]['x1'],'y':graphs[_0x2c7491]['y1']},{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y1']}];graphs[_0x2c7491]['rotateHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x1'])/0x2-handerSize,'y':graphs[_0x2c7491]['y1']-handerSize};graphs[_0x2c7491]['turnoverHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x1'])/0x2+handerSize,'y':graphs[_0x2c7491]['y1']-handerSize};break;case 0x4:graphs[_0x2c7491]['borders']=[{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y0']},{'x':graphs[_0x2c7491]['x1'],'y':graphs[_0x2c7491]['y1']},{'x':graphs[_0x2c7491]['x2'],'y':graphs[_0x2c7491]['y1']},{'x':graphs[_0x2c7491]['x2'],'y':graphs[_0x2c7491]['y0']}];graphs[_0x2c7491]['rotateHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x2'])/0x2-handerSize,'y':graphs[_0x2c7491]['y0']-handerSize};graphs[_0x2c7491]['turnoverHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x2'])/0x2+handerSize,'y':graphs[_0x2c7491]['y0']-handerSize};break;case 0x5:graphs[_0x2c7491]['borders']=[{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y3']},{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y1']},{'x':graphs[_0x2c7491]['x2'],'y':graphs[_0x2c7491]['y1']},{'x':graphs[_0x2c7491]['x2'],'y':graphs[_0x2c7491]['y3']}];graphs[_0x2c7491]['rotateHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x2'])/0x2-handerSize,'y':graphs[_0x2c7491]['y3']-handerSize};graphs[_0x2c7491]['turnoverHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x2'])/0x2+handerSize,'y':graphs[_0x2c7491]['y3']-handerSize};break;case 0x6:graphs[_0x2c7491]['borders']=[{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y0']},{'x':graphs[_0x2c7491]['x2'],'y':graphs[_0x2c7491]['y1']},{'x':graphs[_0x2c7491]['x2'],'y':graphs[_0x2c7491]['y2']},{'x':graphs[_0x2c7491]['x0'],'y':graphs[_0x2c7491]['y3']}];graphs[_0x2c7491]['rotateHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x2'])/0x2-handerSize,'y':graphs[_0x2c7491]['y3']-handerSize};graphs[_0x2c7491]['turnoverHandler']={'x':(graphs[_0x2c7491]['x0']+graphs[_0x2c7491]['x2'])/0x2+handerSize,'y':graphs[_0x2c7491]['y3']-handerSize};break;}}for(var _0x2c7491=0x0;_0x2c7491<graphs['length'];_0x2c7491++){for(var _0x4cddd9=0x0;_0x4cddd9<graphs[_0x2c7491]['borders']['length'];_0x4cddd9++){graphs[_0x2c7491]['borders'][_0x4cddd9]['ox']=graphs[_0x2c7491]['borders'][_0x4cddd9]['x'];graphs[_0x2c7491]['borders'][_0x4cddd9]['oy']=graphs[_0x2c7491]['borders'][_0x4cddd9]['y'];}graphs[_0x2c7491]['rotateHandler']['ox']=graphs[_0x2c7491]['rotateHandler']['x'];graphs[_0x2c7491]['rotateHandler']['oy']=graphs[_0x2c7491]['rotateHandler']['y'];graphs[_0x2c7491]['turnoverHandler']['ox']=graphs[_0x2c7491]['turnoverHandler']['x'];graphs[_0x2c7491]['turnoverHandler']['oy']=graphs[_0x2c7491]['turnoverHandler']['y'];}var _0xc204c6=tangramWidth;r=Math['floor'](canvas['height']/(0x4*Math['sqrt'](0x2)));heartgraphsSize=[{'width':_0xc204c6/Math['sqrt'](0x2)*0x37d/0xfe,'height':_0xc204c6/Math['sqrt'](0x2)*0x17f/0xfe},{'width':tangramWidth*0.5*0x2c5/0x99,'height':tangramWidth*0.5*0x208/0x99},{'width':tangramWidth*0.5*0x201/0x98,'height':tangramWidth*0.5*0x1b3/0x98}];}
+
+</script>
+
+</html>

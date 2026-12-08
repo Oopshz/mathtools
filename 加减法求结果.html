@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>加减法出题器 · 求结果</title>
+<style>
+  :root{
+    --ink:#16233d;
+    --line:#dbe3ef;
+    --accent:#2f6fed;
+    --ok:#0e9d54;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    background:#eef3fa;
+    color:var(--ink);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+    -webkit-user-select:none;user-select:none;
+  }
+
+  /* ---------- 顶部工具栏 ---------- */
+  .bar{
+    flex:0 0 auto;
+    display:flex;align-items:center;gap:1.2vmin;
+    padding:1.3vmin 2vmin 1vmin;
+    flex-wrap:wrap;
+  }
+  .bar .title{
+    margin-right:auto;
+    font-size:2.1vmin;font-weight:700;letter-spacing:.12vmin;
+    color:#5b6b85;
+  }
+  button{
+    font-family:inherit;font-size:1.9vmin;font-weight:600;
+    padding:.95vmin 2vmin;
+    border-radius:1.1vmin;
+    border:1px solid var(--line);
+    background:#fff;color:var(--ink);
+    cursor:pointer;
+    transition:background .15s,border-color .15s,box-shadow .15s,transform .08s;
+    white-space:nowrap;
+  }
+  button:hover{border-color:#b9c7dd;box-shadow:0 .3vmin 1vmin rgba(30,60,120,.10);}
+  button:active{transform:translateY(1px);}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  button.primary:hover{background:#1f5cd7;border-color:#1f5cd7;}
+
+  /* 分段按钮（题库切换） */
+  .modes{
+    display:flex;flex:0 0 auto;
+    border:1px solid var(--line);
+    border-radius:1.1vmin;
+    overflow:hidden;
+    background:#fff;
+  }
+  .modes button{
+    border:0;border-radius:0;
+    padding:.95vmin 1.7vmin;
+    font-size:1.8vmin;
+    background:transparent;color:#5b6b85;
+    box-shadow:none;
+  }
+  .modes button + button{border-left:1px solid var(--line);}
+  .modes button:hover{background:#eef4ff;box-shadow:none;}
+  .modes button.active{background:var(--accent);color:#fff;}
+  .modes button.active:hover{background:#1f5cd7;}
+
+  /* ---------- 题目区：4 行 × 3 列 ---------- */
+  .grid{
+    flex:1 1 auto;
+    min-height:0;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(4,1fr);
+    gap:1.2vmin 1.4vmin;
+    padding:0 2vmin 2vmin;
+  }
+
+  .card{
+    display:flex;align-items:center;justify-content:center;
+    gap:.1em;
+    min-width:0;min-height:0;
+    overflow:hidden;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:2vmin;
+    box-shadow:0 .4vmin 1.4vmin rgba(30,60,120,.07);
+    font-size:min(5.6vmin,4vw);       /* 适配两位数 */
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    line-height:1;
+    white-space:nowrap;
+    animation:fade .22s ease-out both;
+  }
+  @keyframes fade{
+    from{opacity:0;transform:scale(.96);}
+    to{opacity:1;transform:scale(1);}
+  }
+
+  .card .num{color:var(--ink);}
+  .card .op{color:var(--accent);}
+  .card .eq{color:#9aa9bf;}
+
+  /* ---------- 答案框（自适应一位/两位数） ---------- */
+  .ans{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:1.35em;height:1.35em;
+    padding:0 .1em;
+    border:.05em dashed #b9c7dd;
+    border-radius:.22em;
+    color:transparent;                  /* 默认隐藏 */
+    transition:color .15s,border-color .15s,background .15s;
+  }
+  body.show-answer .ans{
+    color:var(--ok);
+    border-color:rgba(14,157,84,.30);
+    background:#f0fbf5;
+  }
+</style>
+</head>
+<body>
+
+  <div class="bar">
+    <span class="title" id="title">10 以内加减法 · 求结果 · 12 题</span>
+
+    <div class="modes" id="banks">
+      <button data-bank="b10" class="active">10 以内</button>
+      <button data-bank="b20">11~20</button>
+    </div>
+
+    <button id="btn-new" class="primary">换一批新题（空格）</button>
+    <button id="btn-ans">显示答案（回车）</button>
+    <button id="btn-full">全屏（F）</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+<script>
+(function () {
+  const grid    = document.getElementById('grid');
+  const banksEl = document.getElementById('banks');
+  const titleEl = document.getElementById('title');
+  const btnNew  = document.getElementById('btn-new');
+  const btnAns  = document.getElementById('btn-ans');
+  const btnFull = document.getElementById('btn-full');
+
+  const TOTAL = 12;   // 3 列 × 4 行
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  /* ================= 题库定义 ================= */
+  const BANKS = {
+    /* 题库1：10 以内加减法，结果 0~10，不出负数 */
+    b10: {
+      title: '10 以内加减法 · 求结果 · 12 题',
+      make: function () {
+        if (Math.random() < 0.5) {
+          const a = randInt(0, 10);
+          const b = randInt(0, 10 - a);      // a + b ≤ 10
+          return { a: a, b: b, op: '+', ans: a + b };
+        } else {
+          const a = randInt(0, 10);
+          const b = randInt(0, a);           // a − b ≥ 0
+          return { a: a, b: b, op: '−', ans: a - b };
+        }
+      }
+    },
+
+    /* 题库2：十几减几 / 十几加几 / 几加几，结果 11~20，不出负数 */
+    b20: {
+      title: '11~20 加减法 · 求结果 · 12 题',
+      make: function () {
+        const t = randInt(0, 2);            // 0 减法 / 1 十几加几 / 2 几加几
+
+        if (t === 0) {
+          /* 十几减几：11~19 减 0~9，结果 11~19 */
+          const a = randInt(11, 19);
+          const b = randInt(0, Math.min(9, a - 11));
+          return { a: a, b: b, op: '−', ans: a - b };
+        } else if (t === 1) {
+          /* 十几加几：11~19 加几，和 ≤ 20 */
+          const a = randInt(11, 19);
+          const b = randInt(0, 20 - a);
+          return { a: a, b: b, op: '+', ans: a + b };
+        } else {
+          /* 几加几：两个 0~9 的数相加，和 11~18 */
+          let a, b;
+          do {
+            a = randInt(0, 9);
+            b = randInt(0, 9);
+          } while (a + b < 11);
+          return { a: a, b: b, op: '+', ans: a + b };
+        }
+      }
+    }
+  };
+
+  /* ================= 状态 ================= */
+  const state = {
+    bank: 'b10',
+    showAnswer: false
+  };
+
+  /* ================= 出题 ================= */
+  function makeSet() {
+    const make = BANKS[state.bank].make;
+    const list = [];
+    const seen = new Set();
+    let guard = 0;
+    while (list.length < TOTAL && guard++ < 8000) {
+      const p = make();
+      const key = p.a + p.op + p.b;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push(p);
+    }
+    return list;
+  }
+
+  /* ================= 渲染 ================= */
+  function render() {
+    const frag = document.createDocumentFragment();
+    makeSet().forEach(function (p, i) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.animationDelay = (i * 12) + 'ms';
+      card.innerHTML =
+        '<span class="num">' + p.a + '</span>' +
+        '<span class="op">' + p.op + '</span>' +
+        '<span class="num">' + p.b + '</span>' +
+        '<span class="eq">=</span>' +
+        '<span class="ans">' + p.ans + '</span>';
+      frag.appendChild(card);
+    });
+    grid.innerHTML = '';
+    grid.appendChild(frag);
+  }
+
+  /* ================= 答案显隐 ================= */
+  function setAnswer(v) {
+    state.showAnswer = v;
+    document.body.classList.toggle('show-answer', v);
+    btnAns.textContent = v ? '隐藏答案（回车）' : '显示答案（回车）';
+  }
+
+  function regenerate() {
+    setAnswer(false);
+    render();
+  }
+
+  /* ================= 题库切换 ================= */
+  function setBank(bank) {
+    if (state.bank === bank) return;
+    state.bank = bank;
+    Array.prototype.forEach.call(banksEl.children, function (b) {
+      b.classList.toggle('active', b.dataset.bank === bank);
+    });
+    titleEl.textContent = BANKS[bank].title;
+    regenerate();
+  }
+
+  /* ================= 全屏 ================= */
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  }
+
+  /* ================= 事件 ================= */
+  banksEl.addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-bank]');
+    if (btn) setBank(btn.dataset.bank);
+  });
+
+  btnNew.addEventListener('click', regenerate);
+  btnAns.addEventListener('click', function () {
+    setAnswer(!state.showAnswer);
+  });
+  btnFull.addEventListener('click', toggleFullscreen);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.key === ' ' || e.key === 'ArrowRight' || e.key === 'n') {
+      e.preventDefault();
+      regenerate();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      setAnswer(!state.showAnswer);
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleFullscreen();
+    } else if (e.key === '1') {
+      setBank('b10');
+    } else if (e.key === '2') {
+      setBank('b20');
+    }
+  });
+
+  /* ================= 启动 ================= */
+  regenerate();
+})();
+</script>
+</body>
+</html>

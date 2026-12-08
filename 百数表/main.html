@@ -1,0 +1,397 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <script src="./js/tool.js"></script>
+    <title>百数表例题</title>
+    <style>
+        html,
+        body {
+            padding: 0;
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-color: #f8feff;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+
+        }
+
+        canvas {
+            margin: 0;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        #operationDiv {
+            height: 100%;
+            width: 30vh;
+            margin: 0;
+            position: absolute;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            background-color: #dff1f9;
+        }
+
+        #operationDiv>div {
+
+            width: 30vh;
+            height: 23vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        #operationDiv>div:first-child {
+            height: 33vh;
+        }
+
+        #colorDiv {
+            width: 30vh;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #rangeDiv,
+        #overallDiv,
+        #countDiv {
+            width: 30vh;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #markDiv {
+            background-color: rgba(255, 255, 255, 0.3);
+            height: 10.5vh;
+            width: 40vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 5.25vh;
+            margin-right: 8vh;
+        }
+
+        #colorDiv>button[id*=colorBtn] {
+            height: 7.3vh;
+            width: 7.3vh;
+            outline: none;
+            border: #ffffff 0.3vh solid;
+            border-radius: 5px;
+            margin: 1vh 0.5vh;
+        }
+
+        #rangeDiv>button {
+            height: 7.3vh;
+            width: 7.3vh;
+            outline: none;
+            border: none;
+            margin: 1vh 0.5vh;
+        }
+
+        #overallDiv>button {
+            height: 7.3vh;
+            width: 7.3vh;
+            outline: none;
+            border: none;
+            margin: 1vh 0.5vh;
+
+        }
+
+        #rangeDiv>button[class="selected"] {
+            background-origin: border-box;
+            background-repeat: no-repeat;
+        }
+
+
+        #colorBtn1 {
+            background: #ff5e37;
+        }
+
+        #colorBtn3 {
+            border: none;
+            background-image: url("./img/turn.png");
+            background-size: 100% auto;
+            background-repeat: no-repeat;
+        }
+
+        #colorBtn4 {
+            background: #3bd2ff;
+        }
+
+        #colorBtn8 {
+            background: #ffb233;
+        }
+
+        #colorBtn2 {
+            background: #8fc31f;
+        }
+
+        #colorBtn1[class="selected"] {
+            background: #ff5e37 url("./img/btnborder.png");
+        }
+
+        #colorBtn3[class="selected"] {
+            border: none;
+            background-image: url("./img/turns.png");
+            background-size: 100% auto;
+            background-repeat: no-repeat;
+        }
+
+        #colorBtn4[class="selected"] {
+            background: #3bd2ff url("./img/btnborder.png");
+        }
+
+        #colorBtn8[class="selected"] {
+            background: #ffb233 url("./img/btnborder.png");
+        }
+
+        #colorBtn2[class="selected"] {
+            background: #8fc31f url("./img/btnborder.png");
+        }
+
+        #colorDiv>button[class="selected"] {
+            background-origin: border-box;
+            background-repeat: no-repeat;
+            background-size: 7.1vh 7.1vh;
+        }
+
+        #colorBtn11 {
+            background: url("./img/markquestion.png");
+
+        }
+
+        #colorBtn12 {
+            background: url("./img/markstar.png");
+            margin-left: 2.5vh;
+            margin-right: 2.5vh;
+        }
+
+        #colorBtn11[class="selected"] {
+            background: url("./img/btnborder.png"),
+                url("./img/markquestion.png");
+        }
+
+        #colorBtn12[class="selected"] {
+            background: url("./img/btnborder.png"),
+                url("./img/markstar.png");
+        }
+
+
+        #modeBtn0 {
+            background: url("./img/count0.png");
+            background-repeat: no-repeat;
+            background-size: 100% auto;
+        }
+
+        #modeBtn0[class="selected"] {
+            background: url("./img/count0s.png");
+            background-repeat: no-repeat;
+            background-size: 100% auto;
+        }
+
+        #modeBtn1 {
+            background: url("./img/count1.png");
+            background-repeat: no-repeat;
+            background-size: 100% auto;
+        }
+
+        #modeBtn1[class="selected"] {
+            background: url("./img/count1s.png");
+            background-repeat: no-repeat;
+            background-size: 100% auto;
+        }
+
+
+        #canvas3 {
+            pointer-events: none;
+        }
+
+
+        .titleDiv {
+            font-size: 3vh;
+            color: #333333;
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            height: 7vh;
+            line-height: 7vh;
+        }
+
+        #rangeBtn0 {
+            background-image: url("./img/grid.png");
+            background-size: 100% auto;
+        }
+
+        #rangeBtn0[class="selected"] {
+            background-image: url("./img/grids.png");
+            background-size: 100% auto;
+        }
+
+        #rangeBtn1 {
+            background-image: url("./img/gridrow.png");
+            background-size: 100% auto;
+        }
+
+        #rangeBtn1[class="selected"] {
+            background-image: url("./img/gridrows.png");
+            background-size: 100% auto;
+        }
+
+        #rangeBtn2 {
+            background-image: url("./img/gridcolumn.png");
+            background-size: 100% auto;
+        }
+
+        #rangeBtn2[class="selected"] {
+            background-image: url("./img/gridcolumns.png");
+            background-size: 100% auto;
+        }
+
+
+        #overallBtn1 {
+            background-image: url("./img/close.png");
+            background-size: 100% auto;
+        }
+
+        #overallBtn0 {
+            background-image: url("./img/open.png");
+            background-size: 100% auto;
+        }
+
+        #modeDiv {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+        }
+
+        #borderBtn {
+            background: white;
+            border: red solid 0.4vh;
+            height: 7.3vh;
+            width: 7.3vh;
+            outline: none;
+            border-radius: 5px;
+            margin: 1vh 0.5vh;
+        }
+
+        #borderBtn[class="selected"] {
+            background: white url("./img/btnborder.png");
+        }
+    </style>
+</head>
+
+<body>
+
+    <img id="gridBg" src="./img/hundredgrid.png" style="display:none">
+    <canvas id="backstage"></canvas>
+    <canvas id="canvas">
+
+    </canvas>
+    <canvas id="canvas2">
+
+    </canvas>
+    <canvas id="canvas3">
+
+    </canvas>
+    <div id="operationDiv">
+        <div>
+            <div class="titleDiv">涂色操作</div>
+            <div id="colorDiv">
+                <button id="colorBtn1" class="selected" onclick="changePaint(1)"></button>
+                <button id="colorBtn4" onclick="changePaint(4)"></button>
+                <button id="colorBtn8" onclick="changePaint(8)"></button>
+                <button id="colorBtn2" onclick="changePaint(2)"></button>
+
+                <button id="borderBtn" onclick="changeBorder(this)"></button>
+                <button style="visibility: hidden;"></button>
+            </div>
+        </div>
+        <div id="markDiv" style="display: none">
+            <span class="title">标记</span>
+            <button id="colorBtn11" onclick="changeMarkType(1)"></button>
+            <button id="colorBtn12" onclick="changeMarkType(2)"></button>
+        </div>
+        <div style="border-top: 0.2vh solid #94ced2;border-bottom: 0.2vh solid #94ced2;background-color: #d1ecf7;">
+            <div class="titleDiv">操作范围</div>
+            <div id="rangeDiv">
+                <button id="rangeBtn0" class="selected" onclick="changeGridRange(0)"></button>
+                <button id="rangeBtn1" onclick="changeGridRange(1)"></button>
+                <button id="rangeBtn2" onclick="changeGridRange(2)"></button>
+                <button style="visibility: hidden;"></button>
+            </div>
+        </div>
+
+        <div>
+            <div class="titleDiv">翻转操作</div>
+            <div id="overallDiv">
+                <button id="overallBtn0" onclick="changeGridsStatus(0)"></button>
+                <button id="overallBtn1" onclick="changeGridsStatus(1)"></button>
+                <button id="colorBtn3" onclick="changeMarkType(3)"></button>
+                <button style="visibility: hidden;"></button>
+            </div>
+        </div>
+
+        <div style="border-top: 0.2vh solid #94ced2;border-bottom: 0.2vh solid #94ced2;background-color: #d1ecf7;">
+            <div class="titleDiv">模式选择</div>
+            <div id="rangeDiv">
+                <button id="modeBtn0" class="selected" onclick="changeMode(0)"></button>
+                <button id="modeBtn1" onclick="changeMode(1)"></button>
+                <button style="visibility: hidden;"></button>
+            </div>
+        </div>
+    </div>
+    <div id="turningDiv">
+        <button id="colorBtn14" onclick="changeMarkType(4)" class="selected"></button>
+    </div>
+
+    <script type="text/javascript" language="javascript">
+        var toolTitle = "百数表例题";
+        var showData = "";
+        var SCREENWIDTH, SCREENHEIGHT;
+        var canvas = document.getElementById("canvas");
+        var context = canvas.getContext('2d');
+        var canvas2 = document.getElementById("canvas2");
+        var context2 = canvas2.getContext('2d');
+        var canvas3 = document.getElementById("canvas3");
+        var context3 = canvas3.getContext('2d');
+        var rows = 10, columns = 10;
+        var gridSizeWidth, gridSizeHeight, sx, sy;
+        var x, y;
+        const aniDue = 50;
+        var gridsInfo;
+        var gridBg = document.getElementById("gridBg");
+        var operationType = 0;
+        var paintColor = 1;
+        var markType = 0;
+        var fontSize;
+        var marked = new Array();
+        var openStatus = 0;
+        var screenRatio;
+        var canvasWidth, canvasHeight;
+        var gridRange = 0;//0单个，1：行，2：列
+        var textMode = 0;
+
+        function changeMode(_0x2650bd){document['getElementById']('modeBtn'+textMode)['className']='';textMode=_0x2650bd;document['getElementById']('modeBtn'+textMode)['className']='selected';if(_0x2650bd==0x0){showData=',';for(let _0x310c9b=0x0;_0x310c9b<0x64;_0x310c9b++){showData+=_0x310c9b+',';}}else if(_0x2650bd==0x1){showData=',';for(let _0x466279=0x1;_0x466279<=0x64;_0x466279++){showData+=_0x466279+',';}}initCanvasBase(!![]);}function changeGridsStatus(_0x3f01be){if(_0x3f01be==0x0){showData=',';for(let _0x47cfea=0x1;_0x47cfea<=0x64;_0x47cfea++){showData+=_0x47cfea+',';}initCanvasBase2(!![]);}else if(_0x3f01be==0x1){showData=',';initCanvasBase2(![]);}context3['beginPath']();context3['strokeStyle']='red';context3['lineWidth']=0x2;for(var _0x22b010=0x0;_0x22b010<gridsInfo['length'];_0x22b010++){var _0xc276d3=gridsInfo[_0x22b010];for(var _0x2ab9b6=0x0;_0x2ab9b6<_0xc276d3['length'];_0x2ab9b6++){let _0xdf7eee=_0xc276d3[_0x2ab9b6];if(_0xdf7eee['border']){context3['strokeRect'](sx+gridSizeWidth*_0x2ab9b6,sy+gridSizeHeight*_0x22b010,gridSizeWidth,gridSizeHeight);}}}}function changeGridRange(_0x403657){document['getElementById']('rangeBtn'+gridRange)['className']='';gridRange=_0x403657;document['getElementById']('rangeBtn'+gridRange)['className']='selected';}function changeMarkType(_0xba877a){if(operationType==0x0){document['getElementById']('colorBtn'+paintColor)['className']='';}document['getElementById']('colorBtn3')['className']='selected';document['getElementById']('borderBtn')['className']='';operationType=0x1;markType=_0xba877a;for(var _0x2d0a30=0x0;_0x2d0a30<gridsInfo['length'];_0x2d0a30++){var _0x50d842=gridsInfo[_0x2d0a30];for(var _0x3dfdc9=0x0;_0x3dfdc9<_0x50d842['length'];_0x3dfdc9++){gridsInfo[_0x2d0a30][_0x3dfdc9]['animation']=-0x1;}}drawBase();context3['beginPath']();context3['strokeStyle']='red';for(var _0x2d0a30=0x0;_0x2d0a30<gridsInfo['length'];_0x2d0a30++){var _0x50d842=gridsInfo[_0x2d0a30];for(var _0x3dfdc9=0x0;_0x3dfdc9<_0x50d842['length'];_0x3dfdc9++){let _0x384456=_0x50d842[_0x3dfdc9];if(_0x384456['border']){context3['strokeRect'](sx+gridSizeWidth*_0x3dfdc9,sy+gridSizeHeight*_0x2d0a30,gridSizeWidth,gridSizeHeight);}}}}function changeBorder(_0x1070e9){document['getElementById']('colorBtn'+paintColor)['className']='';document['getElementById']('colorBtn3')['className']='';operationType=0x2;_0x1070e9['className']='selected';}function changePaint(_0x445dd0){if(operationType==0x0){document['getElementById']('colorBtn'+paintColor)['className']='';}else{document['getElementById']('colorBtn3')['className']='';}document['getElementById']('borderBtn')['className']='';operationType=0x0;paintColor=_0x445dd0;document['getElementById']('colorBtn'+paintColor)['className']='selected';}function drawBase(){context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);context['beginPath']();context['drawImage'](gridBg,sx-columns*gridSizeWidth*0x23/0x40a,sy-rows*gridSizeHeight*0x23/0x40a,(columns+0x46/0x67)*gridSizeWidth,(rows+0x46/0x67)*gridSizeHeight);for(var _0x38533c=0x0;_0x38533c<gridsInfo['length'];_0x38533c++){var _0x42fd61=gridsInfo[_0x38533c];for(var _0x5da641=0x0;_0x5da641<_0x42fd61['length'];_0x5da641++){drawMarked(context,_0x38533c,_0x5da641);}}context2['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);context3['clearRect'](0x0,0x0,canvas2['width'],canvas2['height']);context3['beginPath']();context3['strokeStyle']='red';for(var _0x38533c=0x0;_0x38533c<gridsInfo['length'];_0x38533c++){var _0x42fd61=gridsInfo[_0x38533c];for(var _0x5da641=0x0;_0x5da641<_0x42fd61['length'];_0x5da641++){let _0x17ef8d=_0x42fd61[_0x5da641];if(_0x17ef8d['border']){context3['strokeRect'](sx+gridSizeWidth*_0x5da641,sy+gridSizeHeight*_0x38533c,gridSizeWidth,gridSizeHeight);}}}}function drawColors(_0x33a572,_0x2a86b5,_0x151b9f,_0x5c48e1,_0x1c5109){var _0x164976=gridSizeWidth/_0x2a86b5['colorCount'];var _0x35e2b1=0x0;_0x33a572['fillStyle']='#0091a7';_0x33a572['fillRect'](sx+gridSizeWidth*_0x5c48e1,sy+gridSizeHeight*_0x151b9f,gridSizeWidth,_0x1c5109);if((_0x2a86b5['color']&0x1)==0x1){_0x33a572['fillStyle']=getPaintColor(0x1);_0x33a572['fillRect'](sx+gridSizeWidth*_0x5c48e1+_0x164976*_0x35e2b1,sy+gridSizeHeight*_0x151b9f,_0x164976,_0x1c5109);_0x35e2b1++;}if((_0x2a86b5['color']&0x2)==0x2){_0x33a572['fillStyle']=getPaintColor(0x2);_0x33a572['fillRect'](sx+gridSizeWidth*_0x5c48e1+_0x164976*_0x35e2b1,sy+gridSizeHeight*_0x151b9f,_0x164976,_0x1c5109);_0x35e2b1++;}if((_0x2a86b5['color']&0x4)==0x4){_0x33a572['fillStyle']=getPaintColor(0x4);_0x33a572['fillRect'](sx+gridSizeWidth*_0x5c48e1+_0x164976*_0x35e2b1,sy+gridSizeHeight*_0x151b9f,_0x164976,_0x1c5109);_0x35e2b1++;}if((_0x2a86b5['color']&0x8)==0x8){_0x33a572['fillStyle']=getPaintColor(0x8);_0x33a572['fillRect'](sx+gridSizeWidth*_0x5c48e1+_0x164976*_0x35e2b1,sy+gridSizeHeight*_0x151b9f,_0x164976,_0x1c5109);_0x35e2b1++;}if(_0x2a86b5['animation']==0x1){_0x2a86b5['animation']=-0x2;closeDoor(0x0,_0x151b9f,_0x5c48e1);}else if(_0x2a86b5['animation']==0x2){_0x2a86b5['animation']=-0x2;openDoor(aniDue,_0x151b9f,_0x5c48e1);}}function drawMarked(_0x2a580e,_0xce906d,_0x41832d){if(_0xce906d==0x0&&_0x41832d==0x0){console['log']('');}_0x2a580e['textAlign']='center';_0x2a580e['textBaseline']='middle';_0x2a580e['strokeStyle']='#ade0e4';_0x2a580e['font']='small-caps\x20'+fontSize+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';var _0x3e45aa=gridsInfo[_0xce906d][_0x41832d];if(_0x3e45aa['colorCount']>0x0){drawColors(_0x2a580e,_0x3e45aa,_0xce906d,_0x41832d,gridSizeHeight);_0x2a580e['strokeRect'](sx+gridSizeWidth*_0x41832d,sy+gridSizeHeight*_0xce906d,gridSizeWidth,gridSizeHeight);}if(!_0x3e45aa['opened']){if(_0xce906d==0x0&&_0x41832d==0x0){console['log']('bre');}_0x2a580e['fillStyle']='#0091a7';_0x2a580e['fillRect'](sx+gridSizeWidth*_0x41832d,sy+gridSizeHeight*_0xce906d,gridSizeWidth,gridSizeHeight);_0x2a580e['strokeRect'](sx+gridSizeWidth*_0x41832d,sy+gridSizeHeight*_0xce906d,gridSizeWidth,gridSizeHeight);}if(_0x3e45aa['border']){_0x2a580e['beginPath']();_0x2a580e['strokeStyle']='red';_0x2a580e['strokeRect'](sx+gridSizeWidth*_0x41832d,sy+gridSizeHeight*_0xce906d,gridSizeWidth,gridSizeHeight);}switch(_0x3e45aa['type']){case 0x1:break;case 0x2:break;case 0x3:if(_0x3e45aa['colorCount']<=0x0){_0x2a580e['fillStyle']='#ffffff';_0x2a580e['fillRect'](sx+gridSizeWidth*_0x41832d,sy+gridSizeHeight*_0xce906d,gridSizeWidth,gridSizeHeight);_0x2a580e['strokeRect'](sx+gridSizeWidth*_0x41832d,sy+gridSizeHeight*_0xce906d,gridSizeWidth,gridSizeHeight);}break;}_0x2a580e['strokeRect'](sx+gridSizeWidth*_0x41832d,sy+gridSizeHeight*_0xce906d,gridSizeWidth,gridSizeHeight);if(_0x3e45aa['opened']){if(_0x3e45aa['colorCount']<=0x0){_0x2a580e['fillStyle']='#0091a7';}else{_0x2a580e['fillStyle']='#ffffff';}if(textMode==0x0){_0x2a580e['fillText'](_0xce906d*0xa+_0x41832d,sx+gridSizeWidth*(_0x41832d+0.5),sy+gridSizeHeight*(_0xce906d+0.5));}else if(textMode==0x1){_0x2a580e['fillText'](_0xce906d*0xa+(_0x41832d+0x1),sx+gridSizeWidth*(_0x41832d+0.5),sy+gridSizeHeight*(_0xce906d+0.5));}}if(_0x3e45aa['animation']==0x1){_0x3e45aa['animation']=-0x2;closeDoor(0x0,_0xce906d,_0x41832d);}else if(_0x3e45aa['animation']==0x2){_0x3e45aa['animation']=-0x2;openDoor(aniDue,_0xce906d,_0x41832d);}}function openDoor(_0x5da1fd,_0x55988d,_0x4ebdbd){let _0x651e55=gridsInfo[_0x55988d][_0x4ebdbd];if(_0x651e55['colorCount']>0x0){drawColors(context3,_0x651e55,_0x55988d,_0x4ebdbd,gridSizeHeight);context3['strokeRect'](sx+gridSizeWidth*_0x4ebdbd,sy+gridSizeHeight*_0x55988d,gridSizeWidth,gridSizeHeight);}else{context3['beginPath']();context3['fillStyle']='#ffffff';context3['fillRect'](sx+gridSizeWidth*_0x4ebdbd,sy+gridSizeHeight*_0x55988d,gridSizeWidth,gridSizeHeight);}context3['beginPath']();if(_0x651e55['colorCount']<=0x0){context3['fillStyle']='#0091a7';}else{context3['fillStyle']='#ffffff';}context3['textAlign']='center';context3['textBaseline']='middle';context3['font']='small-caps\x20'+fontSize+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';if(textMode==0x0){context3['fillText'](_0x55988d*0xa+_0x4ebdbd,sx+gridSizeWidth*(_0x4ebdbd+0.5),sy+gridSizeHeight*(_0x55988d+0.5));}else if(textMode==0x1){context3['fillText'](_0x55988d*0xa+(_0x4ebdbd+0x1),sx+gridSizeWidth*(_0x4ebdbd+0.5),sy+gridSizeHeight*(_0x55988d+0.5));}context3['beginPath']();context3['fillStyle']='#0091a7';context3['fillRect'](sx+gridSizeWidth*_0x4ebdbd,sy+gridSizeHeight*_0x55988d,gridSizeWidth,gridSizeHeight*_0x5da1fd/aniDue);context3['beginPath']();if(_0x651e55['border']){context3['strokeStyle']='red';}else{context3['strokeStyle']='#bfbfbf';}context3['strokeRect'](sx+gridSizeWidth*_0x4ebdbd,sy+gridSizeHeight*_0x55988d,gridSizeWidth,gridSizeHeight);if(_0x5da1fd>0x0){window['requestAnimationFrame'](function(){openDoor(--_0x5da1fd,_0x55988d,_0x4ebdbd);});}else{context3['clearRect'](sx+gridSizeWidth*_0x4ebdbd,sy+gridSizeHeight*_0x55988d,gridSizeWidth,gridSizeHeight);gridsInfo[_0x55988d][_0x4ebdbd]['animation']=-0x1;gridsInfo[_0x55988d][_0x4ebdbd]['opened']=!![];drawMarked(context,_0x55988d,_0x4ebdbd);drawMarked(context2,_0x55988d,_0x4ebdbd);context3['beginPath']();context3['strokeStyle']='red';for(var _0x55988d=0x0;_0x55988d<gridsInfo['length'];_0x55988d++){var _0x27625c=gridsInfo[_0x55988d];for(var _0x4ebdbd=0x0;_0x4ebdbd<_0x27625c['length'];_0x4ebdbd++){let _0x1b153e=_0x27625c[_0x4ebdbd];if(_0x1b153e['border']){context3['strokeRect'](sx+gridSizeWidth*_0x4ebdbd,sy+gridSizeHeight*_0x55988d,gridSizeWidth,gridSizeHeight);}}}}}function closeDoor(_0x4e1563,_0x4d3009,_0x1dc890){context3['beginPath']();context3['fillStyle']='#0091a7';context3['fillRect'](sx+gridSizeWidth*_0x1dc890,sy+gridSizeHeight*_0x4d3009,gridSizeWidth,gridSizeHeight*_0x4e1563/aniDue);if(_0x4e1563<aniDue){window['requestAnimationFrame'](function(){closeDoor(++_0x4e1563,_0x4d3009,_0x1dc890);});}else{gridsInfo[_0x4d3009][_0x1dc890]['animation']=-0x1;gridsInfo[_0x4d3009][_0x1dc890]['opened']=![];drawMarked(context,_0x4d3009,_0x1dc890);drawMarked(context2,_0x4d3009,_0x1dc890);context3['clearRect'](0x0,0x0,canvasWidth,canvasHeight);context3['beginPath']();context3['strokeStyle']='red';for(var _0x4d3009=0x0;_0x4d3009<gridsInfo['length'];_0x4d3009++){var _0x1037ae=gridsInfo[_0x4d3009];for(var _0x1dc890=0x0;_0x1dc890<_0x1037ae['length'];_0x1dc890++){let _0x1d383b=_0x1037ae[_0x1dc890];if(_0x1d383b['border']){context3['strokeRect'](sx+gridSizeWidth*_0x1dc890,sy+gridSizeHeight*_0x4d3009,gridSizeWidth,gridSizeHeight);}}}}}function getPaintColor(_0x5d62f2){switch(_0x5d62f2){case 0x1:return'#ff5e37';case 0x2:return'#8fc31f';case 0x4:return'#3bd2ff';case 0x8:return'#ffb233';case 0x10:return'red';}}function checkIfAdd(_0x5cf79b,_0xa92191,_0x1009e4){var _0x225aa4=Math['floor']((_0xa92191-sy)/gridSizeHeight);var _0x3e2af3=Math['floor']((_0x5cf79b-sx)/gridSizeWidth);if(_0x225aa4<0x0||_0x3e2af3<0x0||_0x225aa4>=rows||_0x3e2af3>=columns){return;}if(Math['pow'](_0x5cf79b-sx-gridSizeWidth*(_0x3e2af3+0.5),0x2)+Math['pow'](_0xa92191-sy-gridSizeHeight*(_0x225aa4+0.5),0x2)<Math['pow'](gridSizeHeight/0x2,0x2)){var _0x224c84=![];switch(gridRange){case 0x0:marked['push']({'row':_0x225aa4,'column':_0x3e2af3});break;case 0x1:if(_0x1009e4==0x2){let _0x6bd69d=gridsInfo[_0x225aa4][_0x3e2af3]['color']&paintColor;for(let _0x53bc6d=0x0;_0x53bc6d<0xa;_0x53bc6d++){if((gridsInfo[_0x225aa4][_0x53bc6d]['color']&paintColor)==_0x6bd69d){marked['push']({'row':_0x225aa4,'column':_0x53bc6d});}}if(marked['length']==0x0){for(let _0x4d5997=0x0;_0x4d5997<0xa;_0x4d5997++){marked['push']({'row':_0x225aa4,'column':_0x4d5997});}}}else if(_0x1009e4==0x3){let _0x57f7a7=gridsInfo[_0x225aa4][_0x3e2af3]['opened'];for(let _0x4bb3cf=0x0;_0x4bb3cf<0xa;_0x4bb3cf++){if(gridsInfo[_0x225aa4][_0x4bb3cf]['opened']==_0x57f7a7){marked['push']({'row':_0x225aa4,'column':_0x4bb3cf});}}if(marked['length']==0x0){for(let _0x3ff6d1=0x0;_0x3ff6d1<0xa;_0x3ff6d1++){marked['push']({'row':_0x225aa4,'column':_0x3ff6d1});}}}else if(_0x1009e4==0x4){let _0x3dc399=gridsInfo[_0x225aa4][_0x3e2af3]['border'];for(let _0x2cc271=0x0;_0x2cc271<0xa;_0x2cc271++){if(gridsInfo[_0x225aa4][_0x2cc271]['border']==_0x3dc399){marked['push']({'row':_0x225aa4,'column':_0x2cc271});}}if(marked['length']==0x0){for(let _0x1ca072=0x0;_0x1ca072<0xa;_0x1ca072++){marked['push']({'row':_0x225aa4,'column':_0x1ca072});}}}break;case 0x2:if(_0x1009e4==0x2){let _0x561934=gridsInfo[_0x225aa4][_0x3e2af3]['color']&paintColor;for(let _0x27efba=0x0;_0x27efba<0xa;_0x27efba++){if((gridsInfo[_0x27efba][_0x3e2af3]['color']&paintColor)==_0x561934){marked['push']({'row':_0x27efba,'column':_0x3e2af3});}}if(marked['length']==0x0){for(let _0x28a6c8=0x0;_0x28a6c8<0xa;_0x28a6c8++){marked['push']({'row':_0x28a6c8,'column':_0x3e2af3});}}}else if(_0x1009e4==0x3){let _0x408c23=gridsInfo[_0x225aa4][_0x3e2af3]['opened'];for(let _0x3fc5b3=0x0;_0x3fc5b3<0xa;_0x3fc5b3++){if(gridsInfo[_0x3fc5b3][_0x3e2af3]['opened']==_0x408c23){marked['push']({'row':_0x3fc5b3,'column':_0x3e2af3});}}if(marked['length']==0x0){for(let _0x362bd4=0x0;_0x362bd4<0xa;_0x362bd4++){marked['push']({'row':_0x362bd4,'column':_0x3e2af3});}}}else if(_0x1009e4==0x4){let _0x222872=gridsInfo[_0x225aa4][_0x3e2af3]['border'];for(let _0x10c6cb=0x0;_0x10c6cb<0xa;_0x10c6cb++){if(gridsInfo[_0x10c6cb][_0x3e2af3]['border']==_0x222872){marked['push']({'row':_0x10c6cb,'column':_0x3e2af3});}}if(marked['length']==0x0){for(let _0x26ed77=0x0;_0x26ed77<0xa;_0x26ed77++){marked['push']({'row':_0x26ed77,'column':_0x3e2af3});}}}break;}if(operationType==0x0){for(let _0x5a3519=0x0;_0x5a3519<marked['length'];_0x5a3519++){let _0x3e24d9=marked[_0x5a3519]['row'];let _0x531d2e=marked[_0x5a3519]['column'];if(_0x1009e4==0x3){if(gridsInfo[_0x3e24d9][_0x531d2e]['type']==_0x1009e4){gridsInfo[_0x3e24d9][_0x531d2e]['type']=0x0;}else{gridsInfo[_0x3e24d9][_0x531d2e]['type']=_0x1009e4;}}else{if((gridsInfo[_0x3e24d9][_0x531d2e]['color']&paintColor)==paintColor){gridsInfo[_0x3e24d9][_0x531d2e]['color']-=paintColor;gridsInfo[_0x3e24d9][_0x531d2e]['colorCount']--;if(gridsInfo[_0x3e24d9][_0x531d2e]['colorCount']==0x0){context['fillStyle']='#0091a7';context2['fillStyle']='#0091a7';context['fillRect'](sx+gridSizeWidth*_0x531d2e,sy+gridSizeHeight*_0x3e24d9,gridSizeWidth,gridSizeHeight);context2['fillRect'](sx+gridSizeWidth*_0x531d2e,sy+gridSizeHeight*_0x3e24d9,gridSizeWidth,gridSizeHeight);}}else if((gridsInfo[_0x3e24d9][_0x531d2e]['color']&paintColor)==0x0){gridsInfo[_0x3e24d9][_0x531d2e]['color']+=paintColor;gridsInfo[_0x3e24d9][_0x531d2e]['colorCount']++;console['log'](_0x3e24d9+','+_0x531d2e+':'+gridsInfo[_0x3e24d9][_0x531d2e]['color']+','+gridsInfo[_0x3e24d9][_0x531d2e]['colorCount']);}}}}else if(operationType==0x1){for(let _0x19caaa=0x0;_0x19caaa<marked['length'];_0x19caaa++){let _0x2dd085=marked[_0x19caaa]['row'];let _0x945342=marked[_0x19caaa]['column'];gridsInfo[_0x2dd085][_0x945342]['animation']=-0x1;if(gridsInfo[_0x2dd085][_0x945342]['type']==_0x1009e4){if(_0x1009e4==0x3){gridsInfo[_0x2dd085][_0x945342]['type']=0x0;gridsInfo[_0x2dd085][_0x945342]['animation']=0x1;}else{gridsInfo[_0x2dd085][_0x945342]['type']=openStatus;if(gridsInfo[_0x2dd085][_0x945342]['type']==0x3){gridsInfo[_0x2dd085][_0x945342]['animation']=0x2;}}}else{gridsInfo[_0x2dd085][_0x945342]['type']=_0x1009e4;if(gridsInfo[_0x2dd085][_0x945342]['type']==0x3){gridsInfo[_0x2dd085][_0x945342]['animation']=0x2;}}}}else if(operationType==0x2){for(let _0x250f1a=0x0;_0x250f1a<marked['length'];_0x250f1a++){let _0x3e10d9=marked[_0x250f1a]['row'];let _0x45372a=marked[_0x250f1a]['column'];gridsInfo[_0x3e10d9][_0x45372a]['animation']=-0x1;let _0x1cb2a2=gridsInfo[_0x225aa4][_0x3e2af3]['border'];if(gridsInfo[_0x3e10d9][_0x45372a]['border']==_0x1cb2a2){gridsInfo[_0x3e10d9][_0x45372a]['border']=!_0x1cb2a2;}else{gridsInfo[_0x3e10d9][_0x45372a]['border']=_0x1cb2a2;}}}console['log'](gridsInfo);drawMarked(context2,_0x225aa4,_0x3e2af3);}}function touchup(_0xba4a9){var _0xba4a9=_0xba4a9||window['event'];_0xba4a9['preventDefault']();var _0x11a264,_0x4c16e5;if(_0xba4a9['type']['indexOf']('ouch')>-0x1){_0x11a264=_0xba4a9['changedTouches'][0x0]['clientX']-canvas2['offsetLeft'];_0x4c16e5=_0xba4a9['changedTouches'][0x0]['clientY']-canvas2['offsetTop'];}else{_0x11a264=_0xba4a9['clientX']-canvas2['offsetLeft'];_0x4c16e5=_0xba4a9['clientY']-canvas2['offsetTop'];}_0x11a264*=screenRatio;_0x4c16e5*=screenRatio;var _0x11a662=Math['floor']((y-sy)/gridSizeHeight);var _0x5e689f=Math['floor']((x-sx)/gridSizeWidth);var _0x589075=Math['floor']((_0x4c16e5-sy)/gridSizeHeight);var _0x34408a=Math['floor']((_0x11a264-sx)/gridSizeWidth);if(_0x11a662==_0x589075&&_0x5e689f==_0x34408a){checkIfAdd(_0x11a264,_0x4c16e5,0x2+operationType);drawBase();}else{checkIfAdd(_0x11a264,_0x4c16e5,0x2+operationType);drawBase();}context3['beginPath']();context3['strokeStyle']='red';for(var _0x13d289=0x0;_0x13d289<gridsInfo['length'];_0x13d289++){var _0x547554=gridsInfo[_0x13d289];for(var _0x3e2a15=0x0;_0x3e2a15<_0x547554['length'];_0x3e2a15++){let _0x390863=_0x547554[_0x3e2a15];if(_0x390863['border']){context3['strokeRect'](sx+gridSizeWidth*_0x3e2a15,sy+gridSizeHeight*_0x13d289,gridSizeWidth,gridSizeHeight);}}}marked=new Array();}function initCanvasBase2(_0x33571e){for(var _0x14e8a1=0x0;_0x14e8a1<rows;_0x14e8a1++){for(var _0x2f937f=0x0;_0x2f937f<columns;_0x2f937f++){if(showData['indexOf'](','+(_0x14e8a1*0xa+_0x2f937f+0x1)+',')!=-0x1){gridsInfo[_0x14e8a1][_0x2f937f]['type']=0x3;}else{gridsInfo[_0x14e8a1][_0x2f937f]['type']=0x0;}gridsInfo[_0x14e8a1][_0x2f937f]['opened']=_0x33571e;}}drawBase();}function initCanvasBase(_0xe8afa0){gridsInfo=new Array();for(var _0x43082=0x0;_0x43082<rows;_0x43082++){var _0x1b909f=new Array();for(var _0x4202a3=0x0;_0x4202a3<columns;_0x4202a3++){if(showData['indexOf'](','+(_0x43082*0xa+_0x4202a3+0x1)+',')!=-0x1){_0x1b909f['push']({'color':0x0,'type':0x3,'colorCount':0x0,'animation':-0x1,'opened':_0xe8afa0,'border':![]});}else{_0x1b909f['push']({'color':0x0,'type':0x0,'colorCount':0x0,'animation':-0x1,'opened':_0xe8afa0,'border':![]});}}gridsInfo['push'](_0x1b909f);}drawBase();}window['onload']=function(){var _0xc25c81='rzya03d1560bb650f06';SCREENWIDTH=document['documentElement']['clientWidth'];SCREENHEIGHT=document['documentElement']['clientHeight'];canvas['width']=SCREENWIDTH;canvas['height']=SCREENHEIGHT;canvas2['width']=canvas['width'];canvas2['height']=canvas['height'];canvas3['width']=canvas['width'];canvas3['height']=canvas['height'];screenRatio=getPixelRatio(context);canvasWidth=SCREENWIDTH;canvasHeight=SCREENHEIGHT;canvas['style']['width']=canvasWidth+'px';canvas['style']['height']=canvasHeight+'px';canvas['width']=Math['round'](canvasWidth*screenRatio);canvas['height']=Math['round'](canvasHeight*screenRatio);canvas2['style']['width']=canvasWidth+'px';canvas2['style']['height']=canvasHeight+'px';canvas2['width']=Math['round'](canvasWidth*screenRatio);canvas2['height']=Math['round'](canvasHeight*screenRatio);canvas3['style']['width']=canvasWidth+'px';canvas3['style']['height']=canvasHeight+'px';canvas3['width']=Math['round'](canvasWidth*screenRatio);canvas3['height']=Math['round'](canvasHeight*screenRatio);context['lineWidth']=0x2;context2['lineWidth']=0x2;context3['lineWidth']=0x2;gridSizeWidth=Math['min']((canvas['width']-canvas['height']*0.3)/(columns+0x2),canvas['height']/(rows+0x2));gridSizeHeight=gridSizeWidth;fontSize=gridSizeHeight*0.6;sx=(canvas['width']-gridSizeWidth*columns)/0x2+canvas['height']*0.1;sy=(canvas['height']-gridSizeHeight*rows)/0x2;showData=',';for(let _0x4d6a3e=0x1;_0x4d6a3e<=0x64;_0x4d6a3e++){showData+=_0x4d6a3e+',';}initCanvasBase(!![]);canvas2['addEventListener']('touchend',touchup);canvas2['addEventListener']('mouseup',touchup);};
+    </script>
+</body>
+
+</html>

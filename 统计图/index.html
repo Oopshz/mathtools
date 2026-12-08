@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<title></title>
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="viewport" />
+	<script src='js/jquery.min.js'></script>
+	<script src='js/config.js'></script>
+	<script src='js/html2canvas.min.js'></script>
+	<style>
+		html {
+			padding: 0;
+			margin: 0;
+			overflow: hidden;
+		}
+
+		body {
+			width: 100%;
+			height: 100%;
+			padding: 0;
+			margin: 0;
+			overflow: hidden;
+		}
+
+
+		#logo_div {
+			background-repeat: no-repeat;
+			background-image: url(icon/logo.png);
+			background-size: auto 100%;
+		}
+
+		#tool_name_area {
+			position: absolute;
+			left: 0;
+			text-align: center;
+			font-size: 30px;
+			color: #ffffff;
+			font-family: 方正黑体,黑体,Microsoft YaHei;
+			font-weight: bold;
+		}
+
+		#resetImg {
+			cursor: pointer;
+			width: 12.5vh;
+			height: 5vh;
+			background-image: url("icon/reset.png");
+		}
+
+		#operateArea {
+			position: absolute;
+			bottom: 0;
+			right: 0;
+			width: 30vmin;
+			height: 9%;
+			display: flex;
+			justify-content: flex-end;
+			align-items: center;
+			align-content: center;
+		}
+
+		#operateArea>button {
+			border: none;
+			outline: none;
+			margin-right: 2vmin;
+			border-radius: 0.5vmin;
+			background-size: 98% 98%;
+			-moz-background-size: 98% 98%;
+			background-position: center;
+			background-size: cover;
+			background-repeat: no-repeat;
+			background-color: transparent;
+		}
+
+		.window-mask {
+			position: absolute;
+			background-color: rgba(112, 112, 112, 0.56);
+			font-size: 1px;
+			*zoom: 1;
+			overflow: hidden;
+			width: 100%;
+		}
+
+		#saveImg {
+			cursor: pointer;
+			background: url("icon/save.png");
+		}
+
+
+		#conclusionImg {
+			cursor: pointer;
+		}
+
+		#titlebar{
+			display: flex;
+			background-color: #016b93;
+		}
+
+		#dialogBgDiv{
+			position:absolute;
+			width: 100%;
+			height: 100%;
+			left: 0;
+			top: 0;
+			background-color: rgba(112, 112, 112, 0.56);
+			/* text-align: center; */
+			display: none;
+		}
+
+		#dialogDiv {
+			position: absolute;
+			width: 100vmin;
+			height: 50vmin;
+			line-height: 50vmin;
+			left: calc(50vmax - 50vmin);
+			top: 25vmin;
+			background-color: white;
+			color: #009cb5;
+			border-radius: 1vmin;
+			text-align: center;
+			font-size: 5vmin;
+			font-family: 方正黑体, 黑体, Microsoft YaHei;
+		}
+
+		#closeDialogBtn {
+			position: absolute;
+			left: calc(50vmax + 41.5vmin);
+			top: 26.5vmin;
+			background: url("./icon/close.png"), transparent;
+			background-size: 50% 50%;
+			background-repeat: no-repeat;
+			background-position: center;
+			border: none;
+			outline: none;
+		}
+
+		/*竖屏样式*/
+		@media screen and (orientation:portrait) {
+			body {
+				transform-origin: 0 0;
+				transform: rotateZ(90deg) translateY(-100%);
+			}
+		}
+
+		#show_content{
+			position:absolute;
+			left: 0;
+			top: 10%;
+		}
+	</style>
+
+</head>
+
+<body>
+	<div id="titlebar" >
+		<div id="logo_div">
+		</div>
+
+		<div id="tool_name_area">
+
+		</div>
+	</div>
+	<div id="show_content">
+		<iframe frameborder="0" id="content_iframe">
+			您的浏览器不支持iframe，请升级
+		</iframe>
+	</div>
+
+	<div id="operateArea" style="display: flex;">
+		
+		<button id="saveImg" onclick="download('png')"> </button>
+		<button id="resetImg" onclick="reset()"> </button>
+		<button id="conclusionImg" onclick="conclusion()"> </button>
+	</div>
+	<div id="conclusiondailog" style="display:none;position: fixed;z-index: 999;">
+	</div>
+	<div id="closeDiv" style="display:none;position:fixed;cursor: pointer;z-index: 1000;" onclick="closeconclusion()">
+		<img id="con1" src="icon/close.png" />
+	</div>
+	<div id="dialogBgDiv">
+		<div id="dialogDiv">
+			请使用平板截图按钮进行截图。
+		</div>
+		<button id="closeDialogBtn" onclick = "closeDialog()">
+		</button>
+	</div>
+	<script>
+		var dialogBgDiv = document.getElementById("dialogBgDiv");
+		const WIDTH_SCALE = 1;
+		var screenWidth = window.innerWidth;
+		var screenHeight = window.innerHeight;
+		var os = function () {
+			var ua = navigator.userAgent,
+				isWindowsPhone = /(?:Windows Phone)/.test(ua),
+				isSymbian = /(?:SymbianOS)/.test(ua) || isWindowsPhone,
+				isAndroid = /(?:Android)/.test(ua),
+				isFireFox = /(?:Firefox)/.test(ua),
+				isChrome = /(?:Chrome|CriOS)/.test(ua),
+				isTablet = /(?:iPad|PlayBook)/.test(ua) || (isAndroid && !/(?:Mobile)/.test(ua)) || (isFireFox && /(?:Tablet)/.test(ua)),
+				isPhone = /(?:iPhone)/.test(ua) && !isTablet,
+				isiPad = (ua.match(/(iPad)/) /* iOS pre 13 */ || 
+				(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) /* iPad OS 13 */),
+				isPc = !isPhone && !isAndroid && !isSymbian && !isiPad;
+
+			return {
+				isiPad: isiPad,
+				isTablet: isTablet,
+				isPhone: isPhone,
+				isAndroid: isAndroid,
+				isPc: isPc
+			};
+		}();
+
+		function closeDialog(){
+			dialogBgDiv.style.display = "none";
+		}
+
+		window.onload = function () {
+			document.title = toolConfig.toolName;
+			$('#tool_name_area').html(toolConfig.toolName);
+			$('#conclusionImg').css({
+				"background-image": 'url("icon/conclusion.png")'
+			})
+			//Pad
+			//alert(IsPC());
+			if (!IsPC()) {//os.isTablet
+				document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no');
+					resize();
+			}else{
+			 
+					resize();
+					window.addEventListener("resize", resize)
+			}
+		
+
+		};
+
+		function IsPC() {
+			var userAgentInfo = navigator.userAgent;
+
+			console.log(userAgentInfo);
+			var Agents = ["Android", "iPhone",
+				"SymbianOS", "Windows Phone",
+				"iPad", "iPod"
+			];
+			var flag = true;
+			for (var v = 0; v < Agents.length; v++) {
+				if (userAgentInfo.indexOf(Agents[v]) > 0) {
+					flag = false;
+					break;
+				}
+			}
+
+			const iPad = (userAgentInfo.match(/(iPad)/) /* iOS pre 13 */ || 
+				(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) /* iPad OS 13 */);
+
+			return flag && !iPad;
+
+		}
+
+		function resize() {
+			var body = document.getElementsByTagName('body')[0];
+			var html = document.getElementsByTagName('html')[0];
+			var width = html.clientWidth;
+			var height = html.clientHeight;
+			var max = width > height ? width : height;
+			var min = width > height ? height : width;
+			body.style.width = max + "px";
+			body.style.height = min + "px";
+			screenWidth = max;
+			screenHeight = min;
+			// var max = width;
+			// var min = height;
+			// body.style.width = width + "px";
+			// body.style.height = height + "px";
+			// screenWidth = width;
+			// screenHeight = height;
+
+			var scale = Math.min(width, height) * 8 / 6000;
+			// if (max == width && os.isiPad) {
+
+			// 	screenHeight -= 52 * scale;
+			// 	$('#operateArea').css({
+			// 		bottom: 52 * scale + 'px'
+			// 	})
+			// 	$('#toolArea').css({
+			// 		bottom: 52 * scale + 'px'
+			// 	})
+
+			// }
+
+
+			//顶层title   
+			$('#titlebar').css({
+				width: screenWidth + 'px',
+				height: 60 * scale + 'px'
+			})
+
+
+			$('#conclusionImg').css({
+				width: 50 * scale + 'px',
+				height: 50 * scale + 'px'
+			})
+
+			$('#saveImg').css({
+				width: 50 * scale + 'px',
+				height: 50 * scale + 'px'
+			})
+
+			$('#resetImg').css({
+				width: 50 * scale + 'px',
+				height: 50 * scale + 'px'
+			})
+
+			var logoHeight = parseInt(40 * scale);
+			$('#logo_div').css({
+				width: 1126 * (logoHeight / 120) + 'px',
+				height: logoHeight + 'px',
+				'margin-left': 10 * scale + 'px',
+				'margin-top': 10 * scale + 'px'
+			});
+
+			$('#show_content').css({
+				top:$('#titlebar').height() + 'px',
+				width: screenWidth + 'px',
+				height: screenHeight - $('#titlebar').height() + 'px'
+			})
+
+
+			$('#content_iframe').css({
+				width: $('#show_content').width() + 'px',
+				height: $('#show_content').height() + 'px'
+			})
+
+
+			$('#tool_name_area').css({
+				"width": screenWidth + 'px',
+				"line-height": 60 * scale + 'px',
+				"font-size": 36 * scale + 'px',
+				"font-weight": 'bold',
+			});
+
+			if (toolConfig.type == 2) {
+				$('#resetdiv').css({
+					"right": 34 * scale + 'px'
+				})
+			} else {
+				$('#resetdiv').css({
+					"right": 105 * scale + 'px'
+				})
+			}
+
+
+			var dailogWidth = screenHeight / 1370 * 1400;
+			var dailogHeight = screenHeight / 1370 * 800;
+			$('#conclusiondailog').css({
+				width: dailogWidth + 'px',
+				height: dailogHeight + 'px',
+				'left': (screenWidth - dailogWidth) / 2 + 'px',
+				'top': (screenHeight - screenHeight / 1370 * toolConfig.dHeight) / 2 + 'px'
+
+			})
+
+			$('#closeDiv').css({
+				width: screenHeight / 1370 * 100 + 'px',
+				height: screenHeight / 1370 * 100 + 'px',
+				'left': (screenWidth - dailogWidth) / 2 + dailogWidth - screenHeight / 1370 * 120 + 'px',
+				'top': (screenHeight - screenHeight / 1370 * toolConfig.dHeight) / 2 + screenHeight / 1370 * 20 + 'px'
+
+			})
+
+			$('#closeDialogBtn').css({
+				width: screenHeight / 1370 * 100 + 'px',
+				height: screenHeight / 1370 * 100 + 'px',
+			})
+
+			$('#con1').css({
+				width: screenHeight / 1370 * 46 + 'px',
+				height: screenHeight / 1370 * 46 + 'px',
+				"margin-left": screenHeight / 1370 * 30 + 'px',
+				"margin-top": screenHeight / 1370 * 30 + 'px'
+			})
+
+			$('#pageover').css({
+				height: screenHeight - $('#titlebar').height() - $('#operateArea').height() + 'px',
+				top: $('#titlebar').height() + 'px'
+			})
+
+			document.getElementById('content_iframe').src = 'main.html';
+			document.getElementById("conclusiondailog").innerHTML = '<object type="text/html" data="conclusion.html" width="100%" height="100%"></object>';
+		}
+
+		function reset() {
+			closeconclusion();
+			document.getElementById('content_iframe').src = 'main.html';
+		}
+
+		function conclusion() {
+			if ($('#pageover').length == 0) {
+				$("body").append("<div id='pageover' style='z-index:888;' class='window-mask' ></div>");
+				$('#pageover').css({
+					width: screenWidth + 'px',
+					height: screenHeight - $('#titlebar').height() - $('#operateArea').height() + 'px',
+					top: $('#titlebar').height() + 'px'
+				})
+			}
+			$('#conclusiondailog').css("display", "block");
+			$('#closeDiv').css("display", "block");
+			document.getElementById("conclusiondailog").innerHTML = '<object type="text/html" data="conclusion.html" width="100%" height="100%"></object>';
+
+		}
+
+		function closeconclusion() {
+			$('#pageover').remove();
+			$('#conclusiondailog').css("display", "none");
+			$('#closeDiv').css("display", "none");
+		}
+
+		function download(type) {
+
+			// if (!os.isPc) {
+			// alert(IsPC())
+			if (IsPC()) {
+				html2canvas($('#content_iframe').contents().find('body')[0], {
+					userAgent: true,
+					width: $('#show_content').width(),
+					height: $('#show_content').height(),
+					allowTaint: false,
+					taintTest: true
+				}).then(function (canvas) {
+					// document.body.appendChild(canvas);
+					//设置保存图片的类型
+					var imgdata = canvas.toDataURL(type);
+					//将mime-type改为image/octet-stream,强制让浏览器下载
+					var fixtype = function (type) {
+						type = type.toLocaleLowerCase().replace(/jpg/i, 'jpeg');
+						var r = type.match(/png|jpeg|bmp|gif/)[0];
+						return 'image/' + r;
+					}
+					imgdata = imgdata.replace(fixtype(type), 'image/octet-stream')
+					//将图片保存到本地
+					var saveFile = function (data, filename) {
+						var link = document.createElement('a');
+						link.href = data;
+						link.download = filename;
+						var event = document.createEvent('MouseEvents');
+						event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+						link.dispatchEvent(event);
+					}
+					var filename = toolConfig.toolName + "-" + new Date().toLocaleDateString() + '.' + type;
+					saveFile(imgdata, filename);
+
+				}).catch(function (e) {
+					console.error('error', e);
+				});
+			} else {
+				dialogBgDiv.style.display = "block";
+			}
+
+		}
+	</script>
+
+
+
+</body>
+
+</html>

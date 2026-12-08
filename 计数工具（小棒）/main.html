@@ -1,0 +1,264 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>彩色小棒</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <script src="./js/tool.js"></script>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-color: #f3eadc;
+            overflow: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        #canvas{
+            z-index: 10000;
+        }
+
+        #bgCanvas{
+            box-shadow: 2px -2px 1px 1px #ffffff inset;
+        }
+
+        #canvasBgView {
+            margin-top: 2vh;
+            width: 100%;
+            height: 84%;
+            box-sizing: border-box;
+            border: 3vh solid #fad080;
+            border-radius: 3vh;
+            position: relative;
+            box-shadow: -2px 2px 1px 1px #c0981d;
+            background-image: radial-gradient(#0f5969, #102f3a);
+        }
+
+        #desk {
+            position: absolute;
+            width: 100vw;
+            height: 10%;
+            left: 0;
+            bottom: 0;
+            background-color: #009cb5;
+        }
+
+        #boxDiv {
+            position: absolute;
+            height: 40vh;
+            width: 99.7vh;
+            bottom: 2vh;
+            left: 0;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            align-content: center;
+        }
+
+        #stickbox10 {
+            height: 34vh;
+            width: 23.375vh;
+            margin: 0 2vh;
+        }
+
+        #stickbox {
+            height: 34vh;
+            width: 19.224vh;
+            margin: 0 2vh;
+        }
+
+        #colorDiv {
+            position: absolute;
+            bottom: 1vh;
+            left: 0vh;
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: center;
+            align-content: center;
+        }
+
+        #colorDiv button {
+             margin: 0 1.7vh;
+            width: 6vh;
+            height: 6vh;
+            border-radius: 3vh;
+            border: 0.5vh solid #ffffff;
+            outline: none;
+            z-index: 100;
+
+        }
+
+        #colorBtn0 {
+            background: #7dcc00;
+        }
+
+        #colorBtn1 {
+            background: #ffdf04;
+        }
+
+        #colorBtn2 {
+            background: #e5e5e5;
+        }
+
+        #colorBtn3 {
+            background: #009dff;
+        }
+
+        #colorBtn4 {
+            background: #ffb3b4;
+        }
+
+        #selctedIconImg{
+            width: 6vh;
+            height: 6vh;
+            margin: 0 1.7vh;
+            outline: none;
+            position:absolute;
+            left: 0;
+            bottom: 1vh;
+            z-index: 1000;
+        }
+
+        #bundlingBtn {
+            position: absolute;
+            left: 52vh;
+            bottom: 1vh;
+            height: 8vh;
+            width: 20.346vh;
+            background: url("./img/bundlebtn.png");
+            background-size: 100% 100%;
+            border: none;
+            outline: none;
+            visibility: hidden;
+            z-index: 100;
+        }
+
+        #breakingupBtn {
+            position: absolute;
+            left: 77vh;
+            bottom: 1vh;
+            height: 8vh;
+            width: 20.346vh;
+            background: url("./img/breakupbtn.png");
+            background-size: 100% 100%;
+            border: none;
+            outline: none;
+            visibility: hidden;
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="canvasBgView">
+        <canvas id="bgCanvas"></canvas>
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <div id="desk">
+
+    </div>
+
+    <div id="boxDiv" style="pointer-events: none;">
+        <img id="stickbox10" src="./img/box10.png" />
+        <img id="stickbox" src="./img/box0.png" />
+    </div>
+    <div id="colorDiv">
+        <button id="colorBtn0" class="selected" onclick="changeColor(0)"></button>
+        <button id="colorBtn1" onclick="changeColor(1)"></button>
+        <button id="colorBtn2" onclick="changeColor(2)"></button>
+        <button id="colorBtn3" onclick="changeColor(3)"></button>
+        <button id="colorBtn4" onclick="changeColor(4)"></button>
+    </div>
+
+
+    <button id="bundlingBtn" onclick="bundleSticks()"></button>
+    <button id="breakingupBtn" onclick="breakUpSticks()"></button>
+    <img id="selctedIconImg" src="./img/selectedicon.png">
+
+    <img id="greenstick" src="./img/greenstick.png"
+        style="display: none;" />
+    <img id="yellowstick" src="./img/yellowstick.png"
+        style="display: none;" />
+    <img id="whitestick" src="./img/whitestick.png"
+        style="display: none;" />
+    <img id="bluestick" src="./img/bluestick.png"
+        style="display: none;" />
+    <img id="pinkstick" src="./img/pinkstick.png"
+        style="display: none;" />
+    <img class="rope" src="./img/rope0.png"
+        style="display: none;" />
+    <img class="rope" src="./img/rope1.png"
+        style="display: none;" />
+    <img class="rope" src="./img/rope2.png"
+        style="display: none;" />
+    <img class="rope" src="./img/rope3.png"
+        style="display: none;" />
+    <img class="rope" src="./img/rope4.png"
+        style="display: none;" />
+    <script type="text/javascript" language="javascript">
+        const BOXPATH = "./img/";
+        var toolTitle = "小棒算数";
+        var bgCanvas = document.getElementById("bgCanvas");
+        var bgContext = bgCanvas.getContext('2d');
+        var canvas = document.getElementById("canvas");
+        var context = canvas.getContext('2d');
+
+        var screenRatio = getPixelRatio(context);
+        var SCREENWIDTH, SCREENHEIGHT;
+        var startX, startY;
+
+
+        var sticksList = new Array();
+
+        var borderWidth;
+        var canvasBgView = document.getElementById("canvasBgView");
+        var canvasLeft, canvasTop;
+
+        var boxWidth, boxHeight, boxMargin, boxDivX, boxDivY;
+        var stickWidth, stickHeight;
+        var selectedStickIndex = -1;
+        var selectedGroupIndex = -1;
+        var groupCount = -1;
+        var groupCountNew = -1;
+        var stickColor = 0;
+        var ropeImgs = document.getElementsByClassName("rope");
+        var box10ImgView = document.getElementById("stickbox10");
+        var box1ImgView = document.getElementById("stickbox");
+        var stickImages = [
+            document.getElementById("greenstick"),
+            document.getElementById("yellowstick"),
+            document.getElementById("whitestick"),
+            document.getElementById("bluestick"),
+            document.getElementById("pinkstick")
+        ]
+        const ANIDUE = 50;
+        var aniTimes = 0;
+        var breakupGroup;
+
+        function checkBtnStatus(){let _0x53c9f9=![];let _0x3d158b=![];let _0x4c54f6=sticksList['length'];let _0x44a49e=0x0;for(let _0x56a9bb=0x0;_0x56a9bb<_0x4c54f6;_0x56a9bb++){if(sticksList[_0x56a9bb]['group']==-0x1){_0x44a49e++;}else if(!_0x3d158b){_0x3d158b=!![];}}if(_0x44a49e>=0xa){_0x53c9f9=!![];}if(_0x53c9f9){document['getElementById']('bundlingBtn')['style']['visibility']='visible';}else{document['getElementById']('bundlingBtn')['style']['visibility']='hidden';}if(_0x3d158b){document['getElementById']('breakingupBtn')['style']['visibility']='visible';}else{document['getElementById']('breakingupBtn')['style']['visibility']='hidden';}}function changeColor(_0x5131d8){if(aniTimes>0x0){return;}if(_0x5131d8!=stickColor){document['getElementById']('colorBtn'+stickColor)['className']='';stickColor=_0x5131d8;document['getElementById']('colorBtn'+stickColor)['className']='selected';box10ImgView['src']=BOXPATH+'box'+(0xa+stickColor)+'.png';box1ImgView['src']=BOXPATH+'box'+stickColor+'.png';selctedIconImg['style']['left']=stickColor*0.094*document['documentElement']['clientHeight']+'px';}}function breakUpSticks(){if(aniTimes>0x0){return;}let _0x20c5c8=sticksList['length'];breakupGroup=-0x1;let _0xb2455d,_0x207df2;for(let _0x1bfe21=0x0;_0x1bfe21<_0x20c5c8;_0x1bfe21++){if(sticksList[_0x1bfe21]['group']!=-0x1){breakupGroup=sticksList[_0x1bfe21]['group'];_0xb2455d=sticksList[_0x1bfe21]['x'];_0x207df2=sticksList[_0x1bfe21]['y'];break;}}if(_0xb2455d+stickWidth*0x2*0xc>canvas['width']){_0xb2455d=canvas['width']-stickWidth*0x2*0xc;}if(breakupGroup>-0x1){let _0x32ce80=0x0;for(let _0x24fbcb=0x0;_0x24fbcb<_0x20c5c8;_0x24fbcb++){if(sticksList[_0x24fbcb]['group']==breakupGroup){sticksList[_0x24fbcb]['dx']=_0xb2455d+stickWidth*0x2*_0x32ce80;sticksList[_0x24fbcb]['dy']=_0x207df2;sticksList[_0x24fbcb]['rope']=![];_0x32ce80++;if(_0x32ce80==0xa){break;}}}bgContext['clearRect'](0x0,0x0,canvas['width'],canvas['height']);for(let _0x29ce2d=0x0;_0x29ce2d<_0x20c5c8;_0x29ce2d++){if(sticksList[_0x29ce2d]['group']!=breakupGroup){let _0x5cc27a=sticksList[_0x29ce2d];bgContext['drawImage'](stickImages[_0x5cc27a['type']],_0x5cc27a['x'],_0x5cc27a['y'],stickWidth,stickHeight);if(_0x5cc27a['rope']){bgContext['drawImage'](ropeImgs[_0x5cc27a['type']],_0x5cc27a['ropeX']-stickWidth/0x2,_0x5cc27a['y']+stickHeight*0.4,stickWidth*0x4,stickWidth*0x4*0x46/0x76);}}}aniTimes=0x0;breakingUpSticks();}}function breakingUpSticks(){context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);let _0x3e2363=sticksList['length'];for(let _0x2355bf=0x0;_0x2355bf<_0x3e2363;_0x2355bf++){if(sticksList[_0x2355bf]['group']==breakupGroup){let _0x20eecd=sticksList[_0x2355bf];context['drawImage'](stickImages[_0x20eecd['type']],_0x20eecd['x']+(_0x20eecd['dx']-_0x20eecd['x'])*aniTimes/ANIDUE,_0x20eecd['y']+(_0x20eecd['dy']-_0x20eecd['y'])*aniTimes/ANIDUE,stickWidth,stickHeight);}}if(aniTimes<ANIDUE){aniTimes++;window['requestAnimationFrame'](breakingUpSticks);}else{aniTimes=0x0;for(let _0x807115=0x0;_0x807115<_0x3e2363;_0x807115++){if(sticksList[_0x807115]['group']==breakupGroup){let _0x22ce1e=sticksList[_0x807115];sticksList[_0x807115]['x']=sticksList[_0x807115]['dx'];sticksList[_0x807115]['y']=sticksList[_0x807115]['dy'];sticksList[_0x807115]['group']=-0x1;}}context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);selectedGroupIndex=-0x2;selectedStickIndex=-0x1;drawBgCanvas();checkBtnStatus();}}function bundleSticks(){if(aniTimes>0x0){return;}sticksList['sort'](function(_0x534a27,_0x59bed3){if(_0x534a27['group']==_0x59bed3['group']){return _0x534a27['type']-_0x59bed3['type'];}else{return _0x534a27['group']-_0x59bed3['group'];}});let _0x114547=sticksList['length'];let _0x113454=0x0;groupCountNew=groupCount+0x1;let _0x4fb022,_0x52073a;let _0x708e06=-0x1;let _0x305a4e=[0x0,0x0,0x0,0x0,0x0];for(let _0x4c7486=0x0;_0x4c7486<_0x114547;_0x4c7486++){if(sticksList[_0x4c7486]['group']==-0x1){_0x305a4e[sticksList[_0x4c7486]['type']]++;}for(let _0x20ccb9=0x0;_0x20ccb9<0x5;_0x20ccb9++){if(_0x305a4e[_0x20ccb9]==0xa){_0x708e06=_0x20ccb9;break;}}if(_0x708e06!=-0x1){break;}}for(let _0x88fe66=0x0;_0x88fe66<_0x114547;_0x88fe66++){if(sticksList[_0x88fe66]['group']==-0x1&&(sticksList[_0x88fe66]['type']==_0x708e06||_0x708e06==-0x1)){if(_0x113454==0x0){_0x4fb022=sticksList[_0x88fe66]['x'];_0x52073a=sticksList[_0x88fe66]['y'];}sticksList[_0x88fe66]['group']=groupCountNew;if(_0x113454>0x6){sticksList[_0x88fe66]['dx']=_0x4fb022+(_0x113454-0x7)*stickWidth;sticksList[_0x88fe66]['dy']=_0x52073a+stickWidth*0x2*0.8;}else if(_0x113454>0x2){sticksList[_0x88fe66]['dx']=_0x4fb022+(_0x113454-3.5)*stickWidth;sticksList[_0x88fe66]['dy']=_0x52073a+stickWidth*0.8;}else{sticksList[_0x88fe66]['dx']=_0x4fb022+_0x113454*stickWidth;sticksList[_0x88fe66]['dy']=_0x52073a;}_0x113454++;if(_0x113454==0xa){sticksList[_0x88fe66]['rope']=!![];sticksList[_0x88fe66]['ropeX']=_0x4fb022;groupCountNew++;break;}else{sticksList[_0x88fe66]['rope']=![];}}}if(_0x113454<0xa){for(let _0x370e05=0x0;_0x370e05<_0x114547;_0x370e05++){if(sticksList[_0x370e05]['group']==groupCountNew){sticksList[_0x370e05]['dx']=sticksList[_0x370e05]['x'];sticksList[_0x370e05]['dy']=sticksList[_0x370e05]['y'];sticksList[_0x370e05]['group']=-0x1;}}groupCountNew--;}bgContext['clearRect'](0x0,0x0,canvas['width'],canvas['height']);for(let _0x3300d0=0x0;_0x3300d0<_0x114547;_0x3300d0++){if(sticksList[_0x3300d0]['group']<=groupCount){let _0x565a5c=sticksList[_0x3300d0];bgContext['drawImage'](stickImages[_0x565a5c['type']],_0x565a5c['x'],_0x565a5c['y'],stickWidth,stickHeight);if(_0x565a5c['rope']){bgContext['drawImage'](ropeImgs[_0x565a5c['type']],_0x565a5c['ropeX']-stickWidth/0x2,_0x565a5c['y']+stickHeight*0.4,stickWidth*0x4,stickWidth*0x4*0x46/0x76);}}}aniTimes=0x0;bundlingSticks();}function bundlingSticks(){context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);let _0x1d0dc4=sticksList['length'];for(let _0x11176b=0x0;_0x11176b<_0x1d0dc4;_0x11176b++){if(sticksList[_0x11176b]['group']>groupCount){let _0x5b3de6=sticksList[_0x11176b];context['drawImage'](stickImages[_0x5b3de6['type']],_0x5b3de6['x']+(_0x5b3de6['dx']-_0x5b3de6['x'])*aniTimes/ANIDUE,_0x5b3de6['y']+(_0x5b3de6['dy']-_0x5b3de6['y'])*aniTimes/ANIDUE,stickWidth,stickHeight);}}if(aniTimes<ANIDUE){aniTimes++;window['requestAnimationFrame'](bundlingSticks);}else{aniTimes=0x0;for(let _0x4e9cf7=0x0;_0x4e9cf7<_0x1d0dc4;_0x4e9cf7++){if(sticksList[_0x4e9cf7]['group']>groupCount){let _0x1ede97=sticksList[_0x4e9cf7];sticksList[_0x4e9cf7]['x']=sticksList[_0x4e9cf7]['dx'];sticksList[_0x4e9cf7]['y']=sticksList[_0x4e9cf7]['dy'];}}groupCount=groupCountNew;context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);selectedGroupIndex=-0x2;selectedStickIndex=-0x1;drawBgCanvas();checkBtnStatus();}}function touchdown(_0x4fbd09){if(aniTimes>0x0){return;}var _0x4fbd09=_0x4fbd09||window['event'];_0x4fbd09['preventDefault']();if(_0x4fbd09['type']['indexOf']('ouch')>-0x1){startX=_0x4fbd09['touches'][0x0]['clientX']-canvasLeft;startY=_0x4fbd09['touches'][0x0]['clientY']-canvasTop;}else{startX=_0x4fbd09['clientX']-canvasLeft;startY=_0x4fbd09['clientY']-canvasTop;}startX*=screenRatio;startY*=screenRatio;for(let _0x35ff70=sticksList['length']-0x1;_0x35ff70>=0x0;_0x35ff70--){let _0x52febf=sticksList[_0x35ff70];if(startX>_0x52febf['x']&&startY>_0x52febf['y']&&startX<_0x52febf['x']+stickWidth&&startY<_0x52febf['y']+stickHeight){selectedStickIndex=_0x35ff70;if(_0x52febf['group']!=-0x1){selectedGroupIndex=_0x52febf['group'];}else{selectedGroupIndex=-0x2;}break;}}if(startY>boxDivY&&selectedStickIndex==-0x1){if(startX<canvas['height']*0.25){groupCount++;let _0x352a63=startX-stickWidth*0x2,_0x35837c=startY-stickHeight/0x2;for(let _0x3c7cea=0x0;_0x3c7cea<0xa;_0x3c7cea++){let _0x491a45={};_0x491a45['group']=groupCount;if(_0x3c7cea>0x6){_0x491a45['x']=_0x352a63+(_0x3c7cea-0x7)*stickWidth;_0x491a45['y']=_0x35837c+stickWidth*0x2*0.8;}else if(_0x3c7cea>0x2){_0x491a45['x']=_0x352a63+(_0x3c7cea-3.5)*stickWidth;_0x491a45['y']=_0x35837c+stickWidth*0.8;}else{_0x491a45['x']=_0x352a63+_0x3c7cea*stickWidth;_0x491a45['y']=_0x35837c;}if(_0x3c7cea==0x9){_0x491a45['rope']=!![];_0x491a45['ropeX']=_0x352a63;}else{_0x491a45['rope']=![];}_0x491a45['type']=stickColor;sticksList['push'](_0x491a45);}selectedStickIndex=sticksList['length']-0x1;selectedGroupIndex=groupCount;}else if(startX>canvas['height']*0.32&&startX<canvas['height']*0.57){sticksList['push']({'type':stickColor,'x':startX-stickWidth/0x2-borderWidth,'y':startY-stickHeight/0x2-borderWidth,'group':-0x1});selectedStickIndex=sticksList['length']-0x1;selectedGroupIndex=-0x2;}}if(selectedStickIndex!=-0x1){let _0x251af7=sticksList[selectedStickIndex];context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);for(let _0x24dace=0x0;_0x24dace<sticksList['length'];_0x24dace++){let _0x43aa5d=sticksList[_0x24dace];if(_0x24dace==selectedStickIndex||_0x43aa5d['group']==selectedGroupIndex){context['drawImage'](stickImages[_0x43aa5d['type']],_0x43aa5d['x'],_0x43aa5d['y'],stickWidth,stickHeight);if(_0x43aa5d['rope']){context['drawImage'](ropeImgs[_0x43aa5d['type']],_0x43aa5d['ropeX']-stickWidth/0x2,_0x43aa5d['y']+stickHeight*0.4,stickWidth*0x4,stickWidth*0x4*0x46/0x76);}}}}drawBgCanvas();lastX=startX;lastY=startY;canvas['addEventListener']('touchmove',touchmove);canvas['addEventListener']('touchend',touchup);canvas['addEventListener']('mousemove',touchmove);canvas['addEventListener']('mouseup',touchup);}function touchmove(_0xa61403){var _0xa61403=_0xa61403||window['event'];_0xa61403['preventDefault']();if(selectedStickIndex==-0x1){return;}var _0x381c71,_0xa61429;if(_0xa61403['type']['indexOf']('ouch')>-0x1){_0x381c71=_0xa61403['touches'][0x0]['clientX']-canvasLeft;_0xa61429=_0xa61403['touches'][0x0]['clientY']-canvasTop;}else{_0x381c71=_0xa61403['clientX']-canvasLeft;_0xa61429=_0xa61403['clientY']-canvasTop;}_0x381c71*=screenRatio;_0xa61429*=screenRatio;context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);let _0x34a8c5=_0x381c71-lastX;let _0x9be6dc=_0xa61429-lastY;for(let _0x2e5aa9=0x0;_0x2e5aa9<sticksList['length'];_0x2e5aa9++){let _0x915a39=sticksList[_0x2e5aa9];if(_0x2e5aa9==selectedStickIndex||_0x915a39['group']==selectedGroupIndex){_0x915a39['x']+=_0x34a8c5;_0x915a39['y']+=_0x9be6dc;context['drawImage'](stickImages[_0x915a39['type']],_0x915a39['x'],_0x915a39['y'],stickWidth,stickHeight);if(_0x915a39['rope']){_0x915a39['ropeX']+=_0x34a8c5;context['drawImage'](ropeImgs[_0x915a39['type']],_0x915a39['ropeX']-stickWidth/0x2,_0x915a39['y']+stickHeight*0.4,stickWidth*0x4,stickWidth*0x4*0x46/0x76);}}}lastX=_0x381c71;lastY=_0xa61429;}function touchup(_0x48bda2){var _0x48bda2=_0x48bda2||window['event'];_0x48bda2['preventDefault']();if(selectedStickIndex==-0x1){return;}var _0x29b07d,_0x3fe553;if(_0x48bda2['type']['indexOf']('ouch')>-0x1){_0x29b07d=_0x48bda2['changedTouches'][0x0]['clientX']-canvasLeft;_0x3fe553=_0x48bda2['changedTouches'][0x0]['clientY']-canvasTop;}else{_0x29b07d=_0x48bda2['clientX']-canvasLeft;_0x3fe553=_0x48bda2['clientY']-canvasTop;}_0x29b07d*=screenRatio;_0x3fe553*=screenRatio;let _0x37a5a8=![];if(_0x3fe553>boxDivY&&selectedStickIndex!=-0x1){if(_0x29b07d<canvas['height']*0.25){_0x37a5a8=!![];}else if(_0x29b07d>canvas['height']*0.32&&_0x29b07d<canvas['height']*0.57){_0x37a5a8=!![];}}if(_0x37a5a8){let _0x29f5c5=sticksList['splice'](selectedStickIndex,0x1)[0x0];if(_0x29f5c5['group']!=-0x1){for(let _0x9bf41d=sticksList['length']-0x1;_0x9bf41d>=0x0;_0x9bf41d--){if(sticksList[_0x9bf41d]['group']==_0x29f5c5['group']){sticksList['splice'](_0x9bf41d,0x1);}}}context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);}checkBtnStatus();selectedStickIndex=-0x1;canvas['removeEventListener']('touchmove',touchmove);canvas['removeEventListener']('mousemove',touchmove);canvas['removeEventListener']('touchend',touchup);canvas['removeEventListener']('mouseup',touchup);}function drawBgCanvas(){bgContext['clearRect'](0x0,0x0,canvas['width'],canvas['height']);bgContext['beginPath']();for(let _0x107dc5=0x0;_0x107dc5<sticksList['length'];_0x107dc5++){let _0xf53e23=sticksList[_0x107dc5];if(_0x107dc5==selectedStickIndex||_0xf53e23['group']==selectedGroupIndex){continue;}bgContext['drawImage'](stickImages[_0xf53e23['type']],_0xf53e23['x'],_0xf53e23['y'],stickWidth,stickHeight);if(_0xf53e23['rope']){bgContext['drawImage'](ropeImgs[_0xf53e23['type']],_0xf53e23['ropeX']-stickWidth/0x2,_0xf53e23['y']+stickHeight*0.4,stickWidth*0x4,stickWidth*0x4*0x46/0x76);}}}window['onload']=function(){var _0x277f1a='rzya03d1560bb650f06';SCREENWIDTH=document['documentElement']['clientWidth']-document['documentElement']['clientHeight']*0.06;SCREENHEIGHT=document['documentElement']['clientHeight']*0.78;borderWidth=0x0;canvas['style']['width']=SCREENWIDTH+'px';canvas['style']['height']=SCREENHEIGHT+'px';canvas['width']=Math['round'](SCREENWIDTH*screenRatio);canvas['height']=Math['round'](SCREENHEIGHT*screenRatio);bgCanvas['style']['width']=SCREENWIDTH+'px';bgCanvas['style']['height']=SCREENHEIGHT+'px';bgCanvas['width']=Math['round'](SCREENWIDTH*screenRatio);bgCanvas['height']=Math['round'](SCREENHEIGHT*screenRatio);canvasLeft=document['documentElement']['clientHeight']*0.03;canvasTop=document['documentElement']['clientHeight']*0.03;boxHeight=document['documentElement']['clientHeight']*screenRatio*0.34;boxWidth=boxHeight*16.74/0x22;boxMargin=document['documentElement']['clientHeight']*screenRatio*0.04;stickHeight=0x14c*boxHeight*0.7/0x1c9;stickWidth=0x1e*stickHeight/0x14c;boxDivX=SCREENWIDTH*screenRatio*0.5-document['documentElement']['clientHeight']*screenRatio*0.4985-document['documentElement']['clientHeight']*screenRatio*0.015;boxDivY=document['documentElement']['clientHeight']*screenRatio*0.56-document['documentElement']['clientHeight']*0.045;sticksList=new Array();drawBgCanvas();canvas['addEventListener']('touchstart',touchdown);canvas['addEventListener']('mousedown',touchdown);};
+    </script>
+</body>
+
+</html>

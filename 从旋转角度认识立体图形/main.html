@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+	<title></title>
+		<style>
+	    html {
+	      width: 100%;
+	      height: 100%;
+	  	  padding:0;
+		  margin:0;
+	    }     
+    
+		 body {
+			font-family: 方正黑体,黑体,Microsoft YaHei;	
+		   	 padding:0;
+			 margin:0;
+	   	       overflow:hidden;
+		 }
+		 .window-mask {
+			position: absolute;
+			background-color: rgba(112, 112, 112, 0.56);
+			font-size: 1px;
+			*zoom: 1;
+			overflow: hidden;
+			width: 100%;
+		}
+
+
+		#square_div_bt{
+		    background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/Square.png)	;
+            cursor: pointer;	
+		
+		}
+		
+		#rectangle_div_bt{
+		    background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/Rectangle.png);
+            cursor: pointer;		
+		}		
+		
+		#triangle_div_bt{
+		    background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/triangle1.png);
+            cursor: pointer;		
+		}		
+		
+		#trapezoid_div_bt{
+		    background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/trapezoid.png)	;	
+            cursor: pointer;
+		}	
+		
+		#circular_div_bt{
+		    background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/circular.png)	;	
+            cursor: pointer;
+		}
+
+			
+		#xuanzhuan_btn{
+			position:absolute;
+		    background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/bt.png);		
+            cursor: pointer;
+			display: none;
+		}			
+        
+		#stopzhuan_btn{
+			position:absolute;
+		    background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/stop.png);		
+            cursor: pointer;
+		}			
+        .number {
+            position: absolute;
+            display: none;
+            border: none;
+        }
+        
+	.oneoption{
+		    background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/1.png);		
+            cursor: pointer;
+	        }
+	        
+	.twooption{
+		    background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/2.png);		
+            cursor: pointer;
+	        }
+	        
+		.threeoption{
+		    background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/3.png);		
+            cursor: pointer;
+	        }	   
+	             	        
+        .number tr {
+            height: 46px;
+        }
+
+        .number tr:first-child {
+            border-bottom: 1px solid #cbb9a4;
+        }
+
+
+
+        .number td:hover {
+            cursor: pointer;
+        }
+        
+        .squarebtn_div{
+		     background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/squarebtn.png);				
+		}
+		
+		.circularbtn_div{
+			background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/circularbtn.png);			
+		}
+		
+		.trapezoid1btn_div{
+			background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/trapezoid1btn.png);			
+		}
+
+		.trapezoid2btn_div{
+			background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/trapezoid2btn.png);			
+		}
+		.Triangle1btn_div{
+			background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/Triangle1btn.png);			
+		}
+		.Triangle2btn_div{
+			background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/Triangle2btn.png);			
+		}
+		.Triangle3btn_div{
+			background-size:100% 100%;
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/Triangle3btn.png);			
+		}
+
+		
+		.Rectangle1btn_div{
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/loadRectangle1btn.png);			
+		}
+		
+		.Rectangle2btn_div{
+            -moz-background-size:100% 100%;
+            background-size: cover;
+		    background-repeat: no-repeat;
+            background-image: url(img/loadRectangle2btn.png);			
+		}	
+
+		#rotationInput {
+			border-radius: 25px 25px 25px 25px;
+		    outline: 0;
+		    cursor: pointer;
+		    letter-spacing: 1px;
+		    transition: all 200ms ease;
+		    background: #00a0e9;
+		}
+			
+		#opacityInput {
+			border-radius: 25px 25px 25px 25px;
+		    outline: 0;
+		    cursor: pointer;
+		    letter-spacing: 1px;
+		    transition: all 200ms ease;
+		    background: #00a0e9;
+		}
+
+		input[type=range]{
+            outline: none;
+            -webkit-appearance: none;/*清除系统默认样式*/
+        }
+
+		input[type="range"]::-webkit-slider-thumb {
+			-webkit-appearance: none;
+                background-color: #2978f2;
+                border-radius: 50%;
+                height: 3.2vh;
+                width: 3.2vh;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+                border: none;
+                position: relative;
+                z-index: 10;			
+
+		}
+		.opacityrangeDiv{
+			background-color: #ffffff;
+			background:rgba(255,0,0,0);
+			border-radius: 10px 10px 10px 10px;
+		}
+		.rotationrangeDiv{
+			background-color: #ffffff;
+			background:rgba(255,0,0,0);
+			border-radius: 10px 10px 10px 10px;
+		}	
+		.selectedInfo{
+			width:100%;
+			font-weight: bold;
+		}	
+		#selected_bt_div {
+		width: 100%;
+		height: 10%;
+		background-color: #016b93;
+		}
+
+
+
+
+		#operateArea {
+			position: absolute;
+			bottom: 0;
+			right: 0;
+			width: 40vh;
+			height: 10%;
+			display: flex;
+			justify-content: flex-end;
+			align-items: center;
+			align-content: center;
+		}
+
+		#operateArea>button {
+			border: none;
+			outline: none;
+			margin-right: 2vh;
+			border-radius: 0.5vh;
+			background-size: 98% 98%;
+			-moz-background-size: 98% 98%;
+			background-position: center;
+			background-size: cover;
+			background-repeat: no-repeat;
+			background-color: transparent;
+			cursor: pointer;
+		}
+
+		#saveImg {
+			background: url("icon/save.png");
+			width: 12.5vh;
+			height: 5vh;
+			cursor: pointer;
+		}
+
+		#resetImg {
+			cursor: pointer;
+			width: 12.5vh;
+			height: 5vh;
+			background-image: url("icon/reset.png");
+		}
+		#dialogBgDiv{
+			position:absolute;
+			width: 100vw;
+			height: 100vh;
+			left: 0;
+			top: 0;
+			background-color: rgba(112, 112, 112, 0.56);
+			text-align: center;
+			display: none;
+		}
+
+		#dialogDiv{
+			position:absolute;
+			width: 100vh;
+			height: 50vh;
+			line-height: 50vh;
+			left: calc(50% - 50vh);
+			top: 25vh;
+			background-color: white;
+			color: #009cb5;
+			border-radius: 1vh;
+			text-align: center;
+			font-size: 5vh;
+			font-family: 方正黑体,黑体,Microsoft YaHei;
+		}
+
+		#closeDialogBtn{
+			position: relative;
+			right: -45vh;
+			top:27vh;
+			background: url("./icon/close.png"),transparent;
+			background-size: 50% 50%;
+			background-repeat: no-repeat;
+			background-position: center;
+			border: none;
+			outline: none;
+		}			
+		</style>
+	</head>
+	<body>
+			<div id="content_iframe">
+
+		
+	    <img id="bg" src="img/bj.jpg" style="display:none" />
+	    <canvas id="canvas" style="position:absolute;margin:0;top:0;bottom:0;left:0;right:0; z-index:-1;"></canvas>				
+		<div id="canvas-frame"></div>
+	    <div style="display:flex;background-image: linear-gradient(#00aac3, #009cb5);"  id="selected_bt_div" >	
+			<div style="height:100%;" id="blankDiv"></div>
+			<div  id="square_div_bt" class="billion">
+					<div style="width: 100%;height:100%;" class="dashedbottom">	
+					</div>
+					<div class="number oneoption ">
+						<table  style="width: 100%;">
+							<tr>
+								<td  align="center">	
+									<div class="selectedInfo"></div>
+									<div class="squarebtn_div">
+									</div>
+									<input type="hidden" value="正方形">
+									<input  type="hidden" value="0">
+								</td>
+							</tr>
+						</table>
+					</div>					
+			</div>			
+			<div id="rectangle_div_bt" class="billion">
+					<div style="width: 100%;height:100%;" class="dashedbottom">	
+					</div>
+					<div class="number twooption">
+						<table style="width: 100%;">
+							<tr>
+								<td width="55%" align="right">
+								  <div class="selectedInfo"></div>
+								  <div class="Rectangle1btn_div"></div>
+								  <input type="hidden" value="长方形1">
+								  <input  type="hidden" value="0">
+								</td>
+								<td width="45%"  align="right">
+									<div class="selectedInfo"></div>
+									<div class="Rectangle2btn_div"></div>
+									<input type="hidden" value="长方形2">
+									<input  type="hidden" value="0">
+								</td>
+							</tr>
+						</table>
+					</div>						
+			</div>			
+				
+ 			<div  id="triangle_div_bt"  class="billion">		
+					<div style="width: 100%;height:100%;" class="dashedbottom">	
+					</div> 			
+			        <div class="number threeoption">
+			            <table style="width: 100%;">
+			                <tr>
+								<td width="33%" align="center">
+									<div class="selectedInfo"></div>
+									<div class="Triangle1btn_div"></div>
+									<input type="hidden" value="三角形1">
+									<input  type="hidden" value="0">
+								  </td>
+								  <td width="34%"  align="center">
+									<div class="selectedInfo"></div>
+									  <div class="Triangle2btn_div"></div>
+									  <input type="hidden" value="三角形2">
+									  <input  type="hidden" value="0">
+								  </td>
+								  <td width="33%"  align="center">
+									<div class="selectedInfo"></div>
+									<div class="Triangle3btn_div"></div>
+									<input type="hidden" value="三角形3">
+									<input  type="hidden" value="0">
+								</td>			                        		                            
+			                </tr>		                
+			            </table>
+			        </div>							
+			</div>					
+			<div id="trapezoid_div_bt"  class="billion" >	
+				<div style="width: 100%;height:100%;" class="dashedbottom">	
+				</div>			
+				<div class="number twooption">
+					<table style="width: 100%;">
+						<tr>
+							<td width="50%"  align="center">
+								<div class="selectedInfo"></div>
+								<div class="trapezoid1btn_div"></div>
+								<input type="hidden" value="梯形1">
+								<input  type="hidden" value="0">
+							  </td>
+							  <td width="50%"  align="right">
+								  <div class="selectedInfo"></div>
+								  <div class="trapezoid2btn_div"></div>
+								  <input type="hidden" value="梯形2">
+								  <input  type="hidden" value="0">
+							  </td>									
+						</tr>
+					</table>
+				</div>							
+			</div>			
+			
+			<div id="circular_div_bt" class="billion">
+				<div style="width: 100%;height:100%;" class="dashedbottom">	
+				</div>			
+				<div class="number oneoption">
+					<table  style="width: 100%;">
+						<tr>
+							<td>
+								<div class="selectedInfo"></div>
+								<div class="circularbtn_div"></div>
+								<input type="hidden" value="半圆">
+								<input  type="hidden" value="0">
+							</td>
+						</tr>
+					</table>
+				</div>							
+			</div>
+
+			<div class="opacityrangeDiv" style="display: flex;position:absolute;">
+				<div class="trangInfo" style="text-align: right;font-weight: bold;">透明度</div><input type="range" id="opacityInput" class="inputRange"/>
+			</div>		  
+			<div class="rotationrangeDiv" style="display: flex;position:absolute;">
+				<div class="rrangInfo" style="text-align: right;font-weight: bold;">旋转进度</div><input type="range" id="rotationInput" class="inputRange"/>
+			</div>				
+			
+			<div onclick="inittween()"  id="xuanzhuan_btn">
+			</div>	
+			<div onclick="cancelTween()"  id="stopzhuan_btn" style="display: none;">
+			</div>								
+		</div>   
+	</div>
+	<!--框架相关-->
+	<div id="operateArea" style="display: flex;">
+		<button id="saveImg" onclick="download('png')"> </button>
+		<button id="resetImg" onclick="reset()"> </button>
+		<button id="conclusionImg" onclick="conclusion()"> </button>
+	</div>
+	<div id="closeDiv" style="display:none;position:fixed;cursor: pointer;z-index: 1000;" onclick="closeconclusion()">
+		<img id="con1" src="icon/close.png" />
+	</div>
+	<div id="conclusiondailog" style="display:none;position: fixed;z-index: 999;"></div>
+	<div id="dialogBgDiv">
+		<div id="dialogDiv">
+			请使用平板截图按钮进行截图。
+		</div>
+		<button id="closeDialogBtn" onclick = "closeDialog()">
+		</button>
+	</div>		
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ?2018-2021 www.ruizhiyun.net, All Rights Reserved -->	
+	<script src="js/jquery.min.js"></script>
+	<script src='js/config.js'></script>
+	<script src='js/html2canvas.min.js'></script>
+    <script src="js/threejs/three.js"></script>
+    <script src="js/threejs/OrbitControls.js"></script>
+	<script src='js/threejs/THREE.MeshLine.js'></script>
+		<script>
+			document['oncontextmenu']=function(){return![];};var range;var opacityRange;var opacityValue=0x1;var screenWidth=document['documentElement']['clientWidth'];var screenHeight=document['documentElement']['clientHeight'];var meshMaterial;var controls;var camera,scene,renderer;var cube,edges;var cubList=[];var rotationFlag=![];var cancelFlag=![];var showHeight;var group=new THREE['Group']();var deg=0x0;var leftType=0x0;var rightType=0x0;var leftGroup=new THREE['Group']();var rightGroup=new THREE['Group']();var operateArea=0x1;var translateDis=0x8c;var SCREENHEIGHT=document['documentElement']['clientHeight'];var updateArea=0x1;var dialogBgDiv=document['getElementById']('dialogBgDiv');var canvas;(function(_0x179c1e){_0x179c1e['fn']['styleddrop']=function(){return this['each'](function(){var _0x5c3c7c=_0x179c1e(this);var _0x463a7c;var _0x4d5ded=0xa;var _0x424798=!![];_0x5c3c7c['find']('.dashedbottom')['click'](function(){if(_0x5c3c7c['find']('.number')['css']('display')=='block'){_0x5c3c7c['find']('.number')['fadeOut'](0x190);}else{if(_0x424798){_0x424798=![];setTimeout(function(){_0x424798=!![];},0x64);_0x463a7c=this;_0x5c3c7c['find']('.number')['css']('bottom',SCREENHEIGHT/0x55a*0x89);_0x5c3c7c['find']('.number')['css']('left',_0x463a7c['offsetLeft']-(_0x5c3c7c['find']('.number')['width']()/0x2-SCREENHEIGHT/0x55a*0x64/0x2));_0x5c3c7c['find']('.number')['fadeIn'](0x190);}}});_0x5c3c7c['find']('.number\x20td')['click'](function(){if(_0x424798){_0x424798=![];setTimeout(function(){_0x424798=!![];},0x12c);var _0xff5707=_0x179c1e(this)['html']();var _0x2901a8=0x1;var _0x455b36='(1)';if(updateArea%0x2==0x0){_0x2901a8=0x2;_0x455b36='(2)';}deg=0x0;range['value']=0x0;opacityRange['value']=0xa;cancelFlag=![];resetAllinitPos(_0x2901a8);resetSelected(_0x455b36);_0x179c1e(this)['find']('.selectedInfo')['html'](_0x455b36);if(_0xff5707['indexOf']('长方形1')>-0x1){_0x179c1e('.Rectangle1btn_div')['css']('background-image','url(img/sloadRectangle1btn.png)');loadRectangle(0x2,_0x2901a8);}else if(_0xff5707['indexOf']('长方形2')>-0x1){_0x179c1e('.Rectangle2btn_div')['css']('background-image','url(img/sloadRectangle2btn.png)');loadRectangle1(0x2,_0x2901a8);}else if(_0xff5707['indexOf']('三角形1')>-0x1){_0x179c1e('.Triangle1btn_div')['css']('background-image','url(img/sTriangle1btn.png)');loadTriangle(0x2,_0x2901a8);}else if(_0xff5707['indexOf']('三角形2')>-0x1){_0x179c1e('.Triangle2btn_div')['css']('background-image','url(img/sTriangle2btn.png)');loadTriangle1(0x2,_0x2901a8);}else if(_0xff5707['indexOf']('三角形3')>-0x1){_0x179c1e('.Triangle3btn_div')['css']('background-image','url(img/sTriangle3btn.png)');loadTriangle2(0x2,_0x2901a8);}else if(_0xff5707['indexOf']('梯形1')>-0x1){_0x179c1e('.trapezoid1btn_div')['css']('background-image','url(img/strapezoid1btn.png)');loadTrapezoid1(0x2,_0x2901a8);}else if(_0xff5707['indexOf']('梯形2')>-0x1){_0x179c1e('.trapezoid2btn_div')['css']('background-image','url(img/strapezoid2btn.png)');loadTrapezoid(0x2,_0x2901a8);}else if(_0xff5707['indexOf']('正方形')>-0x1){_0x179c1e('.squarebtn_div')['css']('background-image','url(img/ssquarebtn.png)');loadSquare(0x2,_0x2901a8);}else if(_0xff5707['indexOf']('半圆')>-0x1){_0x179c1e('.circularbtn_div')['css']('background-image','url(img/scircularbtn.png)');loadCircular(0x2,_0x2901a8);}updateArea++;_0x5c3c7c['find']('.number')['fadeOut'](0x190);}});});};}(jQuery));function resetAllinitPos(_0x4dab25){if(_0x4dab25==0x1){if(rightType==0x1){loadSquare(0x2,0x2);}else if(rightType==0x2){loadRectangle1(0x2,0x2);}else if(rightType==0x3){loadRectangle(0x2,0x2);}else if(rightType==0x4){loadTriangle(0x2,0x2);}else if(rightType==0x5){loadTriangle1(0x2,0x2);}else if(rightType==0x6){loadTriangle2(0x2,0x2);}else if(rightType==0x7){loadTrapezoid(0x2,0x2);}else if(rightType==0x8){loadTrapezoid1(0x2,0x2);}else if(rightType==0x9){loadCircular(0x2,0x2);}}else if(_0x4dab25==0x2){if(leftType==0x1){loadSquare(0x2,0x1);}else if(leftType==0x2){loadRectangle1(0x2,0x1);}else if(leftType==0x3){loadRectangle(0x2,0x1);}else if(leftType==0x4){loadTriangle(0x2,0x1);}else if(leftType==0x5){loadTriangle1(0x2,0x1);}else if(leftType==0x6){loadTriangle2(0x2,0x1);}else if(leftType==0x7){loadTrapezoid(0x2,0x1);}else if(leftType==0x8){loadTrapezoid1(0x2,0x1);}else if(leftType==0x9){loadCircular(0x2,0x1);}}}function cancelSelected(_0x520528){if(_0x520528['indexOf']('长方形1')>-0x1){$('.Rectangle1btn_div')['css']('background-image','url(img/loadRectangle1btn.png)');}else if(_0x520528['indexOf']('长方形2')>-0x1){$('.Rectangle2btn_div')['css']('background-image','url(img/loadRectangle2btn.png)');}else if(_0x520528['indexOf']('三角形1')>-0x1){$('.Triangle1btn_div')['css']('background-image','url(img/Triangle1btn.png)');}else if(_0x520528['indexOf']('三角形2')>-0x1){$('.Triangle2btn_div')['css']('background-image','url(img/Triangle2btn.png)');}else if(_0x520528['indexOf']('三角形3')>-0x1){$('.Triangle3btn_div')['css']('background-image','url(img/Triangle3btn.png)');}else if(_0x520528['indexOf']('梯形1')>-0x1){$('.trapezoid1btn_div')['css']('background-image','url(img/trapezoid1btn.png)');}else if(_0x520528['indexOf']('梯形2')>-0x1){$('.trapezoid2btn_div')['css']('background-image','url(img/trapezoid2btn.png)');}else if(_0x520528['indexOf']('正方形')>-0x1){$('.squarebtn_div')['css']('background-image','url(img/squarebtn.png)');}else if(_0x520528['indexOf']('半圆')>-0x1){$('.circularbtn_div')['css']('background-image','url(img/circularbtn.png)');}}function resetSelected(_0x275702){$('.number\x20td')['each'](function(_0x2beaa8,_0x34af45){var _0x10e6c7=$(this)['find']('.selectedInfo')['html']();if(_0x10e6c7==_0x275702){var _0xd31051=$(this)['find']('input:hidden:eq(0)')['attr']('value');$(this)['find']('.selectedInfo')['html']('');cancelSelected(_0xd31051);}});}var os=function(){var _0x503e41=navigator['userAgent'],_0x31afd9=/(?:Windows Phone)/['test'](_0x503e41),_0x247842=/(?:SymbianOS)/['test'](_0x503e41)||_0x31afd9,_0xc20443=/(?:Android)/['test'](_0x503e41),_0x2f10a4=/(?:Firefox)/['test'](_0x503e41),_0x4411a1=/(?:Chrome|CriOS)/['test'](_0x503e41),_0x5a2af0=/(?:iPad|PlayBook)/['test'](_0x503e41)||_0xc20443&&!/(?:Mobile)/['test'](_0x503e41)||_0x2f10a4&&/(?:Tablet)/['test'](_0x503e41),_0x1ca7c9=/(?:iPhone)/['test'](_0x503e41)&&!_0x5a2af0,_0x577cf1=_0x503e41['indexOf']('iPad')!=-0x1,_0x3e41b4=!_0x1ca7c9&&!_0xc20443&&!_0x247842&&!_0x577cf1;return{'isiPad':_0x577cf1,'isTablet':_0x5a2af0,'isPhone':_0x1ca7c9,'isAndroid':_0xc20443,'isPc':_0x3e41b4};}();window['onload']=function(){var _0x11e9ae='a03d1560bb650f06';var _0x3496d1=document['getElementsByTagName']('body')[0x0];var _0xf97c=document['getElementsByTagName']('html')[0x0];var _0x4d5de2=_0xf97c['clientWidth'];var _0x3b28b9=_0xf97c['clientHeight'];var _0x4f8688=_0x4d5de2>_0x3b28b9?_0x4d5de2:_0x3b28b9;var _0x43298d=_0x4d5de2>_0x3b28b9?_0x3b28b9:_0x4d5de2;var _0x19247a=Math['min'](_0x4d5de2,_0x3b28b9)*0x8/0x1770;if(_0x4f8688==_0x4d5de2&&os['isiPad']){$('#operateArea')['css']({});}var _0x1afeba=screenHeight/0x55a*0x578;var _0x5b096f=screenHeight/0x55a*0x320;$('#conclusiondailog')['css']({'width':_0x1afeba+'px','height':_0x5b096f+'px','left':(screenWidth-_0x1afeba)/0x2+'px','top':(screenHeight-screenHeight/0x55a*toolConfig['dHeight'])/0x2-0x3c*_0x19247a+'px'});$('#closeDiv')['css']({'width':screenHeight/0x55a*0x64+'px','height':screenHeight/0x55a*0x64+'px','left':(screenWidth-_0x1afeba)/0x2+_0x1afeba-screenHeight/0x55a*0x78+'px','top':(screenHeight-screenHeight/0x55a*toolConfig['dHeight'])/0x2+screenHeight/0x55a*0x14-0x3c*_0x19247a+'px'});$('#con1')['css']({'width':screenHeight/0x55a*0x2e+'px','height':screenHeight/0x55a*0x2e+'px','margin-left':screenHeight/0x55a*0x1e+'px','margin-top':screenHeight/0x55a*0x1e+'px'});$('#closeDialogBtn')['css']({'width':screenHeight/0x55a*0x64+'px','height':screenHeight/0x55a*0x64+'px'});$('#conclusionImg')['css']({'background-image':'url(\x22icon/conclusion.png\x22)'});$('#conclusionImg')['css']({'width':0x32*_0x19247a+'px','height':0x32*_0x19247a+'px'});$('#saveImg')['css']({'width':0x32*_0x19247a+'px','height':0x32*_0x19247a+'px'});$('#resetImg')['css']({'width':0x32*_0x19247a+'px','height':0x32*_0x19247a+'px'});$('.billion')['styleddrop']();$('.billion')['click'](function(){$('.number')['css']('display','none');$(this)['find']('.number')['css']('display','block');});showHeight=screenHeight/0x55a*0x411;$('#canvas-frame')['width'](screenWidth);$('#canvas-frame')['height'](screenHeight-screenHeight/0xa);$('#selected_bt_div')['css']({'width':screenWidth+'px','height':screenHeight/0xa+'px'});$('#blankDiv')['css']({'width':screenHeight/0x55a*0x3c+'px'});var _0x3b87a6=screenHeight/0x55a*0x23;$('.billion')['css']({'width':screenHeight/0x55a*0x64+'px','height':screenHeight/0x55a*0x64+'px','margin-left':_0x3b87a6+'px','margin-top':screenHeight/0x55a*0xf+'px'});$('.selected_icon')['css']({'width':screenHeight/0x55a*0x3c+'px'});$('.selected_icon_div')['css']({'bottom':screenHeight/0x55a*-0xa+'px','right':screenHeight/0x55a*-0xa+'px'});$('.oneoption')['css']({'width':screenHeight/0x55a*0x114+'px','height':screenHeight/0x55a*0x102+'px'});$('.twooption')['css']({'width':screenHeight/0x55a*0x150+'px','height':screenHeight/0x55a*0x102+'px'});$('.threeoption')['css']({'width':screenHeight/0x55a*0x218+'px','height':screenHeight/0x55a*0x102+'px'});$('.squarebtn_div')['css']({'width':screenHeight/0x55a*0x94+'px','height':screenHeight/0x55a*0xa9+'px','margin-left':(screenHeight/0x55a*0x114-screenHeight/0x55a*0xc8)/0x2+'px'});$('.circularbtn_div')['css']({'width':screenHeight/0x55a*0x5c+'px','height':screenHeight/0x55a*0xa9+'px','margin-left':(screenHeight/0x55a*0x114-screenHeight/0x55a*0x46)/0x2+'px'});$('.trapezoid1btn_div')['css']({'width':screenHeight/0x55a*0x7e+'px','height':screenHeight/0x55a*0xa9+'px'});$('.trapezoid2btn_div')['css']({'width':screenHeight/0x55a*0x94+'px','height':screenHeight/0x55a*0xa9+'px'});$('.Triangle1btn_div')['css']({'width':screenHeight/0x55a*0x57+'px','height':screenHeight/0x55a*0xa9+'px'});$('.Triangle2btn_div')['css']({'width':screenHeight/0x55a*0x4f+'px','height':screenHeight/0x55a*0xa9+'px'});$('.Triangle3btn_div')['css']({'width':screenHeight/0x55a*0x8a+'px','height':screenHeight/0x55a*0xa9+'px'});$('.Rectangle1btn_div')['css']({'width':screenHeight/0x55a*0x93+'px','height':screenHeight/0x55a*0xa9+'px'});$('.Rectangle2btn_div')['css']({'width':screenHeight/0x55a*0x6c+'px','height':screenHeight/0x55a*0xa9+'px'});$('.opacityrangeDiv')['css']({'width':screenHeight/0x55a*0x1f4+'px','height':screenHeight/0x55a*0x50+'px','bottom':screenHeight/0xa+screenHeight/0x55a*0x14+'px','right':screenHeight/0x55a*0x1f4+screenHeight/0x55a*0x32+'px'});$('.rotationrangeDiv')['css']({'width':screenHeight/0x55a*0x1f4+'px','height':screenHeight/0x55a*0x50+'px','bottom':screenHeight/0xa+screenHeight/0x55a*0x14+'px','right':screenHeight/0x55a*0x1e+'px'});$('.inputRange')['css']({'width':screenHeight/0x55a*0x12c+'px','height':screenHeight/0x55a*0x1f+'px','margin-left':screenHeight/0x55a*0x14+'px','margin-top':screenHeight/0x55a*0x19+'px'});$('.selectedInfo')['css']({'font-size':screenHeight/0x55a*0x28+'px','height':screenHeight/0x55a*0x32+'px'});$('.rrangInfo')['css']({'font-size':screenHeight/0x55a*0x24+'px','margin-top':screenHeight/0x55a*0xf+'px','width':screenHeight/0x55a*0xa0+'px'});$('.trangInfo')['css']({'font-size':screenHeight/0x55a*0x24+'px','margin-top':screenHeight/0x55a*0xf+'px','width':screenHeight/0x55a*0x8c+'px'});$('#xuanzhuan_btn')['css']({'width':screenHeight/0x55a*0xb4+'px','height':screenHeight/0x55a*0xb4+'px','right':screenHeight/0x55a*0x50+'px','bottom':screenHeight/0x55a*0x96+'px'});$('#stopzhuan_btn')['css']({'width':screenHeight/0x55a*0xb4+'px','height':screenHeight/0x55a*0xb4+'px','right':screenHeight/0x55a*0x50+'px','bottom':screenHeight/0x55a*0x96+'px'});canvas=document['getElementById']('canvas');var _0x3dfa1c=canvas['getContext']('2d');canvas['width']=window['innerWidth'];canvas['height']=window['innerHeight'];var _0x3d161d=document['getElementById']('bg');_0x3dfa1c['drawImage'](_0x3d161d,0x0,0x0,canvas['width'],canvas['height']);canvas['addEventListener']('mousedown',touchstart);canvas['addEventListener']('touchstart',touchstart);canvas['addEventListener']('mousedown',touchstart);canvas['addEventListener']('touchstart',touchstart);initRangeInput();initOpacityInput();init();render();};function touchstart(_0x4de3fc){var _0x1ef2a0=_0x4de3fc['target']['className'];if(_0x1ef2a0=='inputRange'){return;}var _0x4de3fc=_0x4de3fc||window['event'];_0x4de3fc['preventDefault']();canvas['addEventListener']('touchmove',touchmove);canvas['addEventListener']('touchend',touchup);canvas['addEventListener']('mousemove',touchmove);canvas['addEventListener']('mouseup',touchup);}function touchmove(_0x3b33a1){var _0x4dd5fb=_0x3b33a1['target']['className'];if(_0x4dd5fb=='inputRange'){return;}var _0x3b33a1=_0x3b33a1||window['event'];_0x3b33a1['preventDefault']();}function touchup(_0x73c83c){var _0x139030=_0x73c83c['target']['className'];if(_0x139030=='inputRange'){return;}var _0x73c83c=_0x73c83c||window['event'];_0x73c83c['preventDefault']();canvas['removeEventListener']('touchmove',touchmove);canvas['removeEventListener']('mousemove',touchmove);canvas['removeEventListener']('touchend',touchup);canvas['removeEventListener']('mouseup',touchup);}function resetCameraPostion(_0x55bbaf){if(_0x55bbaf==0x2){camera['position']['set'](0x46,0x64,0xfa);camera['lookAt'](new THREE['Vector3'](0x0,0x0,0x0));}}function resetCameraPostion(_0x4201bd){if(_0x4201bd==0x2){camera['position']['set'](0x46,0x32,0xfa);camera['lookAt'](new THREE['Vector3'](0x0,0x0,0x0));}}function createLine(_0x848de5,_0x422a98,_0x233f5a){var _0x8540f6=new THREE['Geometry']();_0x8540f6['vertices']['push'](_0x848de5);_0x8540f6['vertices']['push'](_0x422a98);var _0x2634c9=new MeshLine();_0x2634c9['setGeometry'](_0x8540f6);var _0x30fde6=new THREE['Vector2']($('#canvas-frame')['width'](),$('#canvas-frame')['height']());var _0x116545=new MeshLineMaterial({'useMap':![],'color':_0x233f5a,'resolution':_0x30fde6,'sizeAttenuation':![],'lineWidth':0.039,'near':camera['near'],'far':camera['far'],'transparent':!![],'opacity':opacityValue});var _0x3b41fb=new THREE['Mesh'](_0x2634c9['geometry'],_0x116545);return _0x3b41fb;}function createPlane(_0x46c2bc,_0x256412,_0x36d2dc){var _0x20db10=new Float32Array([0x0,_0x256412,0x0,0x0,-_0x256412,0x0,_0x46c2bc,-_0x256412,_0x36d2dc,_0x46c2bc,-_0x256412,_0x36d2dc,_0x46c2bc,_0x256412,_0x36d2dc,0x0,_0x256412,0x0]);var _0x3ec503=new THREE['BufferGeometry']();_0x3ec503['addAttribute']('position',new THREE['BufferAttribute'](_0x20db10,0x3));var _0x27acaf=new THREE['MeshBasicMaterial']({'color':0x808080,'side':THREE['DoubleSide'],'transparent':!![],'opacity':0.5});var _0x2bcbb7=new THREE['Mesh'](_0x3ec503,_0x27acaf);return _0x2bcbb7;}function loadCircular(_0x54b4db,_0x5d732a){if(!rotationFlag){resetCameraPostion(_0x54b4db);var _0x215e81=new THREE['MeshPhongMaterial']({'side':THREE['DoubleSide'],'color':0xfeb74c,'transparent':!![]});var _0x1f46f6=new THREE['Shape']();_0x1f46f6['arc'](0x0,0x0,0x32,Math['PI']/0x2,-Math['PI']/0x2,![]);_0x1f46f6['lineTo'](0x0,0x0);var _0x1a1a11=new THREE['ShapeGeometry'](_0x1f46f6);var _0xd3ee1f=new THREE['LineBasicMaterial']({'color':0xfeb74c,'side':THREE['DoubleSide'],'transparent':!![]});var _0x54e5ef=new THREE['Line'](_0x1a1a11,_0xd3ee1f);_0x54e5ef['rotateY'](Math['PI']);var _0xd6550d=new THREE['Shape']();_0xd6550d['arc'](0x0,0x0,50.2,Math['PI']/0x2,-Math['PI']/0x2,![]);_0xd6550d['lineTo'](0x0,0x0);var _0x53851e=new THREE['ShapeGeometry'](_0xd6550d);var _0x8dc9d8=new THREE['Line'](_0x53851e,_0xd3ee1f);_0x8dc9d8['rotateY'](Math['PI']);var _0x260d86;if(deg>=6.18){_0x260d86=new THREE['SphereGeometry'](50.5,0x64,0x64);}else{_0x260d86=new THREE['SphereGeometry'](0x32,0x64,0x64,Math['PI'],deg,0x0,3.14);}sphere1=new THREE['Mesh'](_0x260d86,_0x215e81);sphere1['name']='geometry';var _0x5f377c=new THREE['MeshBasicMaterial']({'color':0x808080,'side':THREE['DoubleSide'],'transparent':!![],'opacity':0.5});var _0x33e8ba=new THREE['CircleGeometry'](0x32,0x64,-Math['PI']/0x2,Math['PI']);var _0x5de901=new THREE['Mesh'](_0x33e8ba,_0x5f377c);_0x5de901['rotateY'](deg);var _0x5f377c=new THREE['MeshBasicMaterial']({'color':0x808080,'side':THREE['DoubleSide'],'transparent':!![],'opacity':0.5});var _0x33e8ba=new THREE['CircleGeometry'](0x32,0x64,-Math['PI']/0x2,Math['PI']);var _0x358466=new THREE['Mesh'](_0x33e8ba,_0x5f377c);if(_0x5d732a==0x1){leftType=0x9;scene['remove'](leftGroup);leftGroup=new THREE['Group']();leftGroup['add'](_0x54e5ef);leftGroup['add'](sphere1);leftGroup['add'](_0x5de901);leftGroup['add'](_0x358466);leftGroup['add'](_0x8dc9d8);leftGroup['translateX'](-translateDis);scene['add'](leftGroup);}else{rightType=0x9;scene['remove'](rightGroup);rightGroup=new THREE['Group']();rightGroup['add'](_0x54e5ef);rightGroup['add'](sphere1);rightGroup['add'](_0x5de901);rightGroup['add'](_0x358466);rightGroup['add'](_0x8dc9d8);rightGroup['translateX'](translateDis);scene['add'](rightGroup);}}}function loadSquare(_0x1f8536,_0x332f9e){if(!rotationFlag){resetCameraPostion(_0x1f8536);var _0x596d77=createLine(new THREE['Vector3'](0x0,0x32,0x0),new THREE['Vector3'](0x64,0x32,0x0),new THREE['Color'](0xfeb74c));var _0x26a7ac=createLine(new THREE['Vector3'](0x63,0x31,0x0),new THREE['Vector3'](0x63,-0x31,0x0),new THREE['Color'](0x3388ff));var _0x4c07df=createLine(new THREE['Vector3'](0x64,-0x32,0x0),new THREE['Vector3'](0x0,-0x32,0x0),new THREE['Color'](0x4cb6b3));var _0x4ebc07=Math['cos'](-deg)*0x64;var _0x5ae47c=Math['sin'](-deg)*0x64;var _0x3e909f=createPlane(0x64,0x32,0x0);var _0x27dc6b=createPlane(_0x4ebc07,0x32,_0x5ae47c);var _0x7478ac=createLine(new THREE['Vector3'](0x0,0x32,0x0),new THREE['Vector3'](_0x4ebc07,0x32,_0x5ae47c),new THREE['Color'](0xfeb74c));var _0xd71c8=createLine(new THREE['Vector3'](0x0,-0x32,0x0),new THREE['Vector3'](_0x4ebc07,-0x32,_0x5ae47c),new THREE['Color'](0x4cb6b3));var _0x2d8a8e;if(deg>=6.18){_0x596d77['material']['visible']=![];_0x26a7ac['material']['visible']=![];_0x4c07df['material']['visible']=![];_0x7478ac['material']['visible']=![];_0xd71c8['material']['visible']=![];_0x3e909f['material']['visible']=![];_0x27dc6b['material']['visible']=![];_0x2d8a8e=new THREE['CylinderGeometry'](0x64,0x64,0x66,0x32,0x32,![],Math['PI']/0x2);}else{_0x596d77['material']['visible']=!![];_0x26a7ac['material']['visible']=!![];_0x4c07df['material']['visible']=!![];_0x7478ac['material']['visible']=!![];_0xd71c8['material']['visible']=!![];_0x3e909f['material']['visible']=!![];_0x27dc6b['material']['visible']=!![];_0x2d8a8e=new THREE['CylinderGeometry'](0x64,0x64,0x66,0x32,0x32,![],Math['PI']/0x2,deg);}cylinder=new THREE['Mesh'](_0x2d8a8e,meshMaterial);if(_0x332f9e==0x1){leftType=0x1;scene['remove'](leftGroup);leftGroup=new THREE['Group']();leftGroup['add'](_0x596d77);leftGroup['add'](_0x26a7ac);leftGroup['add'](_0x4c07df);leftGroup['add'](_0x7478ac);leftGroup['add'](_0xd71c8);leftGroup['add'](cylinder);leftGroup['add'](_0x3e909f);leftGroup['add'](_0x27dc6b);leftGroup['translateX'](-translateDis);scene['add'](leftGroup);}else{rightType=0x1;scene['remove'](rightGroup);rightGroup=new THREE['Group']();rightGroup['add'](_0x596d77);rightGroup['add'](_0x26a7ac);rightGroup['add'](_0x4c07df);rightGroup['add'](_0x7478ac);rightGroup['add'](_0xd71c8);rightGroup['add'](cylinder);rightGroup['add'](_0x27dc6b);rightGroup['add'](_0x3e909f);rightGroup['translateX'](translateDis);scene['add'](rightGroup);}}}function loadRectangle1(_0x17fd03,_0x203747){if(!rotationFlag){resetCameraPostion(_0x17fd03);var _0x402c2c=createLine(new THREE['Vector3'](0x0,0x3c,0x0),new THREE['Vector3'](0x3c,0x3c,0x0),new THREE['Color'](0xfeb74c));var _0x209c68=createLine(new THREE['Vector3'](0x3b,59.5,0x0),new THREE['Vector3'](0x3b,-59.5,0x0),new THREE['Color'](0x3388ff));var _0x49ed60=createLine(new THREE['Vector3'](0x3c,-0x3c,0x0),new THREE['Vector3'](0x0,-0x3c,0x0),new THREE['Color'](0x4cb6b3));var _0x478427=Math['cos'](-deg)*0x3c;var _0x5729c8=Math['sin'](-deg)*0x3c;var _0x3b9b42=createPlane(0x3c,0x3c,0x0);var _0x526119=createPlane(_0x478427,0x3c,_0x5729c8);var _0x2381fb=createLine(new THREE['Vector3'](0x0,0x3c,0x0),new THREE['Vector3'](_0x478427,0x3c,_0x5729c8),new THREE['Color'](0xfeb74c));var _0x2f326c=createLine(new THREE['Vector3'](0x0,-0x3c,0x0),new THREE['Vector3'](_0x478427,-0x3c,_0x5729c8),new THREE['Color'](0x4cb6b3));var _0x275bec;if(deg>=6.18){_0x402c2c['material']['visible']=![];_0x209c68['material']['visible']=![];_0x49ed60['material']['visible']=![];_0x2381fb['material']['visible']=![];_0x2f326c['material']['visible']=![];_0x3b9b42['material']['visible']=![];_0x526119['material']['visible']=![];_0x275bec=new THREE['CylinderGeometry'](0x3c,0x3c,0x7a,0x32,0x32,![],Math['PI']/0x2);}else{_0x402c2c['material']['visible']=!![];_0x209c68['material']['visible']=!![];_0x49ed60['material']['visible']=!![];_0x2381fb['material']['visible']=!![];_0x2f326c['material']['visible']=!![];_0x3b9b42['material']['visible']=!![];_0x526119['material']['visible']=!![];_0x275bec=new THREE['CylinderGeometry'](0x3c,0x3c,0x7a,0x32,0x32,![],Math['PI']/0x2,deg);}cylinder=new THREE['Mesh'](_0x275bec,meshMaterial);if(_0x203747==0x1){leftType=0x2;scene['remove'](leftGroup);leftGroup=new THREE['Group']();leftGroup['add'](_0x402c2c);leftGroup['add'](_0x209c68);leftGroup['add'](_0x49ed60);leftGroup['add'](_0x2381fb);leftGroup['add'](_0x2f326c);leftGroup['add'](cylinder);leftGroup['add'](_0x3b9b42);leftGroup['add'](_0x526119);leftGroup['translateX'](-translateDis);scene['add'](leftGroup);}else{rightType=0x2;scene['remove'](rightGroup);rightGroup=new THREE['Group']();rightGroup['add'](_0x402c2c);rightGroup['add'](_0x209c68);rightGroup['add'](_0x49ed60);rightGroup['add'](_0x2381fb);rightGroup['add'](_0x2f326c);rightGroup['add'](cylinder);rightGroup['add'](_0x526119);rightGroup['add'](_0x3b9b42);rightGroup['translateX'](translateDis);scene['add'](rightGroup);}}}function loadRectangle(_0x47cb62,_0x114b77){if(!rotationFlag){resetCameraPostion(_0x47cb62);var _0x59ff1d=createLine(new THREE['Vector3'](0x0,0x1e,0x0),new THREE['Vector3'](0x78,0x1e,0x0),new THREE['Color'](0xfeb74c));var _0x120e81=createLine(new THREE['Vector3'](0x77,29.2,0x0),new THREE['Vector3'](0x77,-29.2,0x0),new THREE['Color'](0x3388ff));var _0x3edf71=createLine(new THREE['Vector3'](0x78,-0x1e,0x0),new THREE['Vector3'](0x0,-0x1e,0x0),new THREE['Color'](0x4cb6b3));var _0x5591cd=Math['cos'](-deg)*0x78;var _0x267f5=Math['sin'](-deg)*0x78;var _0x35e6c9=createPlane(0x78,0x1e,0x0);var _0x79edde=createPlane(_0x5591cd,0x1e,_0x267f5);var _0x5d312c=createLine(new THREE['Vector3'](0x0,0x1e,0x0),new THREE['Vector3'](_0x5591cd,0x1e,_0x267f5),new THREE['Color'](0xfeb74c));var _0x48c262=createLine(new THREE['Vector3'](0x0,-0x1e,0x0),new THREE['Vector3'](_0x5591cd,-0x1e,_0x267f5),new THREE['Color'](0x4cb6b3));var _0x558c39;if(deg>=6.18){_0x59ff1d['material']['visible']=![];_0x120e81['material']['visible']=![];_0x3edf71['material']['visible']=![];_0x5d312c['material']['visible']=![];_0x48c262['material']['visible']=![];_0x35e6c9['material']['visible']=![];_0x79edde['material']['visible']=![];_0x558c39=new THREE['CylinderGeometry'](0x78,0x78,0x3e,0x32,0x32,![],Math['PI']/0x2);}else{_0x59ff1d['material']['visible']=!![];_0x120e81['material']['visible']=!![];_0x3edf71['material']['visible']=!![];_0x5d312c['material']['visible']=!![];_0x48c262['material']['visible']=!![];_0x35e6c9['material']['visible']=!![];_0x79edde['material']['visible']=!![];_0x558c39=new THREE['CylinderGeometry'](0x78,0x78,0x3e,0x32,0x32,![],Math['PI']/0x2,deg);}cylinder=new THREE['Mesh'](_0x558c39,meshMaterial);if(_0x114b77==0x1){leftType=0x3;scene['remove'](leftGroup);leftGroup=new THREE['Group']();leftGroup['add'](_0x59ff1d);leftGroup['add'](_0x120e81);leftGroup['add'](_0x3edf71);leftGroup['add'](_0x5d312c);leftGroup['add'](_0x48c262);leftGroup['add'](cylinder);leftGroup['add'](_0x35e6c9);leftGroup['add'](_0x79edde);leftGroup['translateX'](-translateDis);scene['add'](leftGroup);}else{rightType=0x3;scene['remove'](rightGroup);rightGroup=new THREE['Group']();rightGroup['add'](_0x59ff1d);rightGroup['add'](_0x120e81);rightGroup['add'](_0x3edf71);rightGroup['add'](_0x5d312c);rightGroup['add'](_0x48c262);rightGroup['add'](cylinder);rightGroup['add'](_0x79edde);rightGroup['add'](_0x35e6c9);rightGroup['translateX'](translateDis);scene['add'](rightGroup);}}}function loadTriangle(_0x48a3d2,_0x25cb87){if(!rotationFlag){resetCameraPostion(_0x48a3d2);var _0x315e3e=createLine(new THREE['Vector3'](0x0,47.5,0x0),new THREE['Vector3'](58.8,-0x32,0x0),new THREE['Color'](0x3388ff));var _0x1e65a3=createLine(new THREE['Vector3'](0x3c,-0x32,0x0),new THREE['Vector3'](0x0,-0x32,0x0),new THREE['Color'](0x4cb6b3));var _0x5affa9=Math['cos'](-deg)*0x3c;var _0x4a4133=Math['sin'](-deg)*0x3c;var _0x548339=new Float32Array([0x0,0x32,0x0,0x0,-0x32,0x0,0x3c,-0x32,0x0]);var _0x20e2a6=new Float32Array([0x0,0x32,0x0,0x0,-0x32,0x0,_0x5affa9,-0x32,_0x4a4133]);var _0x430e2f=new THREE['BufferGeometry']();_0x430e2f['addAttribute']('position',new THREE['BufferAttribute'](_0x548339,0x3));var _0x1e97df=new THREE['BufferGeometry']();_0x1e97df['addAttribute']('position',new THREE['BufferAttribute'](_0x20e2a6,0x3));var _0x40e1e8=new THREE['MeshBasicMaterial']({'color':0x808080,'side':THREE['DoubleSide'],'transparent':!![],'opacity':0.5});var _0x36f6b4=new THREE['Mesh'](_0x430e2f,_0x40e1e8);var _0x298f8e=new THREE['Mesh'](_0x1e97df,_0x40e1e8);var _0x1f499a=Math['cos'](-deg)*0x3b;var _0x1bf751=Math['sin'](-deg)*0x3b;var _0x4ae838=createLine(new THREE['Vector3'](0x0,-0x32,0x0),new THREE['Vector3'](_0x1f499a,-0x32,_0x4a4133),new THREE['Color'](0x4cb6b3));var _0x4042f5;if(deg>=6.18){_0x4042f5=new THREE['CylinderGeometry'](0x0,0x3c,0x66,0x32,0x32,![],Math['PI']/0x2);_0x315e3e['material']['visible']=![];_0x1e65a3['material']['visible']=![];_0x4ae838['material']['visible']=![];_0x36f6b4['material']['visible']=![];_0x298f8e['material']['visible']=![];}else{_0x4042f5=new THREE['CylinderGeometry'](0x0,0x3c,0x66,0x32,0x32,![],Math['PI']/0x2,deg);_0x315e3e['material']['visible']=!![];_0x1e65a3['material']['visible']=!![];_0x4ae838['material']['visible']=!![];_0x36f6b4['material']['visible']=!![];_0x298f8e['material']['visible']=!![];}cylinder=new THREE['Mesh'](_0x4042f5,meshMaterial);if(_0x25cb87==0x1){leftType=0x4;scene['remove'](leftGroup);leftGroup=new THREE['Group']();leftGroup['add'](_0x315e3e);leftGroup['add'](_0x1e65a3);leftGroup['add'](_0x4ae838);leftGroup['add'](cylinder);leftGroup['add'](_0x36f6b4);leftGroup['add'](_0x298f8e);leftGroup['translateX'](-translateDis);scene['add'](leftGroup);}else{rightType=0x4;scene['remove'](rightGroup);rightGroup=new THREE['Group']();rightGroup['add'](_0x315e3e);rightGroup['add'](_0x1e65a3);rightGroup['add'](_0x4ae838);rightGroup['add'](cylinder);rightGroup['add'](_0x298f8e);rightGroup['add'](_0x36f6b4);rightGroup['translateX'](translateDis);scene['add'](rightGroup);}}}function loadTriangle1(_0x1eea60,_0x1551c0){if(!rotationFlag){resetCameraPostion(_0x1eea60);var _0x3a5ed9=Math['sqrt'](Math['pow'](0x3c,0x2)+Math['pow'](0x64,0x2));var _0x301111=0x3c*0x64/_0x3a5ed9;var _0x408986=Math['sqrt'](Math['pow'](_0x301111,0x2)+Math['pow'](0x64,0x2));var _0xf1082b=Math['sqrt'](Math['pow'](0x3c,0x2)-Math['pow'](_0x301111,0x2));;var _0x3632bd=createLine(new THREE['Vector3'](0x0,_0x408986,0x0),new THREE['Vector3'](_0x301111-0.6,0x0,0x0),new THREE['Color'](0xfeb74c));var _0x288289=createLine(new THREE['Vector3'](_0x301111,0x0,0x0),new THREE['Vector3'](0x0,-_0xf1082b,0x0),new THREE['Color'](0x3388ff));var _0x388daa=new THREE['MeshPhongMaterial']({'side':THREE['DoubleSide'],'transparent':!![],'opacity':0x1,'color':0xfeb74c});var _0x50c9a6=new THREE['MeshPhongMaterial']({'name':'fixedcolor','transparent':!![],'opacity':0x0,'color':0xffffff});var _0x4670c3=new THREE['MeshPhongMaterial']({'name':'fixedcolor','transparent':!![],'opacity':0x0,'color':0xffffff});var _0x437874=[_0x388daa,_0x50c9a6,_0x4670c3];var _0x28a8d4=new THREE['MeshPhongMaterial']({'side':THREE['DoubleSide'],'transparent':!![],'opacity':0x1,'color':0x3388ff});var _0x2c2edc=new THREE['MeshPhongMaterial']({'name':'fixedcolor','transparent':!![],'opacity':0x0,'color':0x3388ff});var _0x517618=new THREE['MeshPhongMaterial']({'name':'fixedcolor','transparent':!![],'opacity':0x0,'color':0xffffff});var _0x108378=[_0x28a8d4,_0x2c2edc,_0x517618];var _0x445d27=Math['cos'](-deg)*_0x301111;var _0x420a79=Math['sin'](-deg)*_0x301111;var _0x3e7ec7=new Float32Array([0x0,-_0xf1082b,0x0,0x0,_0x408986,0x0,_0x301111,0x0,0x0]);var _0xed1077=new Float32Array([0x0,0x0,0x0,0x0,_0x408986,0x0,_0x445d27,0x0,_0x420a79]);var _0xb2cd7a=new Float32Array([0x0,0x0,0x0,0x0,-_0xf1082b,0x0,_0x445d27,0x0,_0x420a79]);var _0x506b61=new THREE['MeshBasicMaterial']({'color':0x808080,'side':THREE['DoubleSide'],'transparent':!![],'opacity':0.5});var _0x344c8d=new THREE['BufferGeometry']();_0x344c8d['addAttribute']('position',new THREE['BufferAttribute'](_0x3e7ec7,0x3));var _0x3e55df=new THREE['BufferGeometry']();_0x3e55df['addAttribute']('position',new THREE['BufferAttribute'](_0xed1077,0x3));var _0x30658b=new THREE['BufferGeometry']();_0x30658b['addAttribute']('position',new THREE['BufferAttribute'](_0xb2cd7a,0x3));var _0x301409=new THREE['Mesh'](_0x344c8d,_0x506b61);var _0x15fb6b=new THREE['Mesh'](_0x3e55df,_0x506b61);var _0x1fdb11=new THREE['Mesh'](_0x30658b,_0x506b61);var _0x208b32;var _0x38346a;if(deg>=6.18){_0x3632bd['material']['visible']=![];_0x288289['material']['visible']=![];_0x301409['material']['visible']=![];_0x15fb6b['material']['visible']=![];_0x1fdb11['material']['visible']=![];_0x38346a=new THREE['CylinderGeometry'](0x0,_0x301111,_0x408986+0x4,0x32,0x32,![]);_0x208b32=new THREE['CylinderGeometry'](_0x301111,0x0,_0xf1082b+0x2,0x32,0x32,![]);}else{_0x3632bd['material']['visible']=!![];_0x288289['material']['visible']=!![];_0x301409['material']['visible']=!![];_0x15fb6b['material']['visible']=!![];_0x1fdb11['material']['visible']=!![];_0x38346a=new THREE['CylinderGeometry'](0x0,_0x301111,_0x408986+0x4,0x32,0x32,![],Math['PI']/0x2,deg);_0x208b32=new THREE['CylinderGeometry'](_0x301111,0x0,_0xf1082b+0x2,0x32,0x32,![],Math['PI']/0x2,deg);}cylinder=new THREE['Mesh'](_0x38346a,_0x437874);cylinder['translateY'](_0x408986/0x2+0x2);cylinder1=new THREE['Mesh'](_0x208b32,_0x108378);cylinder1['translateY'](-_0xf1082b/0x2-0x1);if(_0x1551c0==0x1){leftType=0x5;scene['remove'](leftGroup);leftGroup=new THREE['Group']();leftGroup['add'](_0x3632bd);leftGroup['add'](_0x288289);leftGroup['add'](cylinder);leftGroup['add'](cylinder1);leftGroup['add'](_0x301409);leftGroup['add'](_0x15fb6b);leftGroup['add'](_0x1fdb11);leftGroup['translateX'](-translateDis);leftGroup['translateY'](-_0xf1082b);scene['add'](leftGroup);}else{rightType=0x5;scene['remove'](rightGroup);rightGroup=new THREE['Group']();rightGroup['add'](_0x3632bd);rightGroup['add'](_0x288289);rightGroup['add'](cylinder);rightGroup['add'](cylinder1);rightGroup['add'](_0x301409);rightGroup['add'](_0x15fb6b);rightGroup['add'](_0x1fdb11);rightGroup['translateX'](translateDis);rightGroup['translateY'](-_0xf1082b);scene['add'](rightGroup);}}}function loadTriangle2(_0x30032f,_0x3af35a){if(!rotationFlag){resetCameraPostion(_0x30032f);var _0x209972=createLine(new THREE['Vector3'](0x0,0x1a,0x0),new THREE['Vector3'](0x64,-0x1a,0x0),new THREE['Color'](0x3388ff));var _0x5e334d=createLine(new THREE['Vector3'](0x64,-0x1a,0x0),new THREE['Vector3'](0x0,-0x1a,0x0),new THREE['Color'](0x4cb6b3));var _0x1ddae2=Math['cos'](-deg)*0x64;var _0x1f32b9=Math['sin'](-deg)*0x64;var _0x512d69=new Float32Array([0x0,0x19,0x0,0x0,-0x19,0x0,0x64,-0x19,0x0]);var _0x29437c=new Float32Array([0x0,0x19,0x0,0x0,-0x19,0x0,_0x1ddae2,-0x19,_0x1f32b9]);var _0x56f271=new THREE['MeshBasicMaterial']({'color':0x808080,'side':THREE['DoubleSide'],'transparent':!![],'opacity':0.5});var _0x3c46a4=new THREE['BufferGeometry']();_0x3c46a4['addAttribute']('position',new THREE['BufferAttribute'](_0x512d69,0x3));var _0x4a879b=new THREE['BufferGeometry']();_0x4a879b['addAttribute']('position',new THREE['BufferAttribute'](_0x29437c,0x3));var _0x44e909=new THREE['Mesh'](_0x3c46a4,_0x56f271);var _0x30ca61=new THREE['Mesh'](_0x4a879b,_0x56f271);var _0x46ad22=createLine(new THREE['Vector3'](0x0,-0x1a,0x0),new THREE['Vector3'](_0x1ddae2,-0x1a,_0x1f32b9),new THREE['Color'](0x4cb6b3));var _0x1028a4;if(deg>=6.18){_0x209972['material']['visible']=![];_0x5e334d['material']['visible']=![];_0x46ad22['material']['visible']=![];_0x44e909['material']['visible']=![];_0x30ca61['material']['visible']=![];_0x1028a4=new THREE['CylinderGeometry'](0x0,0x65,0x35,0x32,0x32,![],Math['PI']/0x2);}else{_0x209972['material']['visible']=!![];_0x5e334d['material']['visible']=!![];_0x46ad22['material']['visible']=!![];_0x44e909['material']['visible']=!![];_0x30ca61['material']['visible']=!![];_0x1028a4=new THREE['CylinderGeometry'](0x0,0x64,0x35,0x32,0x32,![],Math['PI']/0x2,deg);}cylinder=new THREE['Mesh'](_0x1028a4,meshMaterial);if(_0x3af35a==0x1){leftType=0x6;scene['remove'](leftGroup);leftGroup=new THREE['Group']();leftGroup['add'](_0x209972);leftGroup['add'](_0x5e334d);leftGroup['add'](_0x46ad22);leftGroup['add'](cylinder);leftGroup['add'](_0x44e909);leftGroup['add'](_0x30ca61);leftGroup['translateX'](-translateDis);scene['add'](leftGroup);}else{rightType=0x6;scene['remove'](rightGroup);rightGroup=new THREE['Group']();rightGroup['add'](_0x209972);rightGroup['add'](_0x5e334d);rightGroup['add'](_0x46ad22);rightGroup['add'](cylinder);rightGroup['add'](_0x44e909);rightGroup['add'](_0x30ca61);rightGroup['translateX'](translateDis);scene['add'](rightGroup);}}}function loadTrapezoid(_0x112ee1,_0x18ca35){if(!rotationFlag){resetCameraPostion(_0x112ee1);var _0x8deabb=createLine(new THREE['Vector3'](0x0,0x32,0x0),new THREE['Vector3'](0x64,0x32,0x0),new THREE['Color'](0xfeb74c));var _0x24627b=createLine(new THREE['Vector3'](99.5,0x32,0x0),new THREE['Vector3'](99.5,0x0,0x0),new THREE['Color'](0x3388ff));var _0x273b90=createLine(new THREE['Vector3'](0x64,0x0,0x0),new THREE['Vector3'](0x0,-0x32,0x0),new THREE['Color'](0x4cb6b3));var _0x100bf6=new THREE['MeshPhongMaterial']({'side':THREE['DoubleSide'],'transparent':!![],'opacity':0x1,'color':0x3388ff});var _0x17cd61=new THREE['MeshPhongMaterial']({'side':THREE['DoubleSide'],'transparent':!![],'opacity':0x1,'color':0xfeb74c});var _0x3ce3e9=new THREE['MeshPhongMaterial']({'name':'fixedcolor','transparent':!![],'opacity':0x0,'color':0xffffff});var _0x31eb26=[_0x100bf6,_0x17cd61,_0x3ce3e9];var _0x55a1ac=new THREE['MeshBasicMaterial']({'color':0x808080,'side':THREE['DoubleSide'],'transparent':!![],'opacity':0.5});var _0xf7fb1f=Math['cos'](-deg)*0x64;var _0x3f3a8c=Math['sin'](-deg)*0x64;var _0x16f2d3=new Float32Array([0x0,0x0,0x0,0x64,0x0,0x0,0x0,0x32,0x0]);var _0x27eef0=new Float32Array([0x64,0x0,0x0,0x0,0x32,0x0,0x64,0x32,0x0]);var _0x1e18ee=new THREE['BufferGeometry']();_0x1e18ee['addAttribute']('position',new THREE['BufferAttribute'](_0x16f2d3,0x3));var _0x24a9dc=new THREE['BufferGeometry']();_0x24a9dc['addAttribute']('position',new THREE['BufferAttribute'](_0x27eef0,0x3));var _0x315b=new Float32Array([0x0,0x0,0x0,0x0,0x32,0x0,_0xf7fb1f,0x0,_0x3f3a8c]);var _0x1f90dd=new Float32Array([_0xf7fb1f,0x0,_0x3f3a8c,0x0,0x32,0x0,_0xf7fb1f,0x32,_0x3f3a8c]);var _0x320db5=new THREE['BufferGeometry']();_0x320db5['addAttribute']('position',new THREE['BufferAttribute'](_0x315b,0x3));var _0x2311b9=new THREE['BufferGeometry']();_0x2311b9['addAttribute']('position',new THREE['BufferAttribute'](_0x1f90dd,0x3));var _0x100bf6=new THREE['MeshPhongMaterial']({'side':THREE['DoubleSide'],'transparent':!![],'opacity':0x1,'color':0x4cb6b3});var _0x17cd61=new THREE['MeshPhongMaterial']({'name':'fixedcolor','transparent':!![],'opacity':0x0,'color':0xffffff});var _0x3ce3e9=new THREE['MeshPhongMaterial']({'side':THREE['DoubleSide'],'transparent':!![],'opacity':0x1,'color':0x4cb6b3});var _0x53b642=[_0x100bf6,_0x17cd61,_0x3ce3e9];var _0xbc1455=new Float32Array([0x0,0x0,0x0,0x64,0x0,0x0,0x0,-0x32,0x0]);var _0x3bf937=new Float32Array([0x0,0x0,0x0,0x0,-0x32,0x0,_0xf7fb1f,0x0,_0x3f3a8c]);var _0x1b4640=new THREE['BufferGeometry']();_0x1b4640['addAttribute']('position',new THREE['BufferAttribute'](_0xbc1455,0x3));var _0x159f69=new THREE['BufferGeometry']();_0x159f69['addAttribute']('position',new THREE['BufferAttribute'](_0x3bf937,0x3));var _0x206251;var _0x2c2810;var _0x12b243=new THREE['Mesh'](_0x1e18ee,_0x55a1ac);var _0x320a17=new THREE['Mesh'](_0x24a9dc,_0x55a1ac);var _0x35f53b=new THREE['Mesh'](_0x320db5,_0x55a1ac);var _0x526ee0=new THREE['Mesh'](_0x2311b9,_0x55a1ac);var _0x37d667=new THREE['Mesh'](_0x1b4640,_0x55a1ac);var _0x2a11d8=new THREE['Mesh'](_0x159f69,_0x55a1ac);var _0x32e5a3=createLine(new THREE['Vector3'](0x0,0x32,0x0),new THREE['Vector3'](_0xf7fb1f,0x32,_0x3f3a8c),new THREE['Color'](0xfeb74c));var _0x3b34ef=createLine(new THREE['Vector3'](0x0,-0x32,0x0),new THREE['Vector3'](_0xf7fb1f,0.5,_0x3f3a8c),new THREE['Color'](0x4cb6b3));if(deg>=6.18){_0x8deabb['material']['visible']=![];_0x24627b['material']['visible']=![];_0x273b90['material']['visible']=![];_0x32e5a3['material']['visible']=![];_0x3b34ef['material']['visible']=![];_0x12b243['material']['visible']=![];_0x320a17['material']['visible']=![];_0x206251=new THREE['CylinderGeometry'](0x64,0x64,0x33,0x32,0x32,![],Math['PI']/0x2);_0x2c2810=new THREE['CylinderGeometry'](0x64,0x0,0x34,0x32,0x32,![],Math['PI']/0x2);}else{_0x8deabb['material']['visible']=!![];_0x24627b['material']['visible']=!![];_0x273b90['material']['visible']=!![];_0x32e5a3['material']['visible']=!![];_0x3b34ef['material']['visible']=!![];_0x12b243['material']['visible']=!![];_0x320a17['material']['visible']=!![];_0x206251=new THREE['CylinderGeometry'](0x64,0x64,0x33,0x32,0x32,![],Math['PI']/0x2,deg);_0x2c2810=new THREE['CylinderGeometry'](0x64,0x0,0x34,0x32,0x32,![],Math['PI']/0x2,deg);}cylinder=new THREE['Mesh'](_0x206251,_0x31eb26);cylinder1=new THREE['Mesh'](_0x2c2810,_0x53b642);cylinder['translateY'](25.5);cylinder1['translateY'](-0x1a);if(_0x18ca35==0x1){leftType=0x7;scene['remove'](leftGroup);leftGroup=new THREE['Group']();leftGroup['add'](_0x8deabb);leftGroup['add'](_0x24627b);leftGroup['add'](_0x273b90);leftGroup['add'](_0x32e5a3);leftGroup['add'](_0x3b34ef);leftGroup['add'](cylinder);leftGroup['add'](cylinder1);leftGroup['add'](_0x12b243);leftGroup['add'](_0x320a17);leftGroup['add'](_0x35f53b);leftGroup['add'](_0x526ee0);leftGroup['add'](_0x37d667);leftGroup['add'](_0x2a11d8);leftGroup['translateX'](-translateDis);scene['add'](leftGroup);}else{rightType=0x7;scene['remove'](rightGroup);rightGroup=new THREE['Group']();rightGroup['add'](_0x8deabb);rightGroup['add'](_0x24627b);rightGroup['add'](_0x273b90);rightGroup['add'](_0x32e5a3);rightGroup['add'](_0x3b34ef);rightGroup['add'](cylinder);rightGroup['add'](cylinder1);rightGroup['add'](_0x12b243);rightGroup['add'](_0x320a17);rightGroup['add'](_0x35f53b);rightGroup['add'](_0x526ee0);rightGroup['add'](_0x37d667);rightGroup['add'](_0x2a11d8);rightGroup['translateX'](translateDis);scene['add'](rightGroup);}}}function loadTrapezoid1(_0x30360e,_0x44c9ff){if(!rotationFlag){resetCameraPostion(_0x30360e);var _0x4a5291=createLine(new THREE['Vector3'](0x0,0x32,0x0),new THREE['Vector3'](0x32,0x32,0x0),new THREE['Color'](0xfeb74c));var _0x41cfb8=createLine(new THREE['Vector3'](49.5,0x32,0x0),new THREE['Vector3'](99.5,-0x32,0x0),new THREE['Color'](0x3388ff));var _0x128e22=createLine(new THREE['Vector3'](0x64,-0x32,0x0),new THREE['Vector3'](0x0,-0x32,0x0),new THREE['Color'](0x4cb6b3));var _0x22612b=Math['cos'](-deg)*0x64;var _0x39dfd0=Math['sin'](-deg)*0x64;var _0x40fef8=Math['cos'](-deg)*0x32;var _0x2b76df=Math['sin'](-deg)*0x32;var _0x1e0ddc=new Float32Array([0x0,0x32,0x0,0x0,-0x32,0x0,0x64,-0x32,0x0,0x64,-0x32,0x0,0x0,0x32,0x0,0x32,0x32,0x0]);var _0x486b3a=new Float32Array([0x0,0x32,0x0,0x0,-0x32,0x0,_0x22612b,-0x32,_0x39dfd0,_0x22612b,-0x32,_0x39dfd0,_0x40fef8,0x32,_0x2b76df,0x0,0x32,0x0]);var _0x5aa4c4=new THREE['BufferGeometry']();_0x5aa4c4['addAttribute']('position',new THREE['BufferAttribute'](_0x1e0ddc,0x3));var _0x186266=new THREE['BufferGeometry']();_0x186266['addAttribute']('position',new THREE['BufferAttribute'](_0x486b3a,0x3));var _0x288369=new THREE['MeshBasicMaterial']({'color':0x808080,'side':THREE['DoubleSide'],'transparent':!![],'opacity':0.5});var _0x1a3114;var _0x48cc1a=new THREE['Mesh'](_0x5aa4c4,_0x288369);var _0x3cc8f8=new THREE['Mesh'](_0x186266,_0x288369);var _0x5e61a7=createLine(new THREE['Vector3'](0x0,0x32,0x0),new THREE['Vector3'](_0x40fef8,0x32,_0x2b76df),new THREE['Color'](0xfeb74c));var _0xead690=createLine(new THREE['Vector3'](0x0,-0x32,0x0),new THREE['Vector3'](_0x22612b,-0x32,_0x39dfd0),new THREE['Color'](0x4cb6b3));if(deg>=6.18){_0x4a5291['material']['visible']=![];_0x41cfb8['material']['visible']=![];_0x128e22['material']['visible']=![];_0x5e61a7['material']['visible']=![];_0xead690['material']['visible']=![];_0x48cc1a['material']['visible']=![];_0x3cc8f8['material']['visible']=![];_0x1a3114=new THREE['CylinderGeometry'](0x32,0x65,0x66,0x32,0x32,![],Math['PI']/0x2);}else{_0x1a3114=new THREE['CylinderGeometry'](0x32,0x65,0x66,0x32,0x32,![],Math['PI']/0x2,deg);_0x4a5291['material']['visible']=!![];_0x41cfb8['material']['visible']=!![];_0x128e22['material']['visible']=!![];_0x5e61a7['material']['visible']=!![];_0xead690['material']['visible']=!![];_0x48cc1a['material']['visible']=!![];_0x3cc8f8['material']['visible']=!![];}cylinder=new THREE['Mesh'](_0x1a3114,meshMaterial);if(_0x44c9ff==0x1){leftType=0x8;scene['remove'](leftGroup);leftGroup=new THREE['Group']();leftGroup['add'](_0x4a5291);leftGroup['add'](_0x41cfb8);leftGroup['add'](_0x128e22);leftGroup['add'](_0x5e61a7);leftGroup['add'](_0xead690);leftGroup['add'](cylinder);leftGroup['add'](_0x48cc1a);leftGroup['add'](_0x3cc8f8);leftGroup['translateX'](-translateDis);scene['add'](leftGroup);}else{rightType=0x8;scene['remove'](rightGroup);rightGroup=new THREE['Group']();rightGroup['add'](_0x4a5291);rightGroup['add'](_0x41cfb8);rightGroup['add'](_0x128e22);rightGroup['add'](_0x5e61a7);rightGroup['add'](_0xead690);rightGroup['add'](cylinder);rightGroup['add'](_0x48cc1a);rightGroup['add'](_0x3cc8f8);rightGroup['translateX'](translateDis);scene['add'](rightGroup);}}}function initControls(){controls=new THREE['OrbitControls'](camera,renderer['domElement']);controls['enableZoom']=![];controls['enablePan']=![];}function init(){scene=new THREE['Scene']();var _0x1a65d6=document['getElementById']('canvas-frame');var _0xa73264=$('#canvas-frame')['width']();var _0x36e660=$('#canvas-frame')['width']()/$('#canvas-frame')['height']();var _0x4f24a3=0xaa;camera=new THREE['OrthographicCamera'](-_0x4f24a3*_0x36e660,_0x4f24a3*_0x36e660,_0x4f24a3,-_0x4f24a3,0x1,0x3e8);camera['position']['set'](0x46,0x32,0xfa);camera['lookAt'](0x0,0x0,0x0);var _0x58131e=new THREE['AmbientLight'](0x606f6f);scene['add'](_0x58131e);var _0x1508c8=new THREE['PointLight'](0xffffff);_0x1508c8['position']['set'](0x96,0x1f4,0x1f4);scene['add'](_0x1508c8);var _0x1e3c50=new THREE['PointLight'](0xffffff);_0x1e3c50['position']['set'](-0x96,-0x1f4,-0x1f4);scene['add'](_0x1e3c50);var _0x37cfb9=new THREE['DirectionalLight'](0xffffff);_0x37cfb9['position']['set'](0x1,0.75,0.5)['normalize']();var _0x14660a=new THREE['MeshBasicMaterial']({'color':0xff0000});var _0x443b18=new THREE['CylinderGeometry'](0.8,0.8,0xdc,0x32);var _0x39bece=new THREE['Mesh'](_0x443b18,_0x14660a);_0x39bece['translateX'](-translateDis);scene['add'](_0x39bece);var _0x147e9d=new THREE['CylinderGeometry'](0.8,0.8,0xdc,0x32);var _0x2f9f8d=new THREE['Mesh'](_0x147e9d,_0x14660a);_0x2f9f8d['translateX'](translateDis);scene['add'](_0x2f9f8d);renderer=new THREE['WebGLRenderer']({'alpha':!![],'antialias':!![],'preserveDrawingBuffer':!![]});renderer['setClearColor'](0xf0f0f0,0x0);renderer['setSize']($('#canvas-frame')['width'](),$('#canvas-frame')['height']());$('#canvas-frame')['append'](renderer['domElement']);var _0x21ebfa=new THREE['MeshPhongMaterial']({'side':THREE['DoubleSide'],'transparent':!![],'opacity':0x1,'color':0x3388ff});var _0xb17f19=new THREE['MeshPhongMaterial']({'side':THREE['DoubleSide'],'transparent':!![],'opacity':0x1,'color':0xfeb74c});var _0x1c754f=new THREE['MeshPhongMaterial']({'side':THREE['DoubleSide'],'transparent':!![],'opacity':0x1,'color':0x4cb6b3});meshMaterial=[_0x21ebfa,_0xb17f19,_0x1c754f];initControls();}function render(){renderer['render'](scene,camera);requestAnimationFrame(render);}function timer(){var _0x4176fd=parseFloat(range['value']);console['log']('initvalue='+_0x4176fd);if(_0x4176fd>=0x2*3.14||cancelFlag){clearInterval(time);cancelFlag==![];$('#xuanzhuan_btn')['css']('display','block');$('#stopzhuan_btn')['css']('display','none');}else{scene['remove'](group);deg=_0x4176fd+0.3;if(leftType==0x1){loadSquare(0x1,0x1);}else if(leftType==0x2){loadRectangle1(0x1,0x1);}else if(leftType==0x3){loadRectangle(0x1,0x1);}else if(leftType==0x4){loadTriangle(0x1,0x1);}else if(leftType==0x5){loadTriangle1(0x1,0x1);}else if(leftType==0x6){loadTriangle2(0x1,0x1);}else if(leftType==0x7){loadTrapezoid(0x1,0x1);}else if(leftType==0x8){loadTrapezoid1(0x1,0x1);}else if(leftType==0x9){loadCircular(0x1,0x1);}if(rightType==0x1){loadSquare(0x1,0x2);}else if(rightType==0x2){loadRectangle1(0x1,0x2);}else if(rightType==0x3){loadRectangle(0x1,0x2);}else if(rightType==0x4){loadTriangle(0x1,0x2);}else if(rightType==0x5){loadTriangle1(0x1,0x2);}else if(rightType==0x6){loadTriangle2(0x1,0x2);}else if(rightType==0x7){loadTrapezoid(0x1,0x2);}else if(rightType==0x8){loadTrapezoid1(0x1,0x2);}else if(rightType==0x9){loadCircular(0x1,0x2);}range['value']=deg;}}function inittween(){$('#xuanzhuan_btn')['css']('display','none');$('#stopzhuan_btn')['css']('display','block');cancelFlag=![];time=setInterval(timer,0x3c);}function cancelTween(){cancelFlag=!![];}function initOpacityInput(){opacityRange=document['getElementById']('opacityInput');opacityRange['min']=0x1;opacityRange['max']=0xa;opacityRange['step']=0x1;opacityRange['value']=0xa;console['log']('opacityRange.value='+opacityRange['value']);opacityRange['addEventListener']('input',function(){opacityValue=opacityRange['value']/0xa;if(rightGroup!=null){var _0x2cee71=rightGroup['children'];if(_0x2cee71!=null&&_0x2cee71['length']>0x0){for(var _0x7e3af6=0x0;_0x7e3af6<_0x2cee71['length'];_0x7e3af6++){var _0x5ba8cf=_0x2cee71[_0x7e3af6]['material'];if(_0x5ba8cf instanceof Array){for(var _0x56c2ce=0x0;_0x56c2ce<_0x5ba8cf['length'];_0x56c2ce++){if(_0x5ba8cf[_0x56c2ce]['name']!='fixedcolor'){_0x5ba8cf[_0x56c2ce]['opacity']=opacityValue;}}}else{_0x2cee71[_0x7e3af6]['material']['opacity']=opacityValue;}}}}if(leftGroup!=null){var _0x2cee71=leftGroup['children'];if(_0x2cee71!=null&&_0x2cee71['length']>0x0){for(var _0x7e3af6=0x0;_0x7e3af6<_0x2cee71['length'];_0x7e3af6++){var _0x5ba8cf=_0x2cee71[_0x7e3af6]['material'];if(_0x5ba8cf instanceof Array){for(var _0x56c2ce=0x0;_0x56c2ce<_0x5ba8cf['length'];_0x56c2ce++){if(_0x5ba8cf[_0x56c2ce]['name']!='fixedcolor'){_0x5ba8cf[_0x56c2ce]['opacity']=opacityValue;}}}else{_0x2cee71[_0x7e3af6]['material']['opacity']=opacityValue;}}}}},![]);}function initRangeInput(){range=document['getElementById']('rotationInput');range['min']=0x0;range['max']=0x2*Math['PI'];range['step']=0.01;range['value']=0x0;range['addEventListener']('input',function(){scene['remove'](group);deg=range['value'];console['log']('deg='+deg);if(leftType==0x1){loadSquare(0x1,0x1);}else if(leftType==0x2){loadRectangle1(0x1,0x1);}else if(leftType==0x3){loadRectangle(0x1,0x1);}else if(leftType==0x4){loadTriangle(0x1,0x1);}else if(leftType==0x5){loadTriangle1(0x1,0x1);}else if(leftType==0x6){loadTriangle2(0x1,0x1);}else if(leftType==0x7){loadTrapezoid(0x1,0x1);}else if(leftType==0x8){loadTrapezoid1(0x1,0x1);}else if(leftType==0x9){loadCircular(0x1,0x1);}if(rightType==0x1){loadSquare(0x1,0x2);}else if(rightType==0x2){loadRectangle1(0x1,0x2);}else if(rightType==0x3){loadRectangle(0x1,0x2);}else if(rightType==0x4){loadTriangle(0x1,0x2);}else if(rightType==0x5){loadTriangle1(0x1,0x2);}else if(rightType==0x6){loadTriangle2(0x1,0x2);}else if(rightType==0x7){loadTrapezoid(0x1,0x2);}else if(rightType==0x8){loadTrapezoid1(0x1,0x2);}else if(rightType==0x9){loadCircular(0x1,0x2);}},![]);}function closeconclusion(){$('#pageover')['remove']();$('#conclusiondailog')['css']('display','none');$('#closeDiv')['css']('display','none');}function IsPC(){var _0x137da3=navigator['userAgent'];console['log'](_0x137da3);var _0x17f443=['Android','iPhone','SymbianOS','Windows\x20Phone','iPad','iPod'];var _0x4b41d5=!![];for(var _0x5e29c7=0x0;_0x5e29c7<_0x17f443['length'];_0x5e29c7++){if(_0x137da3['indexOf'](_0x17f443[_0x5e29c7])>0x0){_0x4b41d5=![];break;}}const _0x2bb66f=_0x137da3['match'](/(iPad)/)||navigator['platform']==='MacIntel'&&navigator['maxTouchPoints']>0x1;return _0x4b41d5&&!_0x2bb66f;}function download(_0x212e43){if(IsPC()){html2canvas(document['getElementById']('content_iframe'),{'userAgent':!![],'width':screenWidth,'height':screenHeight,'allowTaint':![],'taintTest':!![]})['then'](function(_0x32ee2c){var _0x27f674=_0x32ee2c['toDataURL'](_0x212e43);var _0x5059e3=function(_0x4e5ce7){_0x4e5ce7=_0x4e5ce7['toLocaleLowerCase']()['replace'](/jpg/i,'jpeg');var _0x23845b=_0x4e5ce7['match'](/png|jpeg|bmp|gif/)[0x0];return'image/'+_0x23845b;};_0x27f674=_0x27f674['replace'](_0x5059e3(_0x212e43),'image/octet-stream');var _0x775276=function(_0x340f6c,_0xcdb5c6){var _0x12f2da=document['createElement']('a');_0x12f2da['href']=_0x340f6c;_0x12f2da['download']=_0xcdb5c6;var _0x32c705=document['createEvent']('MouseEvents');_0x32c705['initMouseEvent']('click',!![],![],window,0x0,0x0,0x0,0x0,0x0,![],![],![],![],0x0,null);_0x12f2da['dispatchEvent'](_0x32c705);};var _0x1bde5c=toolConfig['toolName']+'-'+new Date()['toLocaleDateString']()+'.'+_0x212e43;_0x775276(_0x27f674,_0x1bde5c);})['catch'](function(_0x26f3e2){console['error']('error',_0x26f3e2);});}else{dialogBgDiv['style']['display']='block';}}function conclusion(){if($('#pageover')['length']==0x0){$('body')['append']('<div\x20id=\x27pageover\x27\x20style=\x27z-index:888;\x27\x20class=\x27window-mask\x27\x20></div>');$('#pageover')['css']({'width':screenWidth+'px','height':screenHeight+'px','top':0x0+'px'});}$('#conclusiondailog')['css']('display','block');$('#closeDiv')['css']('display','block');document['getElementById']('conclusiondailog')['innerHTML']='<object\x20type=\x22text/html\x22\x20data=\x22conclusion.html\x22\x20width=\x22100%\x22\x20height=\x22100%\x22></object>';}function reset(){window['location']['reload']();}function closeDialog(){dialogBgDiv['style']['display']='none';}	
+		</script>
+
+	</body>
+</html>

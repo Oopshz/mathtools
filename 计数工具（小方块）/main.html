@@ -1,0 +1,219 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <script type="text/javascript" src="./js/tool.js"></script>
+    <title>大数进位模型</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            overflow: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+            box-shadow: 2px -2px 1px 1px #ffffff inset;
+        }
+
+        .buttonDiv {
+            position: absolute;
+            left: 0;
+            z-index: 10;
+            width: 20vh;
+            height: 7vh;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            align-content: center;
+        }
+
+        .buttonDiv button {
+            height: 5.22vh;
+            width: 8.65vh;
+            margin: 0 0.5vh;
+            border-radius: 1vh;
+            border: 0.1vh solid #ffe7c0;
+            background: #ffffff;
+            color: #333333;
+            font-family: 方正黑体,黑体,Microsoft YaHei;
+            font-size: 2.3vh;
+            font-weight: bold;
+            outline: none;
+        }
+
+        #buttonDiv0 {
+            top: 16.47vh;
+        }
+
+        #buttonDiv1 {
+            top: 40.14vh;
+        }
+
+        #buttonDiv2 {
+            top: 63.81vh;
+        }
+
+        #carryOverBtn {
+            font-family: 方正黑体,黑体,Microsoft YaHei;
+            font-size: 3.6vh;
+            font-weight: bold;
+            position: absolute;
+            bottom: 1vh;
+            left: 1vh;
+            width: 18vh;
+            height: 8vh;
+            z-index: 10;
+            border-radius: 1vh;
+            color: #00a1ba;
+            background-color: #c9f0ff;
+            border: none;
+            outline: none;
+        }
+
+        #cubeCountTextDiv,
+        #cubeCountImage {
+            position: absolute;
+            left: calc(50vw - 22.8vh);
+            z-index: 5;
+            bottom: 0.1%;
+            width: 45.6vh;
+            height: 9.6vh;
+        }
+
+        #cubeCountTextDiv {
+            text-align: center;
+            color: #f69300;
+            font-size: 6vh;
+            font-weight: bold;
+            font-family: 方正黑体,黑体,Microsoft YaHei;
+            line-height: 9.6vh;
+            background: url("./img/cover6.png");
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+        }
+
+        #cover {
+            z-index: 40;
+        }
+
+        #operationBgDiv{
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 10%;
+            background-color: #009cb5;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bgCanvas"></canvas>
+    <canvas id="canvas"></canvas>
+    <img class="cubebtn" src="./img/cubebtn.png"
+        style="display: none;">
+    <img class="cubebtn" src="./img/cube10btn.png"
+        style="display: none;">
+    <img class="cubebtn" src="./img/cube100btn.png"
+        style="display: none;">
+    <img class="cubebtn" src="./img/cube1000btn.png"
+        style="display: none;">
+    <div id="buttonDiv0" class="buttonDiv">
+        <button id="addCubeBtn1" onclick="addCubes(0,10)">+10</button>
+        <button id="addCubeBtn2" onclick="addCubes(0,100)">+100</button>
+
+    </div>
+
+    <div id="buttonDiv1" class="buttonDiv">
+        <button id="addCubeBtn1" onclick="addCubes(1,10)">+10</button>
+        <button id="addCubeBtn2" onclick="addCubes(1,100)">+100</button>
+    </div>
+
+    <div id="buttonDiv2" class="buttonDiv">
+        <button id="addCubeBtn1" onclick="addCubes(2,10)">+10</button>
+        <button id="addCubeBtn2" onclick="addCubes(2,100)">+100</button>
+    </div>
+    <button id="carryOverBtn" onclick="carryOver()">进位</button>
+
+    <img id="trashImg" src="./img/delete.png"
+        style="display: none;" />
+    <img id="trashSelectedImg" src="./img/deletes.png"
+        style="display: none;" />
+
+    <img id="cube" src="./img/cube.png" style="display: none;" />
+    <img id="cube10" src="./img/cube10.png" style="display: none;" />
+    <img id="cube100" src="./img/cube100_2.png"
+        style="display: none;" />
+    <img id="cube1000" src="./img/cube1000.png"
+        style="display: none;" />
+    <div>
+        <div id="cubeCountTextDiv"></div>
+        <img id="cubeCountImage" onmousedown="move(event)" ontouchstart="move(event)"
+            src="./img/cover1.png" />
+
+
+        <img src="./img/cover1.png" class="coverStyle"
+            style="display: none;">
+        <img src="./img/cover2.png" class="coverStyle"
+            style="display: none;">
+        <img src="./img/cover3.png" class="coverStyle"
+            style="display: none;">
+        <img src="./img/cover4.png" class="coverStyle"
+            style="display: none;">
+        <img src="./img/cover5.png" class="coverStyle"
+            style="display: none;">
+    </div>
+    <div id="operationBgDiv">
+        
+    </div>
+    <script type="text/javascript" language="javascript">
+        var toolTitle = "大数进位模型";
+        var bgCanvas = document.getElementById("bgCanvas");
+        var bgContext = bgCanvas.getContext('2d');
+        var canvas = document.getElementById("canvas");
+        var context = canvas.getContext('2d');
+        var cubebtns = document.getElementsByClassName("cubebtn");
+
+        var trashImg = document.getElementById('trashImg');
+        var trashSelectedImg = document.getElementById('trashSelectedImg');
+        var coverImg = document.getElementById("cubeCountImage");
+        var coverAniImages = document.getElementsByClassName("coverStyle");
+        var cubeCountTextDiv = document.getElementById("cubeCountTextDiv");
+        var screenRatio = getPixelRatio(context);
+        var SCREENWIDTH, SCREENHEIGHT;
+        var cubeBox;
+        var cubeInfos;
+        var cubes;
+        var selectedCubeIndex;
+        var trashX, trashY, trashWidth, trashHeight;
+        var aniTimes = 0;
+        const ANIDUE = 100;
+        var movingCubesArray;
+        var coverStatus = false;
+        var coverAniIndex = 0;
+        var cubesCount = 0;
+
+        function carryOver(){if(aniTimes>0x0){return;}startCarryOver(0x0);}function move(_0x46bbd1){if(aniTimes>0x0){return;}var _0x47b5cb=_0x46bbd1||event;_0x47b5cb['preventDefault']();var _0x581691=_0x47b5cb['currentTarget'];var _0x24d9ef,_0x5e65dd;if(_0x47b5cb['type']['indexOf']('ouch')>-0x1){_0x24d9ef=_0x47b5cb['touches'][0x0]['clientX'];_0x5e65dd=_0x47b5cb['touches'][0x0]['clientY'];}else{_0x24d9ef=_0x47b5cb['clientX'];_0x5e65dd=_0x47b5cb['clientY'];}let _0x244238=0x0;for(let _0x250549=0x0;_0x250549<cubes['length'];_0x250549++){let _0x304961=cubes[_0x250549];_0x244238+=Math['pow'](0xa,_0x304961['type']);}cubesCount=_0x244238;cubeCountTextDiv['innerHTML']=cubesCount;function _0x4503fc(_0x323e14){var _0x4ad008=_0x323e14||event;_0x4ad008['preventDefault']();var _0x489e1e;if(_0x4ad008['type']['indexOf']('ouch')>-0x1){_0x489e1e=_0x24d9ef-_0x4ad008['touches'][0x0]['clientX'];}else{_0x489e1e=_0x24d9ef-_0x4ad008['clientX'];}console['log'](_0x489e1e);if(_0x489e1e>0x0){coverAniIndex=Math['floor'](_0x489e1e*0x6/_0x581691['width']);console['log'](coverAniIndex);if(coverAniIndex<coverAniImages['length']){coverImg['src']=coverAniImages[coverAniIndex]['src'];}}}function _0x3641bb(_0x51c440){var _0x31c4ae=_0x51c440||event;_0x31c4ae['preventDefault']();changeCoverStatus();document['removeEventListener']('touchmove',_0x4503fc);document['removeEventListener']('mousemove',_0x4503fc);document['removeEventListener']('touchend',_0x3641bb);document['removeEventListener']('mouseup',_0x3641bb);}document['addEventListener']('touchmove',_0x4503fc);document['addEventListener']('touchend',_0x3641bb);document['addEventListener']('mousemove',_0x4503fc);document['addEventListener']('mouseup',_0x3641bb);return![];}function changeCoverStatus(){if(!coverStatus){openCover();}}function openCover(){setTimeout(function(){if(coverAniIndex>0x5){coverImg['style']['display']='none';}else if(coverAniIndex==0x5){coverAniIndex++;openCover();}else{coverImg['src']=coverAniImages[coverAniIndex++]['src'];openCover();}},0x96);coverStatus=!![];}function closeCover(){coverAniIndex=0x0;coverImg['src']=coverAniImages[coverAniIndex]['src'];coverImg['style']['display']='block';coverStatus=![];}function startCarryOver(_0xea09b2){let _0x5f1300=cubes['length'];for(let _0x226c15=0x0;_0x226c15<cubeInfos['length'];_0x226c15++){cubeInfos[_0x226c15]['count']=0x0;}for(let _0x25ad6f=0x0;_0x25ad6f<_0x5f1300;_0x25ad6f++){cubeInfos[cubes[_0x25ad6f]['type']]['count']++;}for(let _0x4bacbb=0x0;_0x4bacbb<cubeInfos['length'];_0x4bacbb++){cubeInfos[_0x4bacbb]['count']-=cubeInfos[_0x4bacbb]['count']%0xa;}for(let _0x14793d=Math['min'](_0xea09b2,0x2);_0x14793d<Math['min'](cubeInfos['length'],0x3);_0x14793d++){if(cubeInfos[_0x14793d]['count']>0x0){movingCubesArray=new Array();let _0xe8aeac=0x0;let _0x3a4b19,_0x23e8d8;for(let _0x425ed9=_0x5f1300-0x1;_0x425ed9>=0x0;_0x425ed9--){let _0x32b49b=cubes[_0x425ed9];if(_0x32b49b['type']==_0x14793d){if(_0xe8aeac%0xa==0x0){_0x3a4b19=_0x32b49b['x'];_0x23e8d8=_0x32b49b['y'];if(_0x32b49b['type']==0x0){_0x23e8d8=Math['min'](_0x23e8d8+cubeInfos[0x1]['imgHeight'],Math['floor'](cubeBox[0x0]['y']+cubeBox[0x0]['boxHeight']));}}_0x32b49b['sx']=_0x32b49b['x'];_0x32b49b['sy']=_0x32b49b['y'];switch(_0x32b49b['type']){case 0x0:_0x32b49b['x']=_0x3a4b19;_0x32b49b['y']=_0x23e8d8-cubeInfos[_0x14793d]['imgHeight']*(_0xe8aeac%0xa)*0x18/0x22;break;case 0x1:_0x32b49b['x']=_0x3a4b19+cubeInfos[_0x14793d]['imgWidth']*(_0xe8aeac%0xa)*0x18/0x22;_0x32b49b['y']=_0x23e8d8;break;case 0x2:_0x32b49b['x']=_0x3a4b19-cubeInfos[_0x14793d]['imgWidth']*(_0xe8aeac%0xa)*0xd/0x14b;_0x32b49b['y']=_0x23e8d8+cubeInfos[_0x14793d]['imgHeight']*(_0xe8aeac%0xa)*0x9/0x12d;break;}movingCubesArray['push'](cubes['splice'](_0x425ed9,0x1)[0x0]);_0xe8aeac++;if(_0xe8aeac==cubeInfos[_0x14793d]['count']){break;}}}aniTimes=0x0;drawBgCanvas();composingCubesAnimation();break;}}}function addCubes(_0x3eed03,_0x1402f7){if(aniTimes>0x0){return;}closeCover();movingCubesArray=new Array();for(let _0x1960ff=0x0;_0x1960ff<_0x1402f7;_0x1960ff++){movingCubesArray['push']({'type':_0x3eed03,'sx':cubeBox[_0x3eed03]['x']+cubeBox[_0x3eed03]['boxWidth']/0x2-cubeInfos[_0x3eed03]['imgWidth']/0x2,'sy':cubeBox[_0x3eed03]['y']+cubeBox[_0x3eed03]['boxHeight']/0x2-cubeInfos[_0x3eed03]['imgHeight']/0x2,'x':Math['floor'](canvas['width']*0.2+Math['random']()*canvas['width']*0.75-cubeInfos[_0x3eed03]['imgWidth']),'y':_0x3eed03==0x0?Math['floor'](cubeBox[_0x3eed03]['y']+Math['random']()*(cubeBox[_0x3eed03]['boxHeight']-cubeInfos[_0x3eed03]['imgHeight'])+canvas['height']*0.03-cubeInfos[_0x3eed03]['imgHeight']):Math['floor'](cubeBox[_0x3eed03]['y']+Math['random']()*(canvas['height']*0.05))});}aniTimes=0x0;addingCubesAnimation();}function composingCubesAnimation(){context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);let _0x1f0c32=movingCubesArray['length'];let _0x51272e=cubeInfos[movingCubesArray[0x0]['type']];for(let _0x2c2722=0x0;_0x2c2722<_0x1f0c32;_0x2c2722++){let _0x2285f2=movingCubesArray[_0x2c2722];context['drawImage'](_0x51272e['img'],_0x2285f2['sx']+(_0x2285f2['x']-_0x2285f2['sx'])*aniTimes/ANIDUE,_0x2285f2['sy']+(_0x2285f2['y']-_0x2285f2['sy'])*aniTimes/ANIDUE,_0x51272e['imgWidth'],_0x51272e['imgHeight']);}if(aniTimes<ANIDUE){aniTimes++;window['requestAnimationFrame'](composingCubesAnimation);}else{let _0x252d31=Math['round'](_0x1f0c32/0xa);switch(movingCubesArray[0x0]['type']){case 0x0:for(let _0x4e4183=0x0;_0x4e4183<_0x252d31;_0x4e4183++){cubes['push']({'type':0x1,'x':movingCubesArray[_0x4e4183*0xa]['x'],'y':movingCubesArray[_0x4e4183*0xa]['y']-_0x51272e['imgHeight']*0x18*0x9/0x22});}break;case 0x1:for(let _0x1a521d=0x0;_0x1a521d<_0x252d31;_0x1a521d++){cubes['push']({'type':0x2,'x':movingCubesArray[_0x1a521d*0xa]['x'],'y':movingCubesArray[_0x1a521d*0xa]['y']});}break;case 0x2:for(let _0x12c022=0x0;_0x12c022<_0x252d31;_0x12c022++){cubes['push']({'type':0x3,'x':movingCubesArray[_0x12c022*0xa]['x']-_0x51272e['imgWidth']*0x58/0x14b,'y':movingCubesArray[_0x12c022*0xa]['y']});}break;}context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);drawBgCanvas();aniTimes=0x0;}}function addingCubesAnimation(){context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);let _0x4e5915=movingCubesArray['length'];let _0x194511=cubeInfos[movingCubesArray[0x0]['type']];for(let _0x54d350=0x0;_0x54d350<_0x4e5915;_0x54d350++){let _0xd72f52=movingCubesArray[_0x54d350];context['drawImage'](_0x194511['img'],_0xd72f52['sx']+(_0xd72f52['x']-_0xd72f52['sx'])*aniTimes/ANIDUE,_0xd72f52['sy']+(_0xd72f52['y']-_0xd72f52['sy'])*aniTimes/ANIDUE,_0x194511['imgWidth'],_0x194511['imgHeight']);}if(aniTimes<ANIDUE){aniTimes++;window['requestAnimationFrame'](addingCubesAnimation);}else{cubes['push'](...movingCubesArray);context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);drawBgCanvas();aniTimes=0x0;}}function drawBgCanvas(){bgContext['clearRect'](0x0,0x0,canvas['width'],canvas['height']);bgContext['beginPath']();bgContext['fillStyle']='#efb759';bgContext['fillRect'](0x0,0x0,SCREENHEIGHT*0.22,SCREENHEIGHT);bgContext['beginPath']();bgContext['strokeStyle']='#e8f0fe';for(let _0x3792ad=0x0;_0x3792ad<cubeBox['length'];_0x3792ad++){let _0x5e9488=cubeBox[_0x3792ad];bgContext['drawImage'](cubebtns[_0x3792ad],_0x5e9488['x'],_0x5e9488['y'],_0x5e9488['boxWidth'],_0x5e9488['boxHeight']);bgContext['moveTo'](0x0,_0x5e9488['y']+canvas['height']*0.24);bgContext['lineTo'](canvas['height']*0.22,_0x5e9488['y']+canvas['height']*0.24);}bgContext['stroke']();for(let _0x428abe=0x0;_0x428abe<cubes['length'];_0x428abe++){if(_0x428abe==selectedCubeIndex){continue;}let _0x31bcd7=cubes[_0x428abe];let _0x2654ac=cubeInfos[_0x31bcd7['type']];bgContext['drawImage'](_0x2654ac['img'],_0x31bcd7['x'],_0x31bcd7['y'],_0x2654ac['imgWidth'],_0x2654ac['imgHeight']);}}function touchdown(_0x1ce67b){var _0x1ce67b=_0x1ce67b||window['event'];_0x1ce67b['preventDefault']();if(_0x1ce67b['type']['indexOf']('ouch')>-0x1){startX=_0x1ce67b['touches'][0x0]['clientX']-canvas['offsetLeft'];startY=_0x1ce67b['touches'][0x0]['clientY']-canvas['offsetTop'];}else{startX=_0x1ce67b['clientX']-canvas['offsetLeft'];startY=_0x1ce67b['clientY']-canvas['offsetTop'];}startX*=screenRatio;startY*=screenRatio;selectedCubeIndex=-0x1;for(let _0x573a05=cubes['length']-0x1;_0x573a05>=0x0;_0x573a05--){let _0x51786c=cubes[_0x573a05];let _0x3d633b=cubeInfos[_0x51786c['type']];if(startX>_0x51786c['x']&&startX<_0x51786c['x']+_0x3d633b['imgWidth']&&startY>_0x51786c['y']&&startY<_0x51786c['y']+_0x3d633b['imgHeight']){cubes['push'](cubes['splice'](_0x573a05,0x1)[0x0]);selectedCubeIndex=cubes['length']-0x1;break;}}if(selectedCubeIndex==-0x1){for(let _0x32db53=0x0;_0x32db53<cubeBox['length'];_0x32db53++){let _0xf11261=cubeBox[_0x32db53];if(startX>_0xf11261['x']&&startX<_0xf11261['x']+_0xf11261['boxWidth']&&startY>_0xf11261['y']&&startY<_0xf11261['y']+_0xf11261['boxHeight']){cubes['push']({'type':_0xf11261['type'],'x':startX-cubeInfos[_0xf11261['type']]['imgWidth']/0x2,'y':startY-cubeInfos[_0xf11261['type']]['imgHeight']/0x2});closeCover();selectedCubeIndex=cubes['length']-0x1;break;}}}if(selectedCubeIndex!=-0x1){drawBgCanvas();let _0x10bf5b=cubeInfos[cubes[selectedCubeIndex]['type']];context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);context['beginPath']();context['drawImage'](_0x10bf5b['img'],cubes[selectedCubeIndex]['x'],cubes[selectedCubeIndex]['y'],_0x10bf5b['imgWidth'],_0x10bf5b['imgHeight']);}lastX=startX;lastY=startY;canvas['addEventListener']('touchmove',touchmove);canvas['addEventListener']('touchend',touchup);canvas['addEventListener']('mousemove',touchmove);canvas['addEventListener']('mouseup',touchup);}function touchmove(_0x182bfd){var _0x182bfd=_0x182bfd||window['event'];_0x182bfd['preventDefault']();var _0x8e78f2,_0x5a7228;if(_0x182bfd['type']['indexOf']('ouch')>-0x1){_0x8e78f2=_0x182bfd['touches'][0x0]['clientX']-canvas['offsetLeft'];_0x5a7228=_0x182bfd['touches'][0x0]['clientY']-canvas['offsetTop'];}else{_0x8e78f2=_0x182bfd['clientX']-canvas['offsetLeft'];_0x5a7228=_0x182bfd['clientY']-canvas['offsetTop'];}_0x8e78f2*=screenRatio;_0x5a7228*=screenRatio;if(selectedCubeIndex!=-0x1){let _0x7570b5=_0x8e78f2-lastX;let _0x597858=_0x5a7228-lastY;cubes[selectedCubeIndex]['x']+=_0x7570b5;cubes[selectedCubeIndex]['y']+=_0x597858;let _0xe4926d=cubeInfos[cubes[selectedCubeIndex]['type']];context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);context['beginPath']();context['drawImage'](_0xe4926d['img'],cubes[selectedCubeIndex]['x'],cubes[selectedCubeIndex]['y'],_0xe4926d['imgWidth'],_0xe4926d['imgHeight']);}if(_0x8e78f2>trashX&&_0x5a7228>trashY&&_0x8e78f2<trashX+trashWidth&&_0x5a7228<trashY+trashHeight){bgContext['drawImage'](trashSelectedImg,trashX,trashY,trashWidth,trashHeight);}else{bgContext['drawImage'](trashImg,trashX,trashY,trashWidth,trashHeight);}lastX=_0x8e78f2;lastY=_0x5a7228;}function touchup(_0x54efd5){var _0x54efd5=_0x54efd5||window['event'];_0x54efd5['preventDefault']();var _0x1108f4,_0x15a1da;if(_0x54efd5['type']['indexOf']('ouch')>-0x1){_0x1108f4=_0x54efd5['changedTouches'][0x0]['clientX']-canvas['offsetLeft'];_0x15a1da=_0x54efd5['changedTouches'][0x0]['clientY']-canvas['offsetTop'];}else{_0x1108f4=_0x54efd5['clientX']-canvas['offsetLeft'];_0x15a1da=_0x54efd5['clientY']-canvas['offsetTop'];}_0x1108f4*=screenRatio;_0x15a1da*=screenRatio;if(selectedCubeIndex!=-0x1){if(_0x1108f4>trashX&&_0x15a1da>trashY&&_0x1108f4<trashX+trashWidth&&_0x15a1da<trashY+trashHeight){cubes['splice'](selectedCubeIndex,0x1);closeCover();context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);}else{cubes[selectedCubeIndex]['value']=cubes[selectedCubeIndex]['x']-cubes[selectedCubeIndex]['y'];}}selectedCubeIndex=-0x1;context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);drawBgCanvas();canvas['removeEventListener']('touchmove',touchmove);canvas['removeEventListener']('mousemove',touchmove);canvas['removeEventListener']('touchend',touchup);canvas['removeEventListener']('mouseup',touchup);}function cubeCompare(_0x143e08,_0x582053){if(_0x143e08['type']==0x2&&_0x582053['type']==0x2){if(_0x143e08['value']<_0x582053['value']){return-0x1;}else if(_0x143e08['value']>_0x582053['value']){return 0x1;}else{return 0x0;}}else{if(_0x143e08['value']<_0x582053['value']){return 0x1;}else if(_0x143e08['value']>_0x582053['value']){return-0x1;}else{return 0x0;}}}window['onload']=function(){var _0x4f13f4='rzya03d1560bb650f06';SCREENWIDTH=document['documentElement']['clientWidth'];SCREENHEIGHT=document['documentElement']['clientHeight']*0.9;canvas['style']['width']=SCREENWIDTH+'px';canvas['style']['height']=SCREENHEIGHT+'px';canvas['width']=Math['round'](SCREENWIDTH*screenRatio);canvas['height']=Math['round'](SCREENHEIGHT*screenRatio);bgCanvas['style']['width']=SCREENWIDTH+'px';bgCanvas['style']['height']=SCREENHEIGHT+'px';bgCanvas['width']=Math['round'](SCREENWIDTH*screenRatio);bgCanvas['height']=Math['round'](SCREENHEIGHT*screenRatio);SCREENWIDTH*=screenRatio;SCREENHEIGHT*=screenRatio;let _0x1674d6=SCREENHEIGHT*0.19;let _0x5ed853=SCREENHEIGHT*0.16;cubeBox=new Array();cubeBox['push']({'x':0.015*SCREENHEIGHT,'y':0.023*SCREENHEIGHT,'boxWidth':_0x1674d6,'boxHeight':_0x5ed853,'type':0x0});cubeBox['push']({'x':0.015*SCREENHEIGHT,'y':0.286*SCREENHEIGHT,'boxWidth':_0x1674d6,'boxHeight':_0x5ed853,'type':0x1});cubeBox['push']({'x':0.015*SCREENHEIGHT,'y':0.549*SCREENHEIGHT,'boxWidth':_0x1674d6,'boxHeight':_0x5ed853,'type':0x2});cubeBox['push']({'x':0.015*SCREENHEIGHT,'y':0.812*SCREENHEIGHT,'boxWidth':_0x1674d6,'boxHeight':_0x5ed853,'type':0x3});let _0x1c7a81=SCREENHEIGHT/0x55a;cubeInfos=[{'img':document['getElementById']('cube'),'imgWidth':Math['round'](0x22*_0x1c7a81),'imgHeight':Math['round'](0x1f*_0x1c7a81)},{'img':document['getElementById']('cube10'),'imgWidth':Math['round'](0x22*_0x1c7a81),'imgHeight':Math['round'](0xe5*_0x1c7a81)},{'img':document['getElementById']('cube100'),'imgWidth':Math['round'](0xfa*_0x1c7a81),'imgHeight':Math['round'](0xe5*_0x1c7a81)},{'img':document['getElementById']('cube1000'),'imgWidth':Math['round'](0x14b*_0x1c7a81),'imgHeight':Math['round'](0x12d*_0x1c7a81)}];cubes=new Array();trashHeight=canvas['height']*0.08;trashWidth=trashHeight*0x19a/0x8e;trashX=canvas['width']-trashWidth-0xa*screenRatio;trashY=canvas['height']-trashHeight-0xa*screenRatio;drawBgCanvas();canvas['addEventListener']('touchstart',touchdown);canvas['addEventListener']('mousedown',touchdown);};
+    </script>
+</body>
+
+</html>

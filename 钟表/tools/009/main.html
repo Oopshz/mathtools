@@ -1,0 +1,164 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<html>
+
+<head>
+    <script src="./js/tool.js"></script>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <title>一分有多长</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            /* background: url("./img/pocketwatchbg.jpg"); */
+            background: #f4fcfa;
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            background-attachment: fixed;
+            overflow: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        #clockImg {
+            position: absolute;
+            width: 64.9222vh;
+            height: 70vh;
+            left: calc(50% - 32.4611vh);
+            top: calc(42.8% - 35vh);
+            z-index: -1;
+        }
+
+        .cover {
+            position: absolute;
+            width: 84.18vh;
+            height: 59.8vh;
+            left: calc(50% - 84.18vh + 29.9vh);
+            top: calc(45.5% - 29.9vh);
+            background-size: 300px 300px;
+            background-repeat: no-repeat;
+            animation-duration: 3s;
+            animation-iteration-count: 1;
+            animation-fill-mode: forwards;
+            transform-origin: 0 0 0;
+
+        }
+
+        #front {
+            backface-visibility: hidden;
+        }
+
+
+
+        #operationDiv2 {
+            width: 100%;
+            height: 20%;
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #operationDiv2 button {
+            height: 12vh;
+            width: 34vh;
+            margin: 0 8vh;
+            outline: none;
+
+            background-color: #ffffff;
+            color: #007450;
+            border: 0.5vh solid #60cbab;
+
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            font-size: 5vh;
+            font-weight: bold;
+            border-radius: 2vh;
+        }
+
+
+        #btn0[class="selected"] {
+            /* border: 2px solid #ffd777;
+            color: #ffd777; */
+            background-color: #acf3de;
+        }
+
+
+        #btn1[class="selected"] {
+            /* border: 2px solid #ffd777;
+            color: #ffd777; */
+            background-color: #acf3de;
+        }
+
+        #tipSpan {
+            /* color: #ffd777; */
+            color: #60cbab;
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            font-size: 5vh;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            width: 100vw;
+            text-align: center;
+            bottom: 18vh;
+            display: none;
+        }
+
+        #oneMinBtn {
+            height: 12vh;
+            width: 30vh;
+            /*border: none;
+            background-color: #6a69e8;
+            color: #ffd777; */
+            background-color: #ffffff;
+            color: #007450;
+            border: 0.5vh solid #60cbab;
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            font-size: 4.5vh;
+            font-weight: bold;
+            border-radius: 2vh;
+            outline: none;
+
+            position: absolute;
+            left: calc(52vw + 30vh);
+            bottom: 51vh;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <img id="clockImg" src="./img/clockbg.png">
+    <canvas id="canvas"></canvas>
+
+    <!-- <img class="cover" id="back" src="./img/backCover.png" alt="" onclick="changeCoverStatus()"> -->
+    <img class="cover" id="front" src="./img/1.png" alt="" onclick="changeCoverStatus()">
+
+    <div id="operationDiv2">
+        <button id="btn0" onclick="changeMode(0,this)">演示1分钟</button>
+        <button id="btn1" onclick="changeMode(1,this)">估算1分钟</button>
+    </div>
+    <button id="oneMinBtn" onclick="stopTiming(this)">停止计时</button>
+    <span id="tipSpan">点击表盖打开或关闭</span>
+    <!-- <img id="numberBgImg" src="./img/numberBg.png" style="display:none"> -->
+    <img id="secondHandImg" src="./img/secondhand.png" style="display:none">
+
+    <script type="text/JavaScript">
+        var toolTitle='一分有多长';var canvas=document['getElementById']('canvas');var context=canvas['getContext']('2d');var frontCover=document['getElementById']('front');var secondHandImg=document['getElementById']('secondHandImg');var tipSpan=document['getElementById']('tipSpan');var oneMinBtn=document['getElementById']('oneMinBtn');var SCREENWIDTH;var SCREENHEIGHT;var cx,cy,size;var seconds=-0x1;var UPPERLIMIT=0x3c;var timer;var coverStatus=!![];var mode=-0x1;var screenRatio;var canvasWidth,canvasHeight;var coverImgsPath=['./img/1.png','./img/2.png','./img/3.png','./img/4.png','./img/5.png','./img/6.png','./img/7.png','./img/8.png','./img/9.png'];var coverIndex=0x0;var coverTimer;var aniRunning=![];function stopTiming(_0xb1a95d){_0xb1a95d['style']['display']='none';openCover();if(timer!=undefined){clearInterval(timer);document['getElementById']('btn1')['className']='';mode=-0x1;drawClock();}}function changeCoverStatus(){if(mode==0x0){return;}if(aniRunning){return;}aniRunning=!![];if(coverStatus){closeCover();}else{openCover();}tipSpan['style']['display']='none';}function changeMode(_0x53f35a,_0x3e2f80){if(mode==_0x53f35a){return;}if(timer!=undefined){clearInterval(timer);}mode=_0x53f35a;_0x3e2f80['className']='selected';document['getElementById']('btn'+(0x1-_0x53f35a))['className']='';seconds=0x0;if(mode==0x0){openCover();}else{closeCover();}startTime();if(mode==0x1){tipSpan['style']['display']='block';oneMinBtn['style']['display']='block';}else{tipSpan['style']['display']='none';oneMinBtn['style']['display']='none';}}function openCover(){coverTimer=setInterval(()=>{if(coverIndex==coverImgsPath['length']){clearInterval(coverTimer);coverTimer=undefined;coverIndex--;aniRunning=![];}else{frontCover['src']=coverImgsPath[coverIndex];coverIndex++;}},0x64);coverStatus=!![];}function closeCover(){coverTimer=setInterval(()=>{if(coverIndex==-0x1){clearInterval(coverTimer);coverTimer=undefined;coverIndex=0x0;aniRunning=![];}else{frontCover['src']=coverImgsPath[coverIndex];coverIndex--;}},0x64);coverStatus=![];}function startTime(){if(seconds>0x0&&seconds<0x3c){return;}seconds=0x0;drawClock();timer=setInterval(function(){seconds++;drawClock();if(seconds==UPPERLIMIT&&mode==0x0){clearInterval(timer);mode=-0x1;document['getElementById']('btn0')['className']='';}},0x3e8);}function drawClock(){var _0x5d9909=seconds;if(_0x5d9909==-0x1){_0x5d9909=0x0;}context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);var _0x5197a7=Math['PI']*0x2*_0x5d9909/UPPERLIMIT-Math['PI']/0x2;context['beginPath']();context['lineCap']='round';context['strokeStyle']='#333333';var _0x974dfe=Math['floor'](0x22*SCREENHEIGHT*screenRatio/0x55a);context['lineWidth']=_0x974dfe-_0x974dfe%0x2;context['moveTo'](cx,cy);context['lineTo'](cx+size/0x5,cy);context['stroke']();context['beginPath']();context['lineCap']='round';context['strokeStyle']='#a84200';var _0xeb7b00=Math['floor'](0x14*SCREENHEIGHT*screenRatio/0x55a);context['lineWidth']=_0xeb7b00-_0xeb7b00%0x2;context['moveTo'](cx,cy);var _0x3e6c1b=-Math['PI']/0x2+Math['PI']*Math['floor'](_0x5d9909/0x3c)/0x1e;context['lineTo'](cx+size*Math['cos'](_0x3e6c1b)/0x4,cy+size*Math['sin'](_0x3e6c1b)/0x4);context['stroke']();let _0x3950a3=canvas['width']*0.52+canvas['height']*0.3+canvas['height']*0x314*1.2*0.5/(0x8*0x155);drawRoundRect(context,_0x3950a3-canvas['height']*0x18a*1.2/(0x8*0x155),canvas['height']/0x5-canvas['height']*1.2/0x8,canvas['height']*0x314*1.2/(0x8*0x155),canvas['height']*1.2/0x4,canvas['height']*0x314*1.2/(0x8*0x155*0xc),'#ffffff','#60cbab',canvasHeight*0.02);context['beginPath']();if(seconds>=0x0){context['fillStyle']='#007450';context['textAlign']='center';context['textBaseline']='middle';context['font']='bold\x20'+canvas['height']/0x8+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';if(coverStatus||seconds<0x6){context['fillText'](seconds,_0x3950a3,canvas['height']*1.03/0x5);}else{context['fillText']('?',_0x3950a3,canvas['height']*1.03/0x5);}}context['save']();context['translate'](cx,cy);context['rotate'](_0x5197a7);context['drawImage'](secondHandImg,0x0,-size*0xd*1.1/0x3ae,size*1.1/0x3,size*0x1a*1.1/0x3ae);context['restore']();context['beginPath']();context['fillStyle']='#41261c';context['moveTo'](cx,cy);context['arc'](cx,cy,0x23*SCREENHEIGHT/0x55a,0x0,Math['PI']*0x2,![]);context['fill']();}function drawRoundRect(_0x5d3812,_0x21c8a0,_0x495cd8,_0x17b5a9,_0x1e0e1b,_0x13a7dd,_0x1a2a35,_0x5d96d5,_0x7f0a91){_0x5d3812['beginPath']();_0x5d3812['fillStyle']=_0x1a2a35;_0x5d3812['strokeStyle']=_0x5d96d5;_0x5d3812['setLineDash']([]);_0x5d3812['lineWidth']=_0x7f0a91;_0x5d3812['arc'](_0x21c8a0+_0x13a7dd,_0x495cd8+_0x13a7dd,_0x13a7dd,Math['PI'],Math['PI']*0x3/0x2);_0x5d3812['lineTo'](_0x17b5a9-_0x13a7dd+_0x21c8a0,_0x495cd8);_0x5d3812['arc'](_0x17b5a9-_0x13a7dd+_0x21c8a0,_0x13a7dd+_0x495cd8,_0x13a7dd,Math['PI']*0x3/0x2,Math['PI']*0x2);_0x5d3812['lineTo'](_0x17b5a9+_0x21c8a0,_0x1e0e1b+_0x495cd8-_0x13a7dd);_0x5d3812['arc'](_0x17b5a9-_0x13a7dd+_0x21c8a0,_0x1e0e1b-_0x13a7dd+_0x495cd8,_0x13a7dd,0x0,Math['PI']*0x1/0x2);_0x5d3812['lineTo'](_0x13a7dd+_0x21c8a0,_0x1e0e1b+_0x495cd8);_0x5d3812['arc'](_0x13a7dd+_0x21c8a0,_0x1e0e1b-_0x13a7dd+_0x495cd8,_0x13a7dd,Math['PI']*0x1/0x2,Math['PI']);_0x5d3812['closePath']();_0x5d3812['stroke']();_0x5d3812['fill']();}window['onload']=function(){var _0x289b09='rzya03d1560bb650f06';SCREENWIDTH=document['documentElement']['clientWidth'];SCREENHEIGHT=document['documentElement']['clientHeight'];screenRatio=getPixelRatio(context);canvasWidth=SCREENWIDTH;canvasHeight=SCREENHEIGHT*0.9;;canvas['style']['width']=canvasWidth+'px';canvas['style']['height']=canvasHeight+'px';canvas['width']=Math['round'](canvasWidth*screenRatio);canvas['height']=Math['round'](canvasHeight*screenRatio);cx=canvas['width']/0x2;cy=canvas['height']/0x2;size=canvas['height']/1.7;drawClock();openCover();};
+    </script>
+
+</body>
+
+</html>

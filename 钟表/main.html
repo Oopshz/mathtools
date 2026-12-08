@@ -1,0 +1,720 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src='js/jquery.min.js'></script>
+    <title>Document</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            overflow: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            font-family: 方正黑体,黑体,Microsoft YaHei;
+        }
+
+        button {
+            border: none;
+            outline: none;
+        }
+
+        #toolFrame {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            margin: none;
+            padding: none;
+            border-width: 0;
+            line-height: 100vh;
+            text-align: center;
+            font-size: 20vh;
+
+            animation-duration: 1s;
+            animation-iteration-count: 1;
+
+        }
+
+        #toolContent {
+            width: 100vw;
+            height: 90%;
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+
+
+        #toolsDiv {
+            width: 100vw;
+            height: 10%;
+            background-color: #016b93;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            align-content: center;
+        }
+
+        #toolsDiv button {
+            font-family: 方正黑体,黑体,Microsoft YaHei;
+            width: 12vh;
+            height: 6vh;
+            border-radius: 1vh;
+            border: none;
+            outline: none;
+            margin: 0 1vh;
+            box-shadow: 0.1vh 0.2vh 0 0.2vh #c9f0ff;
+            font-size: 3vh;
+            background-color: #ffffff;
+            color: #0091a7;
+        }
+
+        #toolsDiv button[class=selected] {
+            background-color: #00bdd8;
+            color: #ffffff;
+        }
+
+        .modeDiv {
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: 10;
+            padding: 0 1.2vh;
+        }
+
+        #toolsModeDiv1 {
+            width: 31.3542vw;
+            height: 13.76vh;
+        }
+
+        #toolsModeDiv3 {
+            width: 31.5629vw;
+            height: 18.2vh;
+        }
+
+
+
+        .modeTitle {
+            height: 6.88vh;
+            line-height: 6.88vh;
+            font-size: 3.33vh;
+            color: #333333;
+
+        }
+
+        .handsClockDiv {
+            height: 5vh;
+            display: flex;
+            justify-content: space-around;
+            align-content: center;
+            align-items: center;
+        }
+
+        .handsClockDiv button {
+            height: 3vh;
+            width: 15.2vh;
+            margin-top: 1.2vh;
+        }
+
+
+        .handsClockDiv2 {
+            height: 5vh;
+            display: flex;
+            justify-content: space-around;
+            align-content: center;
+            align-items: center;
+        }
+
+        .handsClockDiv2 button {
+            height: 3vh;
+            width: 15.2vh;
+        }
+
+        .handsClockDiv1Sub {
+            height: 5vh;
+            display: flex;
+            justify-content: flex-end;
+            align-content: center;
+            align-items: center;
+        }
+
+        .handsClockDiv1Sub button {
+            height: 3vh;
+            width: 15.2vh;
+            margin-top: 1.2vh;
+            margin-right: 2vw;
+        }
+
+
+        #branchBtn00 {
+            background: url("./img/standard-clock.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn00[class="selected"] {
+            background: url("./img/standard-clocks.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn01 {
+            background: url("./img/custome-clock.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn01[class="selected"] {
+            background: url("./img/custome-clocks.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn02 {
+            background: url("./img/twohands.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn02[class="selected"] {
+            background: url("./img/twohands-selected.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn03 {
+            background: url("./img/threehands.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn03[class="selected"] {
+            background: url("./img/threehands-selected.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn20 {
+            height: 3vh;
+            width: 15.2vh;
+            background: url("./img/settime.png");
+            background-size: 100% 100%;
+            margin: 1.2vh 0;
+        }
+
+        #branchBtn20[class="selected"] {
+            background: url("./img/settime-selected.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn21 {
+            height: 3vh;
+            width: 27.07vh;
+            background: url("./img/setclock.png");
+            background-size: 100% 100%;
+            margin: 1.2vh 0;
+        }
+
+        #branchBtn21[class="selected"] {
+            background: url("./img/setclock-selected.png");
+            background-size: 100% 100%;
+        }
+
+
+        #branchBtn30 {
+            background: url("./img/clock.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn30[class="selected"] {
+            background: url("./img/clock-selected.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn31 {
+            background: url("./img/pocketwatch.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn31[class="selected"] {
+            background: url("./img/pocketwatch-selected.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn32 {
+            background: url("./img/electronicwatch.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn32[class="selected"] {
+            background: url("./img/electronicwatch-selected.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn33 {
+            background: url("./img/mechanicalwatch.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn33[class="selected"] {
+            background: url("./img/mechanicalwatch-selected.png");
+            background-size: 100% 100%;
+        }
+
+
+
+        #branchBtn10 {
+            background: url("./img/knowHour.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn10[class="selected"] {
+            background: url("./img/knowHourS.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn11 {
+            background: url("./img/knowMinute.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn11[class="selected"] {
+            background: url("./img/knowMinuteS.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn12 {
+            background: url("./img/knowSecond.png");
+            background-size: 100% 100%;
+        }
+
+        #branchBtn12[class="selected"] {
+            background: url("./img/knowSecondS.png");
+            background-size: 100% 100%;
+        }
+
+        #feelOneMinBtn {
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: 100000;
+            width: 8.9vh;
+            height: 32vh;
+            background: url("./img/fellOneMin.png");
+            background-size: 100% 100%;
+            display: none;
+        }
+
+        #backBtn {
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: 100000;
+            width: 8.9vh;
+            height: 32vh;
+            display: none;
+            background-color: #ffffff;
+            color: #007450;
+            background: url("./img/backbtn.png");
+            background-size: 100% 100%;
+
+        }
+
+
+        @keyframes opacityAni {
+            0% {
+                opacity: 1;
+            }
+
+            30% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes opacityAni2 {
+            0% {
+                opacity: 1;
+            }
+
+            30% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @media screen and (orientation:portrait) {
+            body {
+                transform-origin: 0 0;
+                transform: rotateZ(90deg) translateY(-100%);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="toolContent">
+        <iframe id="toolFrame" class="aniFrame" frameborder="no" scrolling="no" allowtransparency="yes"></iframe>
+        <div id="toolsModeDiv1" class="modeDiv">
+            <div class="modeTitle">选择模式</div>
+            <div class="handsClockDiv">
+                <button id="branchBtn00" onclick="changeBranch(0)"></button>
+                <button id="branchBtn01" onclick="changeBranch(1)"></button>
+            </div>
+            <div class="handsClockDiv1Sub" id="handsClockSub" style="display:none">
+                <button id="branchBtn02" onclick="changeBranch(2)"></button>
+                <button id="branchBtn03" onclick="changeBranch(3)"></button>
+            </div>
+        </div>
+        <div id="toolsModeDiv3" class="modeDiv" style="display:none">
+            <div class="modeTitle">选择模式</div>
+            <div class="clockSettingDiv">
+                <div>
+                    <button id="branchBtn20" onclick="changeBranch(0)"></button>
+                </div>
+                <div>
+                    <button id="branchBtn21" onclick="changeBranch(1)"></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toolsModeDiv2" class="modeDiv" style="display:none">
+
+
+            <div class="modeTitle">选择模式</div>
+            <div class="handsClockDiv2">
+                <button id="branchBtn10" onclick="changeBranch(0)"></button>
+                <button id="branchBtn11" onclick="changeBranch(1)"></button>
+                <button id="branchBtn12" onclick="changeBranch(2)"></button>
+            </div>
+        </div>
+    </div>
+    <button id="feelOneMinBtn" onclick="goToFeelOneMin(this)"></button>
+    <button id="backBtn" onclick="backToKnowSecond(this)"></button>
+
+    <div id="toolsDiv">
+        <button id="toolsTypeBtn0" onclick="changeToolsType(0)" class="selected">认识钟表</button>
+        <button id="toolsTypeBtn1" onclick="changeToolsType(1)">认识时间</button>
+        <button id="toolsTypeBtn2" onclick="changeToolsType(2)">表示时间</button>
+    </div>
+
+
+    <script>
+ 
+        var SCREENWIDTH = window.innerWidth;
+        var SCREENHEIGHT = window.innerHeight;
+        var toolTypeIndex = -1;
+        var toolBranch = -1;
+        var toolTypeIndexLast = toolTypeIndex;
+        var toolBranchLast = toolBranch;
+
+        var toolFrame = document.getElementById("toolFrame");
+        var toolsModeDiv1 = document.getElementById("toolsModeDiv1");
+        var toolsModeDiv3 = document.getElementById("toolsModeDiv3");
+        var toolsModeDiv2 = document.getElementById("toolsModeDiv2");
+        var feelOneMinBtn = document.getElementById("feelOneMinBtn");
+        var backBtn = document.getElementById("backBtn");
+        var aniFlag = true;
+        var frames = [
+            ['./tools/001/main.html', './tools/002/main.html', './tools/002/main.html', './tools/003/main.html'],
+            ['./tools/004/main.html', './tools/005/main.html', './tools/006/main.html', './tools/009/main.html'],
+            ['./tools/007/main.html', './tools/008/main.html'],
+            ]
+
+        var os = function () {
+            var ua = navigator.userAgent,
+                isWindowsPhone = /(?:Windows Phone)/.test(ua),
+                isSymbian = /(?:SymbianOS)/.test(ua) || isWindowsPhone,
+                isAndroid = /(?:Android)/.test(ua),
+                isFireFox = /(?:Firefox)/.test(ua),
+                isChrome = /(?:Chrome|CriOS)/.test(ua),
+                isTablet = /(?:iPad|PlayBook)/.test(ua) || (isAndroid && !/(?:Mobile)/.test(ua)) || (isFireFox && /(?:Tablet)/.test(ua)),
+                isPhone = /(?:iPhone)/.test(ua) && !isTablet,
+                isPc = !isPhone && !isAndroid && !isSymbian;
+            return {
+                isTablet: isTablet,
+                isPhone: isPhone,
+                isAndroid: isAndroid,
+                isPc: isPc
+            };
+        }();
+
+
+        function backToKnowSecond(btn) {
+            btn.style.display = "none";
+            toolBranch = 1;
+            feelOneMinBtn.style.display = "block";
+            toolsModeDiv2.style.display = "block";
+            changeBranch(2);
+        }
+
+        function goToFeelOneMin(btn) {
+
+
+            if (aniFlag) {
+                toolFrame.style.animationName = "opacityAni";
+            } else {
+                toolFrame.style.animationName = "opacityAni2";
+            }
+            aniFlag = !aniFlag;
+            toolBranch = 3;
+            toolFrame.src = frames[1][3];
+            btn.style.display = "none";
+            backBtn.style.display = "block";
+
+            toolsModeDiv2.style.display = "none";
+            toolFrame.className = "";
+        }
+
+        function displayToolContent() {
+            if (aniFlag) {
+                toolFrame.style.animationName = "opacityAni";
+            } else {
+                toolFrame.style.animationName = "opacityAni2";
+            }
+            aniFlag = !aniFlag;
+            toolFrame.src = frames[toolTypeIndex][toolBranch];
+
+        }
+
+        function changeBranch(tb) {
+
+            if (toolBranch != tb) {
+                document.getElementById("branchBtn" + toolTypeIndex + "" + toolBranch).className = "";
+                if (toolTypeIndex == 0) {
+
+                    var array = [
+                        document.getElementById("branchBtn00"),
+                        document.getElementById("branchBtn01"),
+                        document.getElementById("branchBtn02"),
+                        document.getElementById("branchBtn03")
+                    ]
+                    for (var i = 0; i < array.length; i++) {
+                        array[i].className = "";
+                    }
+                    if (tb > 0) {
+                        document.getElementById("handsClockSub").style.display = "flex";
+                        array[1].className = "selected";
+                        if (tb == 1 || tb == 2) {
+                            // document.getElementById("branchBtn02").className = "selected";
+                            array[2].className = "selected";
+                            // } else if(tb == 2){
+                            //     document.getElementById("branchBtn02").className = "selected";
+                            //     document.getElementById("branchBtn03").className = "";
+                        } else if (tb == 3) {
+                            // document.getElementById("branchBtn03").className = "selected";
+                            array[3].className = "selected";
+                        }
+                    } else {
+                        document.getElementById("handsClockSub").style.display = "none";
+                    }
+                }
+                toolBranch = tb;
+                document.getElementById("branchBtn" + toolTypeIndex + "" + toolBranch).className = "selected";
+                if (toolTypeIndex == 1 && toolBranch == 2) {
+                    feelOneMinBtn.style.display = "block";
+                } else {
+                    feelOneMinBtn.style.display = "none";
+                }
+                displayToolContent();
+            }
+            toolBranchLast = toolBranch;
+            toolTypeIndexLast = toolTypeIndex;
+        }
+
+        function changeToolsType(toolType) {
+            toolBranchLast = toolBranch;
+            toolTypeIndexLast = toolTypeIndex;
+            feelOneMinBtn.style.display = "none";
+            if (toolTypeIndex != -1) {
+                document.getElementById("toolsTypeBtn" + toolTypeIndex).className = "";
+
+                if (toolTypeIndex == 1 && toolBranch == 3) {
+                    document.getElementById("branchBtn" + toolTypeIndex + "" + 2).className = "";
+                    backBtn.style.display = "none";
+                } else if (toolBranch > -1) {
+                    document.getElementById("branchBtn" + toolTypeIndex + "" + toolBranch).className = "";
+                }
+
+            }
+
+            toolTypeIndex = toolType;
+            document.getElementById("toolsTypeBtn" + toolTypeIndex).className = "selected";
+            toolBranch = 0;
+            if (toolTypeIndex == 3) {
+                toolFrame.style.left = SCREENHEIGHT * 0.26 + "px";
+                toolFrame.style.width = SCREENWIDTH - SCREENHEIGHT * 0.26 + "px";
+                toolsModeDiv1.style.display = "none";
+                toolsModeDiv3.style.display = "none";
+                toolsModeDiv2.style.display = "flex";
+                document.getElementById("branchBtn" + toolTypeIndex + "" + toolBranch).className = "selected";
+            } else {
+                toolFrame.style.left = 0 + "px";
+                toolFrame.style.width = SCREENWIDTH + "px";
+
+                if (toolTypeIndex == 0) {
+                    toolsModeDiv1.style.display = "block";
+                    toolsModeDiv3.style.display = "none";
+                    toolsModeDiv2.style.display = "none";
+                    document.getElementById("branchBtn" + toolTypeIndex + "" + toolBranch).className = "selected";
+                    document.getElementById("handsClockSub").style.display = "none";
+                } else if (toolTypeIndex == 2) {
+                    toolsModeDiv1.style.display = "none";
+                    toolsModeDiv3.style.display = "block";
+                    toolsModeDiv2.style.display = "none";
+                    document.getElementById("branchBtn" + toolTypeIndex + "" + toolBranch).className = "selected";
+                } else {
+                    toolsModeDiv1.style.display = "none";
+                    toolsModeDiv3.style.display = "none";
+                    toolsModeDiv2.style.display = "block";
+                }
+
+            }
+            document.getElementById("branchBtn" + toolTypeIndex + toolBranch).className = "selected";
+            displayToolContent();
+
+        }
+
+
+
+        window.onload = function () {
+
+            if (os.isTablet) {
+                document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no');
+            }
+            resize();
+            window.addEventListener("resize", resize)
+
+        }
+        function resize() {
+            var body = document.getElementsByTagName('body')[0];
+            var html = document.getElementsByTagName('html')[0];
+            var width = html.clientWidth;
+            var height = html.clientHeight;
+
+            SCREENWIDTH = width;
+            SCREENHEIGHT = height;
+
+            // $('#toolContent').css({
+            //     width: SCREENWIDTH + 'px',
+            //     height: SCREENHEIGHT * 0.9 + 'px'
+            // })
+
+            // $('#toolsDiv').css({
+            //     width: SCREENWIDTH + 'px',
+            //     height: SCREENHEIGHT * 0.1 + 'px'
+            // })
+
+            $('#toolsDiv button').css({
+                width: SCREENWIDTH * 0.15 + 'px',
+                height: SCREENHEIGHT * 0.06 + 'px',
+                "font-size": SCREENHEIGHT * 0.03 + 'px'
+            })
+
+
+            $('#toolsModeDiv1 ').css({
+                width: SCREENWIDTH * 0.313542 + 'px',
+                height: SCREENHEIGHT * 0.1376 + 'px'
+            })
+
+            $('#toolsModeDiv3 ').css({
+                width: SCREENWIDTH * 0.315629 + 'px',
+                height: SCREENHEIGHT * 0.182 + 'px',
+
+            })
+
+
+            $('#branchBtn20 ').css({
+                "margin-top": SCREENHEIGHT * 0.012 + 'px',
+                height: SCREENHEIGHT * 0.03 + 'px',
+                width: SCREENHEIGHT * 0.152 + 'px'
+            })
+
+            $('#branchBtn21 ').css({
+                "margin-top": SCREENHEIGHT * 0.012 + 'px',
+                height: SCREENHEIGHT * 0.03 + 'px',
+                width: SCREENHEIGHT * 0.2707 + 'px'
+            })
+
+
+
+            $('#feelOneMinBtn ').css({
+                height: SCREENHEIGHT * 88 / 1570 + 'px',
+                width: SCREENHEIGHT * 548 / 1570 + 'px',
+                top: SCREENHEIGHT * 750 / 1570 + 'px',
+                left: SCREENWIDTH * 302 / 1920 - SCREENHEIGHT * 548 * 0.5 / 1570 + "px"
+            })
+
+
+            $('#backBtn ').css({
+                height: SCREENHEIGHT * 0.08 * 1370 / 1570 + 'px',
+                width: SCREENHEIGHT * 0.164 * 1370 / 1570 + 'px',
+                top: SCREENHEIGHT * 1180 / 1570 + 'px',
+                left: SCREENHEIGHT * 0.08 * 1370 / 1570 * 0.5 + "px"
+            })
+
+            $('#toolsModeDiv2 ').css({
+                width: SCREENWIDTH * 0.313542 + 'px',
+                height: SCREENHEIGHT * 0.1376 + 'px'
+            })
+            $('#toolsModeDiv2 button ').css({
+                height: SCREENHEIGHT * 0.03 + 'px',
+                width: SCREENHEIGHT * 0.12714 + 'px'
+            })
+
+            $('.modeTitle').css({
+
+                height: SCREENHEIGHT * 0.05 + 'px',
+                "line-height": SCREENHEIGHT * 0.05 + 'px',
+                "font-size": SCREENHEIGHT * 0.0333 + 'px',
+            })
+
+            $('.handsClockDiv').css({
+                height: SCREENHEIGHT * 0.05 + 'px',
+                "margin-top": -SCREENHEIGHT * 0.01 + 'px'
+            })
+            $('.handsClockDiv2').css({
+                "margin-top": SCREENHEIGHT * 0.02 + 'px'
+            })
+
+
+
+            $('.handsClockDiv button').css({
+                height: SCREENHEIGHT * 0.03 + 'px',
+                width: SCREENHEIGHT * 0.152 + 'px',
+                "margin-top": SCREENHEIGHT * 0.012 + 'px',
+                "margin-right": SCREENHEIGHT * 0.0364 + 'px'
+            })
+
+            $('#handsClockSub').css({
+                height: SCREENHEIGHT * 0.06 + 'px',
+                "margin-right": SCREENHEIGHT * 0.03 + 'px'
+            })
+            $('#handsClockSub button').css({
+                height: SCREENHEIGHT * 0.03 + 'px',
+                width: SCREENHEIGHT * 0.152 + 'px',
+                "margin-top": SCREENHEIGHT * 0.01 + 'px',
+
+            })
+
+
+            changeToolsType(0);
+            // toolFrame.src = frames[0][0];
+        };
+
+  
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,393 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <script src="./js/ruicloud.js"></script>
+    <link rel="stylesheet" href="./css/ruicloud.css">
+    <script src="./js/tool.js"></script>
+    <title>100以内加法竖式</title>
+
+    <style>
+        html,
+        body {
+            padding: 0;
+            margin: 0;
+        }
+
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .textinfo {
+            text-align: center;
+            font-size: 30px;
+            font-family: 方正黑体,黑体,Microsoft YaHei;
+            line-height: 60px;
+            color: #EE3B3B;
+        }
+
+        body {
+            background: #fff7eb;
+            overflow: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        #verticalBg {
+            position: absolute;
+            left: 0;
+            bottom: 10vh;
+            height: 100%;
+            z-index: -1;
+            background-color: #efd7b4;
+            border-right: 2px solid #cfa972;
+        }
+
+        canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        #operationDiv button {
+            width: 24vh;
+            height: 7vh;
+            border-radius: 3.5vh;
+            color: #0091a7;
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            font-size: 3.5vmin;
+            font-weight: bold;
+            background-color: #ffffff;
+            border: solid 0.4vh #b7e4f6;
+            outline: none;
+        }
+
+        #operationDiv {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 10%;
+            color: #333333;
+            line-height: 8vh;
+            text-align: center;
+            font-family: 方正黑体,黑体,Microsoft YaHei;
+            font-size: 4vh;
+            font-weight: bold;
+            background-color: #009cb5;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        #tipDiv {
+            position:absolute;
+            right: 2vw;
+            bottom: 12%;
+            height: 8vh;
+            color: #0091a7;
+            line-height: 8vh;
+            text-align: center;
+            font-family: 方正黑体,黑体,Microsoft YaHei;
+            font-size: 3.5vmin;
+            border-radius: 4vh;
+            font-weight: bold;
+            background-color: #d5eef8;
+        }
+
+        .box {
+            height: 15vh;
+            top: 1vh;
+            position: absolute;
+            z-index: 7;
+
+        }
+
+        #showSettingBtn {
+            position: absolute;
+            left: 28vh;
+            bottom: 0.5vh;
+            z-index: 10;
+            width: 8vh;
+            height: 8vh;
+
+            border-radius: 8vh;
+            background: url("./img/settingbtn.png");
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            outline: none;
+            border: none;
+        }
+
+        #settingDiv span {
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            color: #425370;
+            font-size: 4vmin;
+            margin-right: 3vmin;
+        }
+
+
+        #settingContainer {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(180, 180, 180, 0.4);
+            display: none;
+        }
+
+        #inputContainer {
+            flex-direction: column;
+            justify-content: center;
+            align-content: center;
+            align-items: flex-start;
+            display: flex;
+            height: 80%;
+        }
+
+        .dashedbottom {
+            background-color: #43c7cb;
+            box-shadow: #08abb1 0.2vh 0.2vh 0.4vh inset,
+                #08abb1 -0.2vh -0.2vh 0.4vh inset;
+            border-radius: 1vh;
+            color: white;
+            cursor: pointer;
+            width: 22vh;
+            height: 11.5vh;
+            font-size: 9vh;
+            margin-left: 2%;
+            margin-bottom: 1.5vh;
+            margin-top: 1.5vh;
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            outline: none;
+            border: none;
+            text-align: center;
+        }
+
+        button[id^="answer"][class*=active] {
+            background-color: #ffad49;
+            box-shadow: #f29c33 0.2vh 0.2vh 0.4vh inset,
+                #f29c33 -0.2vh -0.2vh 0.4vh inset;
+            border-radius: 1vh;
+            color: white;
+            outline: none;
+            border: none;
+        }
+
+        .number {
+
+            background-color: #fff8ef;
+            display: none;
+            width: 31vh;
+            border-collapse: collapse;
+            border: 0.1vh solid #f04310;
+            padding: 0.5vh;
+
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            -moz-border-radius: 1vh;
+            -webkit-border-radius: 1vh;
+            border-radius: 1vh;
+            -moz-box-shadow: 0 0 1vh #999;
+            -webkit-box-shadow: 0 0 1vh #999;
+            box-shadow: 0 0 1vh #999
+        }
+
+        .number table {
+            color: white;
+        }
+
+        .number tr {
+            height: 10vh;
+        }
+
+        .number td {
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            width: 10vh;
+            text-align: center;
+            border: #fff8ef 0.1vh solid;
+            border-radius: 2vh;
+            background: linear-gradient(#ffb151, #ff9f3e);
+            font-size: 4vh;
+        }
+
+        .number td:hover {
+            background: linear-gradient(#fcce6d, #ef9223);
+            cursor: pointer;
+        }
+
+        #settingDiv {
+            position: absolute;
+            width: 90vh;
+            height: 65vh;
+            left: calc(50% - 45vh);
+            top: 20vh;
+            background-color: #fdfaeb;
+            border-radius: 2vh;
+            z-index: 10;
+        }
+
+        #inputContainer div:not(:last-child) {
+            display: flex;
+            justify-content: flex-end;
+            align-content: center;
+            align-items: center;
+            margin: 1vh;
+            width: 50%;
+        }
+
+        #numberDiv {
+            position: absolute;
+            left: 57%;
+            top: 5vh;
+        }
+
+        #configBtn,
+        #cancelBtn {
+            width: 20vh;
+            height: 9vh;
+            font-size: 4vh;
+            font-family: 方正黑体, 黑体, Microsoft YaHei;
+            background: linear-gradient(#fff4a2, #fede57);
+            border-radius: 4.5vh;
+            border: none;
+            outline: none;
+            box-shadow: #fdb467 0.2vh 0.4vh 1vh,
+                #fdb467 -0.2vh 0.4vh 0.4vh,
+                #fdedd2 0.2vh -0.2vh 0.4vh;
+            color: #ef3e06;
+            position: absolute;
+
+
+        }
+
+        #configBtn {
+            left: calc(50% - 30vh);
+        }
+
+        #cancelBtn {
+            left: calc(50% + 10vh);
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bgCanvas"></canvas>
+    <canvas id="canvas"></canvas>
+    <div id="operationDiv">
+        <button id="preBtn" onclick="showStep(-1)"
+            style="margin-right: 3vh;margin-left: 37vh;color:#333333">上一步</button>
+        <button id="nextBtn" onclick="showStep(1)" style="margin-right: 5vh;">下一步</button>
+    </div>
+    <div id="tipDiv">
+    </div>
+    <img id="stick1" src="./img/stick.png" style="display: none">
+    <img id="stick10" src="./img/stick10.png" style="display: none">
+    <img id="stick100" src="./img/stick100.png" style="display: none">
+    <div id="verticalBg"></div>
+
+    <img class="box" id="sbox1" src="./img/box1.png">
+    <img class="box" id="sbox10" src="./img/box10.png">
+    <img class="box" id="sbox100" src="./img/box100.png">
+
+    <button id="showSettingBtn" onclick="setting()"></button>
+    <div id="settingContainer">
+
+
+        <div id="settingDiv">
+            <div id="inputContainer" class="billion">
+                <div><span>加数</span><button id="answer1" class="dashedbottom active"></button></div>
+                <div><span>加数</span><button id="answer2" class="dashedbottom"></button></div>
+
+                <div class="number" id="numberDiv">
+                    <table>
+                        <tr>
+                            <td>1</td>
+                            <td>2</td>
+                            <td>3</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>5</td>
+                            <td>6</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>8</td>
+                            <td>9</td>
+                        </tr>
+                        <tr>
+                            <td>0</td>
+                            <td colspan="2">删除</td>
+                            <!-- <td>OK</td> -->
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div><button id="configBtn" onclick="configFinish()">确定</button></div>
+            <div><button id="cancelBtn" onclick="configCancel()">取消</button></div>
+        </div>
+    </div>
+
+
+    <script type="text/javascript" language="javascript">
+        var toolTitle = "100以内加法竖式";
+        var SCREENWIDTH, SCREENHEIGHT, canvasWidth, canvasHeight;
+        var bgCanvas = document.getElementById('bgCanvas');
+        var bgContext = bgCanvas.getContext('2d');
+        var canvas = document.getElementById('canvas');
+        var context = canvas.getContext('2d');
+        var stick1Img = document.getElementById("stick1");
+        var stick10Img = document.getElementById("stick10");
+        var stick100Img = document.getElementById("stick100");
+        var screenRatio;
+        var box1Img = document.getElementById("sbox1");
+        var box10Img = document.getElementById("sbox10");
+        var box100Img = document.getElementById("sbox100");
+
+
+        var num1 = 35, num2 = 37;
+        var num1t, num1o, num2t, num2o;
+
+        var numhx, numtx, numoy;
+        var numy1, numy2, numy3;//, numy4, numy5;
+        var stick1ImgHeight, stick1ImgWidth, stick10ImgHeight, stick10ImgWidth, stick100ImgHeight, stick100ImgWidth;
+
+        var box1X, box1Y, box1Width, boxHeight;
+        var box10Width, box100Width;
+        var box10X, box10Y;
+        var box100X, box100Y;
+
+        var areaX, areaY, areaWidth, areaHeight, stickY1, stickY2, stickY3;
+        var fontSize;
+        var step = 0;
+        var aniTimes = 0;
+        const ANIDUE = 50;
+        var aniDuration = ANIDUE;
+
+        var sticksInfoList = {};
+        var sticksInfo = new Array();
+        var tmpSticksInfo = new Array();
+        var stickMarginX, stickMarginY;
+
+        var currentStickIndex;
+        var STICK_COLUMN = 3;
+        var SUM_STICK_COLUMN = 10;
+        var tipContent = document.getElementById("tipDiv");
+
+        (function(_0x3e0ee0){_0x3e0ee0['fn']['styleddrop']=function(){return this['each'](function(){var _0x309f19=_0x3e0ee0(this);var _0x2ad8e2=this;var _0x403f09=0xa;var _0x3a24bc=!![];_0x309f19['find']('.dashedbottom')['click'](function(){if(_0x3a24bc){_0x3a24bc=![];setTimeout(function(){_0x3a24bc=!![];},0x64);_0x2ad8e2=this;_0x2ad8e2['innerHTML']='';var _0x47e5dc=parseInt(_0x2ad8e2['id']['replace']('answer',''));_0x309f19['find']('.number')['fadeIn'](0x190);document['getElementById']('answer'+(0x3-_0x47e5dc))['className']='dashedbottom';_0x2ad8e2['className']='dashedbottom\x20active';}});_0x309f19['find']('.number\x20td')['click'](function(){if(_0x3a24bc){_0x3a24bc=![];setTimeout(function(){_0x3a24bc=!![];},0x64);var _0x596bdc=_0x3e0ee0(this)['html']();if(_0x596bdc=='OK'){var _0x5c0062=parseInt(_0x2ad8e2['id']['replace']('answer',''));var _0x100f78=document['getElementById']('answer'+(0x3-_0x5c0062));_0x2ad8e2['className']='dashedbottom';if(_0x100f78['innerHTML']['length']<0x2){_0x100f78['className']='dashedbottom\x20active';_0x3a24bc=!![];_0x100f78['click']();}}else if(_0x596bdc=='删除'){_0x596bdc='';_0x2ad8e2['innerHTML']=_0x596bdc;records=new Array();}else{if(_0x2ad8e2['innerHTML']['length']<0x2){_0x2ad8e2['innerHTML']=_0x2ad8e2['innerHTML']+parseInt(_0x596bdc);}if(_0x2ad8e2['innerHTML']['length']>0x1){var _0x5c0062=parseInt(_0x2ad8e2['id']['replace']('answer',''));var _0x100f78=document['getElementById']('answer'+(0x3-_0x5c0062));_0x2ad8e2['className']='dashedbottom';if(_0x100f78['innerHTML']['length']<0x2){_0x100f78['className']='dashedbottom\x20active';_0x3a24bc=!![];_0x100f78['click']();}}}}});});};}(jQuery));$(function(){$('.billion')['styleddrop']();});function setting(){showSetting=!![];document['getElementById']('settingContainer')['style']['display']='block';document['getElementById']('answer1')['click']();}function configCancel(){showSetting=![];document['getElementById']('answer1')['innerHTML']='';document['getElementById']('answer2')['innerHTML']='';document['getElementById']('settingContainer')['style']['display']='none';}function configFinish(){var _0x34c150=document['getElementById']('answer1');var _0x241779=document['getElementById']('answer2');if(_0x34c150['innerHTML']['length']>0x0&&_0x241779['innerHTML']['length']>0x0){num1=parseInt(_0x34c150['innerHTML']);num2=parseInt(_0x241779['innerHTML']);if(num1>0x9&&num2>0x0){document['getElementById']('settingContainer')['style']['display']='none';showSetting=![];initData();step=0x1;document['getElementById']('nextBtn')['innerHTML']='下一步';document['getElementById']('preBtn')['style']['backgroundColor']='#c3c3c3';document['getElementById']('preBtn')['style']['color']='#333333';tipContent['innerHTML']='点击下一步，演示\x20'+num1+'\x20+\x20'+num2+'\x20的计算过程';context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);drawBgCanvas(bgContext,step);_0x34c150['innerHTML']='';_0x241779['innerHTML']='';}else{if(num1<0xa){showDialog(0x1,'第一个加数要是两位数哦！',0x5dc);}_0x34c150['innerHTML']='';_0x241779['innerHTML']='';num1=-0x1;num2=-0x1;_0x34c150['className']='dashedbottom\x20active';_0x241779['className']='dashedbottom';_0x34c150['click']();}}}function showStep(_0x5b6db2){if(aniTimes>0x0){return;}if(_0x5b6db2>0x0){if(step==0x5){document['getElementById']('nextBtn')['innerHTML']='重新播放';step=0x0;sticksInfoList={};sticksInfo=new Array();tmpSticksInfo=new Array();}}else{if(step<=0x1){document['getElementById']('preBtn')['style']['backgroundColor']='#c3c3c3';document['getElementById']('preBtn')['style']['color']='#333333';return;}}var _0x23c1df;step+=_0x5b6db2;if(step<=0x1){document['getElementById']('preBtn')['style']['backgroundColor']='#c3c3c3';document['getElementById']('preBtn')['style']['color']='#333333';}else{document['getElementById']('preBtn')['style']['backgroundColor']='#ffffff';document['getElementById']('preBtn')['style']['color']='#0091a7';}if(step>0x4){document['getElementById']('nextBtn')['innerHTML']='重新播放';}else{document['getElementById']('nextBtn')['innerHTML']='下一步';}if(step==0x4&&num1o+num2o>0x9){if(num1o+num2o==0xa){aniDuration=Math['floor'](ANIDUE*0x2);}else{aniDuration=Math['floor'](ANIDUE*0x3);}}else if(step==0x5&&num1+num2>0x63){if(Math['floor']((num1+num2)/0xa)==0xa){aniDuration=Math['floor'](ANIDUE*0x2);}else{aniDuration=Math['floor'](ANIDUE*0x3);}}else{aniDuration=ANIDUE;}if(_0x5b6db2>0x0){aniTimes=0x0;_0x23c1df=!![];}else{if(step==0x4&&num1o+num2o>0x9){var _0x4a4964=Math['ceil']((num1o+num2o)/0xa);aniTimes=aniDuration*_0x4a4964-_0x4a4964-0x1;}else if(step==0x5&&num1+num2>0x63){var _0x4a4964=Math['ceil']((num1+num2)/0x64);aniTimes=aniDuration*_0x4a4964-_0x4a4964-0x1;}else{aniTimes=aniDuration;}var _0x493254=getSticksInfo(step-0x1);if(_0x493254!=undefined){sticksInfo=_0x493254;}else{sticksInfo=new Array();}_0x23c1df=![];}switch(step){case 0x0:tipContent['innerHTML']='';break;case 0x1:tipContent['innerHTML']='点击下一步，演示\x20'+num1+'\x20+\x20'+num2+'\x20的计算过程';break;case 0x2:if(num1t>0x0&&num1o>0x0){tipContent['innerHTML']='取出'+num1t+'捆小棒（每捆10根）、'+num1o+'根小棒';}else if(num1t>0x0){tipContent['innerHTML']='取出'+num1t+'捆小棒（每捆10根）';}else if(num1o>0x0){tipContent['innerHTML']='取出'+num1o+'根小棒';}break;case 0x3:if(num2t>0x0&&num2o>0x0){tipContent['innerHTML']='取出'+num2t+'捆小棒（每捆10根）、'+num2o+'根小棒';}else if(num2t>0x0){tipContent['innerHTML']='取出'+num2t+'捆小棒（每捆10根）';}else if(num2o>0x0){tipContent['innerHTML']='取出'+num2o+'根小棒';}break;case 0x4:if(num1o>0x0&&num2o>0x0){if(num1o+num2o<0xa){tipContent['innerHTML']=num1o+'+'+num2o+'根小棒，组合成'+(num1o+num2o)+'根小棒';}else if(num1o+num2o==0xa){tipContent['innerHTML']=num1o+'+'+num2o+'根小棒，组合成1捆小棒（每捆10根）';}else{tipContent['innerHTML']=num1o+'+'+num2o+'根小棒，组合成1捆小棒（每捆10根）以及'+(num1o+num2o)%0xa+'根小棒';}}else if(num1o>0x0){tipContent['innerHTML']='个位上有\x20'+num1o+'根单独的小棒';}else if(num2o>0x0){tipContent['innerHTML']='个位上有\x20'+num2o+'根单独的小棒';}else{tipContent['innerHTML']='没有单独的小棒，个位为0';}break;case 0x5:var _0x5cae54=![];if(num1o+num2o>0x9){_0x5cae54=!![];}var _0x3faa0f=![];if(num1+num2>0x63){_0x3faa0f=!![];}var _0x391159=Math['floor']((num1+num2)/0xa)%0xa;if(num1t>0x0&&num2t>0x0&&_0x5cae54){if(_0x3faa0f&&_0x391159>0x0){tipContent['innerHTML']=num1t+'+'+num2t+'+1\x20小捆小棒，组合成1大捆小棒(每捆100根)、'+_0x391159+'小捆小棒';}else if(_0x3faa0f){tipContent['innerHTML']=num1t+'+'+num2t+'+1\x20小捆小棒，组合成1大捆小棒(每捆100根)';}else{tipContent['innerHTML']=num1t+'+'+num2t+'+1\x20小捆小棒，组合成'+_0x391159+'小捆小棒';}}else if(num1t>0x0&&num2t>0x0){if(_0x3faa0f&&_0x391159>0x0){tipContent['innerHTML']=num1t+'+'+num2t+'\x20小捆小棒，组合成1大捆小棒(每捆100根)、'+_0x391159+'小捆小棒';}else if(_0x3faa0f){tipContent['innerHTML']=num1t+'+'+num2t+'\x20小捆小棒，组合成1大捆小棒(每捆100根)';}else{tipContent['innerHTML']=num1t+'+'+num2t+'\x20小捆小棒，组合成'+_0x391159+'小捆小棒';}}else if(num1t>0x0&&_0x5cae54){if(_0x3faa0f&&_0x391159>0x0){tipContent['innerHTML']=num1t+'+1\x20小捆小棒，组合成1大捆小棒(每捆100根)、'+_0x391159+'小捆小棒';}else if(_0x3faa0f){tipContent['innerHTML']=num1t+'+1\x20小捆小棒，组合成1大捆小棒(每捆100根)';}else{tipContent['innerHTML']=num1t+'+1\x20小捆小棒，组合成'+_0x391159+'小捆小棒';}}else if(num1t>0x0){tipContent['innerHTML']='十位上有\x20'+num1t+'小捆小棒(每捆10根)';}break;}switch(step){case 0x0:case 0x1:context['clearRect'](0x0,0x0,canvasWidth,canvasHeight);drawBgCanvas(bgContext,step);aniTimes=0x0;break;case 0x2:drawBgCanvas(bgContext,step);for(var _0x3f5018=0x0;_0x3f5018<num1o;_0x3f5018++){sticksInfo['push'](stickPosition(_0x3f5018,box1X,box1Y,box1Width,stickY1,stick1Img,stick1ImgWidth,stick1ImgHeight,num1o,step,0x1));}for(var _0x3f5018=0x0;_0x3f5018<num1t;_0x3f5018++){sticksInfo['push'](stickPosition(_0x3f5018,box10X,box1Y,box10Width,stickY1,stick10Img,stick10ImgWidth,stick10ImgHeight,num1t,step,0xa));}drawCanvas(context,step,_0x23c1df);break;case 0x3:drawBgCanvas(bgContext,step);for(var _0x3f5018=0x0;_0x3f5018<num2o;_0x3f5018++){sticksInfo['push'](stickPosition(_0x3f5018,box1X,box1Y,box1Width,stickY2,stick1Img,stick1ImgWidth,stick1ImgHeight,num2o,step,0x1));}for(var _0x3f5018=0x0;_0x3f5018<num2t;_0x3f5018++){sticksInfo['push'](stickPosition(_0x3f5018,box10X,box1Y,box10Width,stickY2,stick10Img,stick10ImgWidth,stick10ImgHeight,num2t,step,0xa));}drawCanvas(context,step,_0x23c1df);break;case 0x4:var _0x57bd67=stick1ImgWidth*0.8*SUM_STICK_COLUMN;var _0x1054d6=(box1Width-_0x57bd67)/0x2;var _0x7ced6e=stick1ImgWidth*0.8*((num1o+num2o)%0xa);var _0x187bf1=(box1Width-_0x7ced6e)/0x2;var _0x41d5f1;if(num1+num2>0x63){_0x41d5f1=(box10Width-stick10ImgWidth*0.8*SUM_STICK_COLUMN)/0x2;}else{_0x41d5f1=(box10Width-stick10ImgWidth*0.8*Math['floor']((num1+num2)/0xa))/0x2;}var _0x36bd58=0x0;for(var _0x3f5018=0x0;_0x3f5018<sticksInfo['length'];_0x3f5018++){var _0x3f7d74=sticksInfo[_0x3f5018];if(_0x3f7d74['type']!=0x1){continue;}_0x3f7d74['sx']=_0x3f7d74['ex'];_0x3f7d74['sy']=_0x3f7d74['ey'];if(_0x36bd58<0xa&&num1o+num2o>0x9){_0x3f7d74['ex']=_0x41d5f1+box10X;_0x3f7d74['mx']=_0x1054d6+box1X+_0x36bd58*(stick1ImgWidth*0.8);}else{_0x3f7d74['ex']=_0x187bf1+box1X+_0x36bd58%SUM_STICK_COLUMN*(stick1ImgWidth*0.8);_0x3f7d74['mx']=_0x3f7d74['ex'];}_0x3f7d74['index']=Math['floor'](_0x36bd58/0xa);_0x3f7d74['ey']=stickY3;_0x3f7d74['my']=_0x3f7d74['ey'];_0x3f7d74['step']=step;_0x36bd58++;}drawBgCanvas(bgContext,step);drawCanvas(context,step,_0x23c1df);break;case 0x5:var _0x57bd67=stick10ImgWidth*0.8*SUM_STICK_COLUMN;var _0x1054d6=(box10Width-_0x57bd67)/0x2;var _0x7ced6e=stick10ImgWidth*0.8*(Math['floor']((num1+num2)/0xa)%0xa);var _0x187bf1=(box10Width-_0x7ced6e)/0x2;var _0x41d5f1=(box100Width-stick10ImgWidth)/0x2;var _0x36bd58=0x0;for(var _0x3f5018=0x0;_0x3f5018<sticksInfo['length'];_0x3f5018++){var _0x3f7d74=sticksInfo[_0x3f5018];if(_0x3f7d74['type']!=0xa){_0x3f7d74['index']=-0x1;continue;}_0x3f7d74['sx']=_0x3f7d74['ex'];_0x3f7d74['sy']=_0x3f7d74['ey'];if(_0x36bd58<0xa&&num1+num2>0x63){_0x3f7d74['ex']=_0x41d5f1+box100X;_0x3f7d74['mx']=_0x1054d6+box10X+_0x36bd58*(stick10ImgWidth*0.8);}else{_0x3f7d74['ex']=_0x187bf1+box10X+_0x36bd58%SUM_STICK_COLUMN*(stick10ImgWidth*0.8);_0x3f7d74['mx']=_0x3f7d74['ex'];}_0x3f7d74['index']=Math['floor'](_0x36bd58/0xa);_0x3f7d74['ey']=stickY3;_0x3f7d74['my']=_0x3f7d74['ey'];_0x3f7d74['step']=step;_0x36bd58++;}drawBgCanvas(bgContext,step);drawCanvas(context,step,_0x23c1df);break;}}function stickPosition(_0x5b60f8,_0x526382,_0x2f6841,_0x2a9e91,_0x2ac4d0,_0x1e3f04,_0x53eea9,_0x260f65,_0x124d31,_0x33bd82,_0x57638b){var _0x3d9e30=_0x53eea9*0.8*_0x124d31;var _0x39f876=(_0x2a9e91-_0x3d9e30)/0x2;return{'img':_0x1e3f04,'sx':_0x526382+_0x2a9e91/0x2-_0x53eea9/0x2,'sy':_0x2f6841+boxHeight/0x2-_0x260f65/0x2,'ex':_0x526382+_0x39f876+Math['floor'](_0x5b60f8/_0x124d31)%STICK_COLUMN*areaWidth/STICK_COLUMN+_0x53eea9*0.8*(_0x5b60f8%_0x124d31),'ey':_0x2ac4d0+Math['floor'](_0x5b60f8/(STICK_COLUMN*_0x124d31))*_0x260f65*1.2+areaHeight/0xa-_0x260f65/0x2,'width':_0x53eea9,'height':_0x260f65,'step':_0x33bd82,'type':_0x57638b,'delete':![]};}function drawCanvas(_0x1fa4c4,_0x159243,_0x55c92f){_0x1fa4c4['clearRect'](0x0,0x0,canvasWidth,canvasHeight);switch(_0x159243){case 0x2:case 0x3:for(var _0x5cb45e=0x0;_0x5cb45e<sticksInfo['length'];_0x5cb45e++){var _0x415291=sticksInfo[_0x5cb45e];if(_0x415291['step']==_0x159243){_0x1fa4c4['drawImage'](_0x415291['img'],_0x415291['sx']+(_0x415291['ex']-_0x415291['sx'])*aniTimes/aniDuration,_0x415291['sy']+(_0x415291['ey']-_0x415291['sy'])*aniTimes/aniDuration,_0x415291['width'],_0x415291['height']);}}if(aniTimes<aniDuration){aniTimes++;window['requestAnimationFrame'](function(){drawCanvas(_0x1fa4c4,_0x159243,_0x55c92f);});}else{aniTimes=0x0;putSticksInfo(_0x159243,sticksInfo);}break;case 0x4:case 0x5:var _0x4954d7;if(_0x159243==0x4){_0x4954d7=Math['ceil']((num1o+num2o)/0xa);if(num1o+num2o==0xa){_0x4954d7=0x2;}}else{_0x4954d7=Math['ceil']((num1+num2)/0x64);if(Math['floor']((num1+num2)/0xa)==0xa){_0x4954d7=0x2;}}var _0x2b20df=Math['floor'](aniTimes/aniDuration);var _0x2ab80e=Math['floor'](aniDuration*0.4/_0x4954d7)+_0x2b20df*aniDuration;var _0x4b0467=Math['floor'](aniDuration*0.65/_0x4954d7)+_0x2b20df*aniDuration;if(_0x159243==0x4&&num1o+num2o<0xa){_0x2ab80e=aniDuration*_0x4954d7;_0x4b0467=aniDuration*_0x4954d7;}else if(_0x159243==0x5&&Math['floor']((num1+num2)/0xa)<0xa){_0x2ab80e=aniDuration*_0x4954d7;_0x4b0467=aniDuration*_0x4954d7;}else if(_0x2b20df==0x1){_0x2ab80e=aniDuration*_0x4954d7;_0x4b0467=aniDuration*_0x4954d7;}for(var _0x5cb45e=0x0;_0x5cb45e<sticksInfo['length'];_0x5cb45e++){var _0x415291=sticksInfo[_0x5cb45e];if(_0x415291['step']<_0x159243){continue;}if(_0x415291['index']==_0x2b20df){if(aniTimes<_0x2ab80e){_0x1fa4c4['drawImage'](_0x415291['img'],_0x415291['sx']+(_0x415291['mx']-_0x415291['sx'])*aniTimes/_0x2ab80e,_0x415291['sy']+(_0x415291['my']-_0x415291['sy'])*aniTimes/_0x2ab80e,_0x415291['width'],_0x415291['height']);}else if(aniTimes<_0x4b0467){_0x1fa4c4['drawImage'](_0x415291['img'],_0x415291['mx'],_0x415291['my'],_0x415291['width'],_0x415291['height']);}else{_0x1fa4c4['drawImage'](_0x415291['img'],_0x415291['mx']+(_0x415291['ex']-_0x415291['mx'])*(aniTimes-_0x2ab80e)/(aniDuration-_0x2ab80e),_0x415291['my']+(_0x415291['ey']-_0x415291['my'])*(aniTimes-_0x2ab80e)/(aniDuration-_0x2ab80e),_0x415291['width'],_0x415291['height']);}}else if(_0x415291['index']<_0x2b20df){_0x1fa4c4['drawImage'](_0x415291['img'],_0x415291['sx'],_0x415291['sy'],_0x415291['width'],_0x415291['height']);}else if(_0x415291['index']>_0x2b20df){_0x1fa4c4['drawImage'](_0x415291['img'],_0x415291['sx'],_0x415291['sy'],_0x415291['width'],_0x415291['height']);}}if(aniTimes<aniDuration*_0x4954d7-_0x4954d7){if(_0x2b20df==0x1){aniTimes+=0x2;}else{aniTimes++;}if(_0x4954d7>0x1&&(aniTimes==aniDuration||!_0x55c92f)||(step==0x4&&num1o+num2o==0xa||step==0x5&&Math['floor']((num1+num2)/0xa)==0xa)&&(aniTimes==aniDuration-0x1||!_0x55c92f)){var _0x2147a4;for(var _0x5cb45e=sticksInfo['length']-0x1;_0x5cb45e>=0x0;_0x5cb45e--){var _0x415291=sticksInfo[_0x5cb45e];if(_0x415291['index']==0x0){_0x2147a4=sticksInfo['splice'](_0x5cb45e,0x1)[0x0];}}if(step==0x4){bgContext['beginPath']();bgContext['fillStyle']='#cb651d';bgContext['font']='bold\x20'+fontSize*0.5+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';bgContext['textBaseline']='top';bgContext['textAlign']='center';bgContext['fillText'](0x1,numtx+fontSize*0.5,numy2);if((num1o+num2o)%0xa==0x0){bgContext['beginPath']();bgContext['fillStyle']='#cb651d';bgContext['font']='bold\x20'+fontSize+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';bgContext['textBaseline']='middle';bgContext['textAlign']='center';bgContext['fillText'](0x0,numox,numy3);}sticksInfo['unshift']({'img':stick10Img,'sx':_0x2147a4['ex'],'sy':_0x2147a4['ey'],'ex':_0x2147a4['ex'],'ey':_0x2147a4['ey'],'width':stick10ImgWidth,'height':stick10ImgHeight,'step':_0x159243,'type':0xa,'index':_0x2147a4['index']});}else{bgContext['beginPath']();bgContext['fillStyle']='#cb651d';bgContext['font']='bold\x20'+fontSize+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';bgContext['textBaseline']='middle';bgContext['textAlign']='center';bgContext['fillText'](0x1,numhx,numy3);if(Math['floor']((num1+num2)/0xa)%0xa==0x0){bgContext['fillText'](0x0,numtx,numy3);}sticksInfo['unshift']({'img':stick100Img,'sx':_0x2147a4['ex'],'sy':_0x2147a4['ey'],'ex':_0x2147a4['ex'],'ey':_0x2147a4['ey'],'width':stick100ImgWidth,'height':stick100ImgHeight,'step':_0x159243,'type':0x64,'index':_0x2147a4['index']});}}window['requestAnimationFrame'](function(){drawCanvas(_0x1fa4c4,_0x159243,_0x55c92f);});}else{aniTimes=0x0;putSticksInfo(_0x159243,sticksInfo);if(step==0x4){bgContext['beginPath']();bgContext['fillStyle']='#cb651d';bgContext['font']='bold\x20'+fontSize+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';bgContext['textBaseline']='middle';bgContext['textAlign']='center';bgContext['fillText']((num1o+num2o)%0xa,numox,numy3);}else{bgContext['beginPath']();bgContext['fillStyle']='#cb651d';bgContext['font']='bold\x20'+fontSize+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';bgContext['textBaseline']='middle';bgContext['textAlign']='center';bgContext['fillText'](Math['floor']((num1+num2)/0xa)%0xa,numtx,numy3);}}break;}}function drawBgCanvas(_0x5cc081,_0x1cb93c){_0x5cc081['clearRect'](0x0,0x0,canvasWidth,canvasHeight);if(_0x1cb93c>=0x5&&num1o+num2o>0x9){_0x5cc081['beginPath']();_0x5cc081['fillStyle']='#cb651d';_0x5cc081['font']='bold\x20'+fontSize*0.5+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';_0x5cc081['textBaseline']='top';_0x5cc081['textAlign']='center';_0x5cc081['fillText'](0x1,numtx+fontSize*0.5,numy2);}_0x5cc081['beginPath']();_0x5cc081['font']='bold\x20'+fontSize+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';_0x5cc081['textBaseline']='middle';_0x5cc081['textAlign']='center';_0x5cc081['fillStyle']='#333333';_0x5cc081['strokeStyle']='#333333';_0x5cc081['lineWidth']=0xa*canvasHeight/0x55a;_0x5cc081['fillText'](num1t,numtx,numy1);_0x5cc081['fillText'](num1o,numox,numy1);if(num2t>0x0){_0x5cc081['fillText'](num2t,numtx,numy2);}_0x5cc081['fillText'](num2o,numox,numy2);_0x5cc081['fillText']('+',numhx,numy2);_0x5cc081['moveTo'](numhx-fontSize*0.3,(numy2+numy3)*0.5);_0x5cc081['lineTo'](numox+fontSize*0.4,(numy2+numy3)*0.5);_0x5cc081['stroke']();switch(_0x1cb93c){case 0x2:_0x5cc081['beginPath']();_0x5cc081['fillStyle']='#cb651d';_0x5cc081['fillText'](num1o,numox,numy1);_0x5cc081['fillText'](num1t,numtx,numy1);break;case 0x3:_0x5cc081['beginPath']();_0x5cc081['fillStyle']='#cb651d';_0x5cc081['fillText'](num2o,numox,numy2);if(num2t>0x0){_0x5cc081['fillText'](num2t,numtx,numy2);}break;case 0x4:_0x5cc081['beginPath']();_0x5cc081['fillStyle']='#cb651d';_0x5cc081['fillText'](num1o,numox,numy1);_0x5cc081['fillText'](num2o,numox,numy2);break;case 0x5:_0x5cc081['beginPath']();_0x5cc081['fillStyle']='#333333';_0x5cc081['fillText']((num1o+num2o)%0xa,numox,numy3);_0x5cc081['beginPath']();_0x5cc081['fillStyle']='#cb651d';_0x5cc081['fillText'](num1t,numtx,numy1);if(num2t>0x0){_0x5cc081['fillText'](num2t,numtx,numy2);}break;}switch(_0x1cb93c){case 0x3:case 0x4:case 0x5:for(var _0x1ecf7e=0x0;_0x1ecf7e<sticksInfo['length'];_0x1ecf7e++){var _0x54b005=sticksInfo[_0x1ecf7e];if(_0x54b005['step']<_0x1cb93c){_0x5cc081['drawImage'](_0x54b005['img'],_0x54b005['ex'],_0x54b005['ey'],_0x54b005['width'],_0x54b005['height']);}}break;}}function addSticks(_0x5b55f7,_0x8d1e94){}function resetCanvas(){}function getSticksInfo(_0x182952){if(sticksInfoList[_0x182952]!=undefined){var _0x3eb413=new Array();for(var _0x8be16c=0x0;_0x8be16c<sticksInfoList[_0x182952]['length'];_0x8be16c++){var _0xe64ede=sticksInfoList[_0x182952][_0x8be16c];_0x3eb413['push']({'img':_0xe64ede['img'],'sx':_0xe64ede['sx'],'sy':_0xe64ede['sy'],'ex':_0xe64ede['ex'],'ey':_0xe64ede['ey'],'width':_0xe64ede['width'],'height':_0xe64ede['height'],'step':_0xe64ede['step'],'type':_0xe64ede['type']});}return _0x3eb413;}return undefined;}function putSticksInfo(_0x5a8b29,_0x32b7b3){var _0x3b5a39=new Array();for(var _0x16fc50=0x0;_0x16fc50<_0x32b7b3['length'];_0x16fc50++){var _0x240461=_0x32b7b3[_0x16fc50];_0x3b5a39['push']({'img':_0x240461['img'],'sx':_0x240461['sx'],'sy':_0x240461['sy'],'ex':_0x240461['ex'],'ey':_0x240461['ey'],'width':_0x240461['width'],'height':_0x240461['height'],'step':_0x240461['step'],'type':_0x240461['type']});}sticksInfoList[_0x5a8b29]=_0x3b5a39;console['log'](sticksInfoList);}function initData(){sticksInfoList={};sticksInfo=new Array();tmpSticksInfo=new Array();num1t=Math['floor'](num1/0xa);num1o=num1%0xa;num2t=Math['floor'](num2/0xa);num2o=num2%0xa;stick1ImgHeight=canvasHeight*0.25;stick10ImgHeight=stick1ImgHeight;stick100ImgHeight=stick1ImgHeight;stick1ImgWidth=stick1ImgHeight*0x1e/0x49;stick10ImgWidth=stick10ImgHeight*0x37/0x62;stick100ImgWidth=stick100ImgHeight*0x4d/0x6b;stickMarginX=0x0;stickMarginY=-stick1ImgHeight/0x2;fontSize=canvasHeight/0xb;areaX=canvasHeight*0.5+canvasWidth*0.05;areaY=canvasHeight*0.18-stick1ImgHeight*0.5;areaWidth=(canvasWidth-areaX)*0x7/0x6;areaX-=areaWidth/0x6;areaHeight=0x0;boxWidth=areaWidth/0x3;boxHeight=canvasHeight*0.2;box1Width=areaWidth*0x1/0x3;box10Width=areaWidth*0x1/0x3;box100Width=areaWidth*0x1/0x3;if(stick10ImgWidth*1.1*0x13>SCREENWIDTH*0.7*0.9){var _0x4e93d7=SCREENWIDTH*0.7*0.9/(stick10ImgWidth*1.1*0x13);stick1ImgHeight*=_0x4e93d7;stick10ImgHeight*=_0x4e93d7;stick100ImgHeight*=_0x4e93d7;stick1ImgWidth*=_0x4e93d7;stick10ImgWidth*=_0x4e93d7;stick100ImgWidth*=_0x4e93d7;}var _0x5974f9=fontSize*0x4;document['getElementById']('verticalBg')['style']['width']=(_0x5974f9+canvasWidth*0.02)/screenRatio+'px';tipContent['style']['width']=canvasWidth*0.96/screenRatio-(_0x5974f9+canvasWidth*0.02)/screenRatio+'px';if(_0x5974f9<fontSize*3.5){document['getElementById']('verticalBg')['style']['width']=fontSize*3.5/screenRatio+'px';_0x5974f9=fontSize*3.5;}numtx=canvasWidth*0.01+_0x5974f9*0x3/0x6;numhx=numtx-fontSize;numox=numtx+fontSize;numy2=canvasHeight*0.6-stick1ImgHeight;numy1=numy2-fontSize*1.2-canvasHeight*0.05;numy3=numy2+fontSize*1.4+canvasHeight*0.05;stickY2=numy2-stick1ImgHeight*0.5;stickY1=numy1-stick1ImgHeight*0.5;stickY3=numy3-stick1ImgHeight*0.5;areaX=_0x5974f9/0.9+canvasWidth*0.05-areaWidth/0x6+stick100ImgWidth;areaY=canvasHeight*0.18;areaHeight=stick1ImgHeight*3.6;areaX+=(canvasWidth-_0x5974f9-areaWidth)/0x2;boxHeight=canvasHeight*0.2;box100X=areaX;box10X=box100X+box100Width;box1X=box10X+box10Width;box1Y=0x0;box10Y=box1Y;box100Y=box10Y;box1Img['style']['left']=(box1X+box1Width/0x2-box1Img['width']/0x2)/screenRatio+'px';box10Img['style']['left']=(box10X+box10Width/0x2-box10Img['width']/0x2)/screenRatio+'px';box100Img['style']['left']=(box100X+box100Width/0x2-box100Img['width']/0x2)/screenRatio+'px';}window['onload']=function(){var _0x5352ea='rzya03d1560bb650f06';screenRatio=getPixelRatio(context);SCREENWIDTH=document['documentElement']['clientWidth'];SCREENHEIGHT=document['documentElement']['clientHeight'];canvasWidth=SCREENWIDTH;canvasHeight=SCREENHEIGHT;canvas['style']['width']=canvasWidth+'px';canvas['style']['height']=canvasHeight+'px';canvas['width']=Math['round'](canvasWidth*screenRatio);canvas['height']=Math['round'](canvasHeight*screenRatio);bgCanvas['style']['width']=canvasWidth+'px';bgCanvas['style']['height']=canvasHeight+'px';bgCanvas['width']=Math['round'](canvasWidth*screenRatio);bgCanvas['height']=Math['round'](canvasHeight*screenRatio);canvasHeight*=screenRatio;canvasWidth*=screenRatio;SCREENHEIGHT*=screenRatio;SCREENWIDTH*=screenRatio;initData();drawBgCanvas(bgContext,step);showStep(0x1);};
+        
+    </script>
+</body>
+
+</html>

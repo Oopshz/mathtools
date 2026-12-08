@@ -1,0 +1,111 @@
+.dialoginfo {
+    min-width: 150px;
+    height: 60px;
+    border-radius: 5px;
+    position: fixed;
+    top: 5%;
+    z-index: 999999;
+    background:white;
+    font-family: 'å®‹ä½“';
+    font-size: 30px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+}
+
+.dialogerror {
+    color: #ff4d4f;
+    box-shadow: 2px 2px 5px #dd9495 ,
+    -2px -2px 5px #dd9495;
+}
+.dialogwarning {
+    color: #faad14;
+    box-shadow: 2px 2px 5px #e0bc72,
+    -2px -2px 5px #e0bc72;
+}
+.dialogsuccess {
+    color: #52c41a;
+    box-shadow: 2px 2px 5px #b1eb94,
+    -2px -2px 5px #b1eb94;
+}
+
+.dialoginfo img{
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    margin-right: 10px;
+}
+
+button[class*=keyboardactive] {
+    background-color: #ffad49;
+    box-shadow: #f29c33 3px 3px 5px inset,
+        #f29c33 -3px -3px 5px inset;
+    border-radius: 10px;
+    color: white;
+    outline: none;
+    border: none;
+}
+
+.keyboardshow {
+    background-color: #43c7cb;
+    box-shadow: #08abb1 3px 3px 5px inset,
+        #08abb1 -3px -3px 5px inset;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+    width: 22vh;
+    height: 11.5vh;
+    font-size: 9vh;
+    margin-left: 2%;
+    margin-bottom: 1.5vh;
+    margin-top: 1.5vh;
+    font-family: "Comic Sans MS";
+    outline: none;
+    border: none;
+}
+
+
+.keyboardnumber {
+    background-color: #fff8ef;
+    display: none;
+    width: calc(30vh + 10px);
+    border-collapse: collapse;
+    border: 1px solid #f04310;
+    padding: 5px;
+    font-family: "Comic Sans MS";
+    -moz-border-radius: 5px;
+    -webkit-border-radius: 5px;
+    border-radius: 5px;
+    -moz-box-shadow: 0 0 5px #999;
+    -webkit-box-shadow: 0 0 5px #999;
+    box-shadow: 0 0 5px #999
+}
+
+.keyboardnumber table {
+    color: white;
+}
+
+.keyboardnumber tr {
+    height: 10vh;
+}
+
+.keyboardnumber td {
+    font-family: "Comic Sans MS";
+    width: 10vh;
+    text-align: center;
+    border: #fff8ef 2px solid;
+    border-radius: 10px;
+    background: linear-gradient(#ffb151, #ff9f3e);
+    font-size: 4vh;
+}
+
+.keyboardnumber td:hover {
+    background: linear-gradient(#fcce6d, #ef9223);
+    cursor: pointer;
+}
+
+#keyboardnumberDiv {
+    position: absolute;
+}

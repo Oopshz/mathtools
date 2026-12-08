@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title></title>
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<script src='js/jquery.min.js'></script>
+	<script src='js/config.js'></script>
+	
+<style>
+	  body {
+			padding: 0;
+			margin: 0;
+			overflow: hidden;
+		}	
+		
+		@font-face {
+		  font-family: BASE;
+		   src: local('SimHei')
+		}
+				
+		@font-face {
+			font-family: 'tnr';
+			src: url('fonts/times.TTF') format('truetype');
+			font-weight: normal;
+			font-style: normal;
+			 unicode-range: U+30-39,U+61-7a,U+41-5a;
+		}
+		
+		#dialogdiv{
+			border-radius: 10px;
+			/* background-color: rgba(0,136,109,0.78); */
+			background-color:#ffffff;
+		}
+		
+		#title_div{
+			text-align:center;
+			font-family: 方正黑体,黑体,Microsoft YaHei;
+			color:#0091a7;
+			font-weight: bold;
+		}
+				
+		#scrollView {
+		    display: flex;
+		}
+ 
+		#scrollContent {
+		   color:#333333;
+		   font-family: 方正黑体,黑体,Microsoft YaHei;
+		   overflow: hidden;
+		}
+ 
+		#scrollTrack {
+		    width: 24px;
+		    display: flex;
+		    flex-direction: column;
+		    background-color:#ebf5f6;
+		    border-radius:25px;
+		}
+ 
+		#btnUp{
+			background-size:100% 100%;
+			-moz-background-size:100% 100%;
+			background-size: cover;
+			background-repeat: no-repeat;
+			background-image: url(icon/up.png)		
+		}
+ 
+		#btnDown {
+			background-size:100% 100%;
+			-moz-background-size:100% 100%;
+			background-size: cover;
+			background-repeat: no-repeat;
+			background-image: url(icon/down.png)	
+		} 
+
+		#scrollBar {
+			background-size:100% 100%;
+			-moz-background-size:100% 100%;
+			background-size: cover;
+			background-repeat: no-repeat;
+			background-image: url(icon/h.png)	
+		}
+ 
+		#trackDown {
+		    flex-grow: 1;
+		}
+ 		
+		/*当拖动滑块时，给body元素加上该类，防止鼠标的拖动导致网页内容的选择操作*/
+		.unselectable {
+		    -moz-user-select: none;
+		    -ms-user-select: none;
+		    user-select: none;
+		}				
+		p {
+			text-indent: 2em;
+			margin-block-start: 0;
+			margin-block-end: 0;
+			padding: 0;
+			margin: 0;
+		}
+</style>
+
+</head>
+<body>	
+<div id="dialogdiv">
+	<div id="dailog_content">
+		<div id="title_div" >操作提示</div>
+		<hr style= "border:0.8px dashed #d2d2d2" id="splittingLine" />
+		<div id="scrollView">
+			<div id="scrollContent">
+				<div class="rowdiv"  id="text_content">
+					<p>1.画点或直线：选择一种颜色的铅笔后，点击格点可以画点，从一个格点拖动到另一个格点可以画线。</p>
+					<p>2.擦除：选择橡皮，点击对应的点或者线，可以删除这个点或者线。</p>		
+					<p>3.移动：点击移动按钮切换到移动状态，拖动点或线平移，拖动线的端点改变端点位置。</p>
+				</div>									
+			</div>
+		        <!--滚动条区域-->
+		       <div id="scrollTrack" style="display:none">
+		            <!--小幅度向上滚动按钮-->
+		            <div id="btnUp"></div>
+		            <!--大幅度向上滚动点击区域-->
+		            <div id="trackUp"></div>
+		            <!--滚动条滑块-->
+		            <div id="scrollBar"></div>
+		            <!--大幅度向下滚动点击区域-->
+		            <div id="trackDown"></div>
+		            <!--小幅度向下滚动按钮-->
+		            <div id="btnDown"></div>
+		        </div>	
+		</div>
+	</div>
+</div>	
+<script>
+			/*
+			弹窗高度dHeight的设置（文件路径 js/config.js)
+				文字行数：1  dHeight：350
+				文字行数：2  dHeight：400
+				文字行数：3  dHeight：500
+				文字行数：4  dHeight：550
+				文字行数：5  dHeight：600
+				文字行数：6  dHeight：700
+				文字行数：7  dHeight：750
+				文字行数：8  dHeight：800				
+			*/
+
+			var html = document.getElementsByTagName('html')[0];
+			var width = html.clientWidth;
+			var height = html.clientHeight;
+			var leftSpace = height/800 *150;
+			var scale = Math.min(width/1280,height/720);  
+			var contentWidth = width - height/800 *150*2;
+			// if(toolConfig.type == 2){
+			// 	$('#title_div').html("操作提示");
+			// }
+			var dailogHeight = height/800*toolConfig.dHeight;
+			$('#dialogdiv').css({
+				width: width + 'px',
+				height:dailogHeight  + 'px',
+			})
+			
+			$('#dailog_content').css({
+				width: contentWidth + 'px',
+				height: dailogHeight + 'px',
+				"margin-left":height/800 *150+'px'
+			})
+			
+			//分割线
+			$('#splittingLine').css({
+				"margin-top":height/800 *20+'px'
+			})
+			
+			var textFontSize = 30*scale;										
+			//标题
+			$('#title_div').css({
+			  "padding-top":height/800/1.2 *40+'px',
+			  "font-size":textFontSize*(36/24)+'pt',
+			  "letter-spacing":height/800 *15+'pt'
+			})
+						
+			//内容区
+			$('#scrollView').css({
+			  width: width - leftSpace+ 'px',
+			  height:$('#dialogdiv').height() - $('#title_div').height() - $('#splittingLine').height() - height/800 *70 - height/800 *70+ 'px'
+			})
+			
+			$('#scrollContent').css({
+			  width: width -  leftSpace*2 + 'px',
+			  height:$('#scrollView').height()+ 'px',
+			  'margin-top':5*scale+'px'
+			})
+			
+			$('.rowdiv').css({
+			   "font-size":textFontSize+'pt',
+			   "line-height":textFontSize*1.65 +'pt',
+			    "letter-spacing":-scale *0.5+'pt'
+			})	
+						
+			$('#scrollTrack').css({
+			  width: height/800 *36 + 'px',
+			  height:$('#scrollView').height()+ 'px',
+			  "margin-left":height/800 *65+'px',
+			})	
+			
+			$('#btnUp').css({
+			  width: height/800 *36 + 'px',
+			  height: height/800 *36/24 * 26 + 'px',
+			})
+			
+			$('#btnDown').css({
+			  width: height/800 *36 + 'px',
+			  height: height/800 *36/24 * 26 + 'px',
+			})
+			
+			$('#scrollBar').css({
+			  width: height/800 *36 + 'px',
+			  height: height/800 *36/24 * 42 + 'px',
+			})						
+			
+			var heightDifference = parseInt($('#scrollContent').height() - $('#text_content').height());
+			if(heightDifference >= 0){
+				$('#scrollTrack').css("display","none");
+			}else{
+				$('#scrollTrack').css("display","flex");
+			}
+		  var dailogDiv = document.getElementById("dailog_content");
+		  dailogDiv.addEventListener("mousedown", touchstart);
+		  dailogDiv.addEventListener("touchstart", touchstart);
+		  dailogDiv.addEventListener("mousedown", touchstart);
+		  dailogDiv.addEventListener("touchstart", touchstart);
+	        
+        function touchstart(ev) {
+            var className = ev.target.className;
+            var ev = ev || window.event;
+            ev.preventDefault();
+        }
+
+        function touchmove(ev) {
+            var className = ev.target.className;
+            var ev = ev || window.event;
+            ev.preventDefault();
+        };
+
+        function touchup(ev) {
+            var className = ev.target.className;
+            var ev = ev || window.event;
+            ev.preventDefault();
+        };			
+</script>	
+<script src='js/script.js'></script>
+</body>
+
+</html>

@@ -1,0 +1,149 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <script src="./js/tool.js"></script>
+    <title>彩条</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            background-color: #f3eadc;
+            overflow: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+
+        #canvasBgView {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            position: relative;
+            background-image: radial-gradient(#0f5969, #102f3a);
+        }
+
+        #gridDisplayBtn {
+            background: url("./img/hidegrid.png");
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+        }
+
+        #gridDisplayBtn[class="selected"] {
+            background: url("./img/showgrid.png");
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+        }
+
+        #operationDiv {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            background-color: #009cb5;
+            z-index: 1000;
+            width: 100%;
+            height: 10%;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            align-content: center;
+        }
+
+        #operationDiv button {
+            width: 16.9vh;
+            height: 8vh;
+            outline: none;
+            border: none;
+            margin: 1vh;
+        }
+
+        #clearBtn {
+            background: url("./img/clear.png");
+            background-size: 100% 100%;
+            width: 10.7vh;
+            height: 8vh;
+            outline: none;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="canvasBgView">
+        <canvas id="bgCanvas"></canvas>
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <img id="trashImg" src="./img/delete.png" style="display: none;" />
+    <img id="trashSelectedImg" src="./img/deletes.png" style="display: none;" />
+
+    <div id="operationDiv">
+        <button id="gridDisplayBtn" onclick="configGridStatus(this)"></button>
+        <button id="clearBtn" onclick="clearCanvas()"></button>
+    </div>
+    <script type="text/javascript" language="javascript">
+        var toolTitle = "计数彩条";
+        var bgCanvas = document.getElementById("bgCanvas");
+        var bgContext = bgCanvas.getContext('2d');
+        var canvas = document.getElementById("canvas");
+        var context = canvas.getContext('2d');
+
+        var trashImg = document.getElementById('trashImg');
+        var trashSelectedImg = document.getElementById('trashSelectedImg');
+
+        var screenRatio = getPixelRatio(context);
+        var SCREENWIDTH, SCREENHEIGHT;
+        var startX, startY;
+
+        var barPerWidth, barPerHeight;
+        var bars = new Array();
+        var selectedBarIndex;
+
+        var trashX, trashY, trashWidth, trashHeight;
+        var borderWidth;
+        var canvasBgView = document.getElementById("canvasBgView");
+        var canvasLeft, canvasTop;
+        var gridX, gridY, rows, columns;
+        const colors = [
+            'rgba(255,255,255,0.8)',
+            'rgba(250,98,95,0.8)',
+            'rgba(243,138,0,0.8)',
+            'rgba(255,232,105,0.8)',
+            'rgba(139,194,76,0.8)',
+            'rgba(0,234,231,0.8)',
+            'rgba(52,141,255,0.8)',
+            'rgba(131,106,255,0.8)',
+            'rgba(124,86,39,0.8)',
+            'rgba(0,162,86,0.8)'
+        ]
+
+        var barBox;
+        var girdShow = false;
+
+
+        function clearCanvas(){bars=[];context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);drawBgCanvas();}function configGridStatus(_0x4ae76d){girdShow=!girdShow;if(girdShow){_0x4ae76d['className']='selected';}else{_0x4ae76d['className']='';}drawBgCanvas();}function touchdown(_0x55b04b){var _0x55b04b=_0x55b04b||window['event'];_0x55b04b['preventDefault']();if(_0x55b04b['type']['indexOf']('ouch')>-0x1){startX=_0x55b04b['touches'][0x0]['clientX']-canvasLeft;startY=_0x55b04b['touches'][0x0]['clientY']-canvasTop;}else{startX=_0x55b04b['clientX']-canvasLeft;startY=_0x55b04b['clientY']-canvasTop;}startX*=screenRatio;startY*=screenRatio;selectedBarIndex=-0x1;for(let _0x297857=0x0;_0x297857<bars['length'];_0x297857++){let _0x5e07d3=bars[_0x297857];if(startX>_0x5e07d3['x']&&startY>_0x5e07d3['y']&&startX<_0x5e07d3['x']+_0x5e07d3['type']*barPerWidth&&startY<_0x5e07d3['y']+barPerHeight){selectedBarIndex=_0x297857;}}if(selectedBarIndex==-0x1){for(let _0x1d8b69=0x0;_0x1d8b69<barBox['length'];_0x1d8b69++){let _0x7e3af4=barBox[_0x1d8b69];if(startX>barPerHeight&&startY>_0x7e3af4['y']&&startX<barPerHeight+barPerHeight&&startY<_0x7e3af4['y']+barPerHeight){bars['push']({'type':_0x7e3af4['type'],'x':startX-_0x7e3af4['type']*barPerWidth/0x2-borderWidth,'y':startY-barPerHeight/0x2-borderWidth,'color':_0x7e3af4['color']});selectedBarIndex=bars['length']-0x1;}}}console['log'](selectedBarIndex);if(selectedBarIndex==-0x1){return;}drawBgCanvas();let _0x274d22=bars[selectedBarIndex];context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);context['beginPath']();context['font']='bold\x20'+barPerHeight*0.7+'px\x20Comic\x20Sans\x20MS';context['textBaseline']='middle';context['textAlign']='center';context['fillStyle']=_0x274d22['color'];context['strokeStyle']='#ffffff';context['fillRect'](_0x274d22['x'],_0x274d22['y'],_0x274d22['type']*barPerWidth,barPerHeight);context['strokeRect'](_0x274d22['x'],_0x274d22['y'],_0x274d22['type']*barPerWidth,barPerHeight);context['fillStyle']='#333333';context['fillText'](_0x274d22['type'],_0x274d22['x']+_0x274d22['type']*barPerWidth-barPerWidth*0.5,_0x274d22['y']+barPerHeight*0.55);context['fill']();context['stroke']();lastX=startX;lastY=startY;canvas['addEventListener']('touchmove',touchmove);canvas['addEventListener']('touchend',touchup);canvas['addEventListener']('mousemove',touchmove);canvas['addEventListener']('mouseup',touchup);}function touchmove(_0x2b3638){var _0x2b3638=_0x2b3638||window['event'];_0x2b3638['preventDefault']();if(selectedBarIndex==-0x1){return;}var _0x510848,_0x5a6049;if(_0x2b3638['type']['indexOf']('ouch')>-0x1){_0x510848=_0x2b3638['touches'][0x0]['clientX']-canvasLeft;_0x5a6049=_0x2b3638['touches'][0x0]['clientY']-canvasTop;}else{_0x510848=_0x2b3638['clientX']-canvasLeft;_0x5a6049=_0x2b3638['clientY']-canvasTop;}_0x510848*=screenRatio;_0x5a6049*=screenRatio;let _0x10ffcf=bars[selectedBarIndex];_0x10ffcf['x']+=_0x510848-lastX;_0x10ffcf['y']+=_0x5a6049-lastY;context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);context['beginPath']();context['font']='bold\x20'+barPerHeight*0.7+'px\x20Comic\x20Sans\x20MS';context['textBaseline']='middle';context['textAlign']='center';context['fillStyle']=_0x10ffcf['color'];context['strokeStyle']='#ffffff';context['fillRect'](_0x10ffcf['x'],_0x10ffcf['y'],_0x10ffcf['type']*barPerWidth,barPerHeight);context['strokeRect'](_0x10ffcf['x'],_0x10ffcf['y'],_0x10ffcf['type']*barPerWidth,barPerHeight);context['fillStyle']='#333333';context['fillText'](_0x10ffcf['type'],_0x10ffcf['x']+_0x10ffcf['type']*barPerWidth-barPerWidth*0.5,_0x10ffcf['y']+barPerHeight*0.55);context['fill']();context['stroke']();if(_0x510848>trashX&&_0x5a6049>trashY&&_0x510848<trashX+trashWidth&&_0x5a6049<trashY+trashHeight){bgContext['drawImage'](trashSelectedImg,trashX,trashY,trashWidth,trashHeight);}else{bgContext['drawImage'](trashImg,trashX,trashY,trashWidth,trashHeight);}lastX=_0x510848;lastY=_0x5a6049;}function touchup(_0x693c70){var _0x693c70=_0x693c70||window['event'];_0x693c70['preventDefault']();if(selectedBarIndex==-0x1){return;}var _0x1f3ebc,_0x169ef8;if(_0x693c70['type']['indexOf']('ouch')>-0x1){_0x1f3ebc=_0x693c70['changedTouches'][0x0]['clientX']-canvasLeft;_0x169ef8=_0x693c70['changedTouches'][0x0]['clientY']-canvasTop;}else{_0x1f3ebc=_0x693c70['clientX']-canvasLeft;_0x169ef8=_0x693c70['clientY']-canvasTop;}_0x1f3ebc*=screenRatio;_0x169ef8*=screenRatio;context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);if(_0x1f3ebc>trashX&&_0x169ef8>trashY&&_0x1f3ebc<trashX+trashWidth&&_0x169ef8<trashY+trashHeight){bars['splice'](selectedBarIndex,0x1);}else{let _0x12dbd2=bars[selectedBarIndex];_0x12dbd2['x']=gridX+Math['round']((_0x12dbd2['x']-gridX)/barPerWidth)*barPerWidth;_0x12dbd2['y']=gridY+Math['round']((_0x12dbd2['y']-gridY)/barPerHeight)*barPerHeight;if(_0x12dbd2['x']<gridX){_0x12dbd2['x']=gridX;}else if(_0x12dbd2['x']+_0x12dbd2['type']*barPerWidth>gridX+columns*barPerWidth){_0x12dbd2['x']=gridX+columns*barPerWidth-_0x12dbd2['type']*barPerWidth;}if(_0x12dbd2['y']<gridY){_0x12dbd2['y']=gridY;}else if(_0x12dbd2['y']+barPerHeight>gridY+rows*barPerHeight){_0x12dbd2['y']=gridY+rows*barPerHeight-barPerHeight;}}selectedBarIndex=-0x1;drawBgCanvas();canvas['removeEventListener']('touchmove',touchmove);canvas['removeEventListener']('mousemove',touchmove);canvas['removeEventListener']('touchend',touchup);canvas['removeEventListener']('mouseup',touchup);}function drawBgCanvas(){bgContext['clearRect'](0x0,0x0,bgCanvas['width'],bgCanvas['height']);bgContext['textBaseline']='middle';bgContext['textAlign']='center';if(girdShow){bgContext['beginPath']();bgContext['strokeStyle']='#636363';bgContext['lineWidth']=0x2;for(let _0x45e281=0x0;_0x45e281<=rows;_0x45e281++){bgContext['moveTo'](gridX,gridY+barPerHeight*_0x45e281);bgContext['lineTo'](gridX+columns*barPerWidth,gridY+barPerHeight*_0x45e281);}for(let _0x3c3a79=0x0;_0x3c3a79<=columns;_0x3c3a79++){bgContext['moveTo'](gridX+_0x3c3a79*barPerWidth,gridY);bgContext['lineTo'](gridX+_0x3c3a79*barPerWidth,gridY+barPerHeight*rows);}bgContext['stroke']();bgContext['beginPath']();bgContext['font']='bold\x20'+barPerHeight*0.6+'px\x20Comic\x20Sans\x20MS';bgContext['fillStyle']='#c32b32';for(let _0x14f05e=0x0;_0x14f05e<Math['min'](0xa,columns);_0x14f05e++){bgContext['fillText'](_0x14f05e+0x1,gridX+(_0x14f05e+0.5)*barPerWidth,gridY-barPerHeight*0.5);}bgContext['beginPath']();bgContext['fillStyle']='#4f71eb';for(let _0x3fd440=0xa;_0x3fd440<columns;_0x3fd440++){bgContext['fillText'](_0x3fd440+0x1,gridX+(_0x3fd440+0.5)*barPerWidth,gridY-barPerHeight*0.5);}}bgContext['font']='bold\x20'+barPerHeight*0.7+'px\x20Comic\x20Sans\x20MS';for(let _0x36a704=0x0;_0x36a704<0xa;_0x36a704++){let _0x590559=barBox[_0x36a704];bgContext['beginPath']();bgContext['fillStyle']=_0x590559['color'];bgContext['fillRect'](barPerHeight,_0x590559['y'],barPerHeight,barPerHeight);bgContext['fillStyle']='#333333';bgContext['fillText'](_0x590559['type'],_0x590559['x']+_0x590559['type']*barPerWidth-barPerWidth*0.5,_0x590559['y']+barPerHeight*0.55);bgContext['fill']();}for(let _0x598dfc=0x0;_0x598dfc<bars['length'];_0x598dfc++){if(_0x598dfc==selectedBarIndex){continue;}let _0x2a2620=bars[_0x598dfc];bgContext['beginPath']();bgContext['fillStyle']=_0x2a2620['color'];bgContext['strokeStyle']='#ffffff';bgContext['fillRect'](_0x2a2620['x'],_0x2a2620['y'],_0x2a2620['type']*barPerWidth,barPerHeight);bgContext['strokeRect'](_0x2a2620['x'],_0x2a2620['y'],_0x2a2620['type']*barPerWidth,barPerHeight);bgContext['fillStyle']='#333333';bgContext['fillText'](_0x2a2620['type'],_0x2a2620['x']+_0x2a2620['type']*barPerWidth-barPerWidth*0.5,_0x2a2620['y']+barPerHeight*0.55);bgContext['fill']();bgContext['stroke']();}}window['onload']=function(){var _0xdb4255='rzya03d1560bb650f06';SCREENWIDTH=document['documentElement']['clientWidth'];SCREENHEIGHT=document['documentElement']['clientHeight'];borderWidth=0x0;canvas['style']['width']=SCREENWIDTH+'px';canvas['style']['height']=SCREENHEIGHT+'px';canvas['width']=Math['round'](SCREENWIDTH*screenRatio);canvas['height']=Math['round'](SCREENHEIGHT*screenRatio);bgCanvas['style']['width']=SCREENWIDTH+'px';bgCanvas['style']['height']=SCREENHEIGHT+'px';bgCanvas['width']=Math['round'](SCREENWIDTH*screenRatio);bgCanvas['height']=Math['round'](SCREENHEIGHT*screenRatio);canvasLeft=0x0;canvasTop=0x0;barPerWidth=Math['min'](Math['floor'](canvas['width']*0.1/0x3),Math['floor'](canvas['height']*0.06));barPerHeight=barPerWidth;barBox=new Array();for(let _0x2a794a=0x0;_0x2a794a<0xa;_0x2a794a++){barBox['push']({'type':_0x2a794a+0x1,'x':borderWidth-barPerWidth*_0x2a794a+barPerHeight,'y':canvas['height']*0.85-(0xa-_0x2a794a)*(barPerHeight+0xa),'color':colors[_0x2a794a]});}trashHeight=canvas['height']*0.08;trashWidth=trashHeight*0x19a/0x8e;trashX=canvas['width']-trashWidth-0xa*screenRatio;trashY=canvas['height']*0.9-trashHeight-0xa*screenRatio;rows=Math['floor'](canvas['height']*0.9/barPerWidth)-0x2;columns=Math['floor'](canvas['width']/barPerWidth)-0x3;gridX=(canvas['width']-barPerWidth*columns)/0x2+barPerHeight;gridY=(canvas['height']*0.95-barPerWidth*rows)*0.6;drawBgCanvas();canvas['addEventListener']('touchstart',touchdown);canvas['addEventListener']('mousedown',touchdown);};
+    
+    </script>
+</body>
+
+</html>

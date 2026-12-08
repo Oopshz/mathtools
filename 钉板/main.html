@@ -1,0 +1,300 @@
+<!-- 睿知云交互式教学工具 人教社2021定制版，未经授权不得修改、传播 -->
+<!-- Copyright ©2018-2021 www.ruizhiyun.net, All Rights Reserved -->
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="./js/jquery.min.js"></script>
+    <script src="./js/tool.js"></script>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <title>创作四边形</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #d1ebff;
+            overflow: hidden;
+        }
+
+        #canvasbg {
+            box-sizing: border-box;
+            border: 3vh solid transparent;
+            background-origin: border-box;
+            -moz-border-image: url("./img/ironBorder.png") 27 27 round;
+            -webkit-border-image: url("./img/ironBorder.png") 27 27 round;
+            -o-border-image: url("./img/ironBorder.png") 27 27 round;
+            border-image: url("./img/ironBorder.png") 27 27 round;
+            background-color: #a5cef3;
+        }
+
+        #canvas3,
+        #canvas2,
+        #canvas,
+        #canvasFront{
+            position: absolute;
+            left: 3vh;
+            top: 3vh;
+        }
+
+        #canvasRight{
+            margin-top: 3vh;
+        }
+
+        #canvas3,
+        #canvasFront {
+            pointer-events: none;
+        }
+
+        #bottomDiv{
+            position:absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 10%;
+            background-color: #009cb5;
+        }
+
+        #buttonDiv {
+            position: absolute;
+            left: 0;
+            width: 38vw;
+            bottom: 0;
+            height: 10%;
+            display: flex;
+            align-items: center;
+            align-content: center;
+            justify-content: center;
+        }
+
+        #canvasRight {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: calc(67% - 6vh);
+            height: 100%;
+        }
+
+
+        #trashDiv {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: calc(33% + 6vh);
+            background-color: rgb(80, 80, 80);
+            display: none;
+            
+        }
+
+        #trashDiv #trashcanImg {
+            position: relative;
+            left: 50%;
+            top: 50%;
+            transform: translateX(-50%) translateY(-50%);
+        }
+
+        .dashedbottom {
+            outline: none;
+            border: none;
+            cursor: pointer;
+            width: 24.75vh;
+            height: 9vh;
+            background:url("./img/labelbtn.png");
+            background-repeat: no-repeat;
+            background-size: 24.75vh 9vh;
+        }
+
+
+
+        .number {
+            position: absolute;
+            background-color: #fff;
+            display: none;
+            width: 180px;
+            height: 110px;
+            font-size: 25px;
+            border: none;
+
+            background:url("./img/tablebg.png");
+            background-repeat: no-repeat;
+            background-size: 180px 110px;
+        }
+
+        .number tr {
+            height: 46px;
+        }
+
+        .number tr:first-child {
+            border-bottom: 1px solid #cbb9a4;
+        }
+
+        .number td {
+            width: 160px;
+            color: #333333;
+            text-align: center;
+            border-radius: 5px;
+            font-family: 方正黑体,黑体,Microsoft YaHei;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            align-content: center;
+            justify-content: center;
+        }
+
+        .checked {
+            margin-top: 15px;
+            margin-left: -10px;
+            width: 25px;
+            height: 25px;
+            visibility: hidden;
+        }
+
+        .number td:hover {
+            cursor: pointer;
+        }
+
+        .number td span {
+            margin-left: 20px;
+        }
+
+        .num {
+            background-color: #decac3;
+            border: 2px solid white;
+            border-radius: 12px;
+        }
+
+        .number table {
+            border-spacing: 5px 3px;
+            border-collapse: separate;
+            color: #ecfabe;
+
+        }
+
+        .billion {
+            position: absolute;
+            bottom: 0.05vh;
+            left: 38%;
+        }
+
+        #resetBtn {
+            outline: none;
+            border: none;
+            width: 16.66vh;
+            height: 8vh;
+            background:url("./img/resetbtn.png");
+            background-repeat: no-repeat;
+            background-size: 16.66vh 8vh;
+            margin-right: 4vh;
+        }
+
+        #confirmBtn {
+            outline: none;
+            border: none;
+            width: 16.66vh;
+            height: 8vh;
+            background:url("./img/confirmbtn.png");
+            background-repeat: no-repeat;
+            background-size: 16.66vh 8vh;
+        }
+    </style>
+    </header>
+
+<body>
+    <div id="canvasbg">
+
+    </div>
+    <canvas id="canvas2"></canvas>
+
+    <canvas id="canvas"></canvas>
+
+    <canvas id="canvas3"></canvas>
+    <canvas id="canvasRight"></canvas>
+    <canvas id="canvasFront"></canvas>
+    <img id="elastic" src="./img/elastic.png" style="display:none">
+    <img id="nail" src="./img/nail.png" style="display:none">
+    <img id="nail2" src="./img/nail2.png" style="display:none">
+    <div id="bottomDiv">
+        
+    </div>
+    <div id="buttonDiv">
+        <button id="resetBtn" onclick="initPoints()">
+        </button>
+        <button id="confirmBtn" onclick="confirm()">
+        </button>
+
+    </div>
+
+
+    <img id="rightTrapezoidImg" src="./img/rightTrapezoid.png"
+        style="display:none">
+    <img id="isoscelesTrapezoidImg" src="./img/isoscelesTrapezoid.png"
+        style="display:none">
+
+    <img id="trashcanImg" src="./img/trashcansmall.png"
+        style="display: none;">
+
+    <img id="trashcanSmallImg" src="./img/trashcansmall.png"
+        style="display:none">
+    <div class="billion" style="display: none">
+        <button id="labelBtn" class="dashedbottom"></button>
+
+        <div class="number">
+            <table>
+                <tr>
+                    <td><span>等腰梯形</span><img id="checked0" class="checked" src="./img/checked.png"></td>
+                </tr>
+                <tr>
+                    <td><span>直角梯形</span><img id="checked1" class="checked" src="./img/checked.png"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <script type="text/javascript" language="javascript">
+        var toolTitle = "创作四边形";
+        var first, second;
+        var SCREENWIDTH, SCREENHEIGHT;
+        var canvasbg = document.getElementById('canvasbg');
+        var canvas = document.getElementById('canvas');
+        var context = canvas.getContext('2d');
+        var canvas2 = document.getElementById('canvas2');
+        var context2 = canvas2.getContext('2d');
+        var canvas3 = document.getElementById('canvas3');
+        var context3 = canvas3.getContext('2d');
+        var canvasFront = document.getElementById("canvasFront");
+        var contextFront = canvasFront.getContext('2d');
+        var canvasRight = document.getElementById("canvasRight");
+        var contextRight = canvasRight.getContext('2d');
+        var trashDiv = document.getElementById("trashcanSmallImg");
+        var trashcanImg = document.getElementById("trashcanImg");
+        var startX, startY, gridSize;
+        var fontSize;
+        var lpr, lpc, rows, columns;
+        var elasticImg = document.getElementById("elastic");
+        var nailImg = document.getElementById("nail");
+        var nail2Img = document.getElementById("nail2");
+        var points = new Array();
+        var ERRORALLOWED = 10;
+        var insertedIndex = -1;
+
+        var aniTimes = 0;
+        const aniDue = 100;
+        var selectedGraphIndex = -1;
+        var selectedLabelIndex = -1;
+        var graphs = new Array();
+        var labels = new Array();
+        var labelWidth, labelHeight;
+        var trashX, trashY, trashWidth, trashHeight;
+        var canDeleted = false;
+
+        var screenRatio;
+        var canvasWidth, canvasHeight;
+        (function(_0x5a46de){_0x5a46de['fn']['styleddrop']=function(){return this['each'](function(){var _0x99a7ed=_0x5a46de(this);var _0x28bbe2;var _0x5381ab=0xa;var _0x597be1=!![];_0x99a7ed['find']('.dashedbottom')['click'](function(){if(_0x597be1){_0x597be1=![];setTimeout(function(){_0x597be1=!![];},0x64);_0x28bbe2=this;_0x5a46de('.number')['css']('bottom',SCREENHEIGHT*0.105);_0x5a46de('.number')['css']('left',_0x28bbe2['offsetLeft']+0xa);_0x99a7ed['find']('.number')['fadeIn'](0x190);}});_0x99a7ed['find']('.number\x20td')['click'](function(){if(_0x597be1){_0x597be1=![];setTimeout(function(){_0x597be1=!![];},0x12c);var _0x43034f=_0x5a46de(this)['html']();if(_0x43034f['indexOf']('等腰梯形')>-0x1){labels[0x0]['show']=!labels[0x0]['show'];if(labels[0x0]['show']){document['getElementById']('checked0')['style']['visibility']='visible';}else{document['getElementById']('checked0')['style']['visibility']='hidden';}drawRightGraphs();_0x99a7ed['find']('.number')['fadeOut'](0x190);}else if(_0x43034f['indexOf']('直角梯形')>-0x1){labels[0x1]['show']=!labels[0x1]['show'];if(labels[0x1]['show']){document['getElementById']('checked1')['style']['visibility']='visible';}else{document['getElementById']('checked1')['style']['visibility']='hidden';}drawRightGraphs();_0x99a7ed['find']('.number')['fadeOut'](0x190);}}});});};}(jQuery));$(function(){$('.billion')['styleddrop']();});document['oncontextmenu']=function(){return![];};function confirm(){if(points['length']<=0x2){return;}if(points['length']<0x3){return;}console['log'](points);var _0x316517=0x2710,_0x11f8a7=0x2710,_0x413a93=-0x2710,_0x2a745c=-0x2710;for(var _0x5ba3fc=0x0;_0x5ba3fc<points['length'];_0x5ba3fc++){if(points[_0x5ba3fc]['column']>_0x413a93){_0x413a93=points[_0x5ba3fc]['column'];}if(points[_0x5ba3fc]['column']<_0x316517){_0x316517=points[_0x5ba3fc]['column'];}if(points[_0x5ba3fc]['row']>_0x2a745c){_0x2a745c=points[_0x5ba3fc]['row'];}if(points[_0x5ba3fc]['row']<_0x11f8a7){_0x11f8a7=points[_0x5ba3fc]['row'];}}var _0x38e2b6=gridSize*(_0x413a93-_0x316517);var _0x1268aa=gridSize*(_0x2a745c-_0x11f8a7);var _0x4e43dd=gridSize;var _0x38fcac=new Array();for(var _0x5ba3fc=0x0;_0x5ba3fc<points['length'];_0x5ba3fc++){_0x38fcac['push']({'column':points[_0x5ba3fc]['column'],'row':points[_0x5ba3fc]['row']});}putGraph(_0x38fcac,_0x4e43dd,_0x316517,_0x11f8a7,_0x1268aa);}function drawFrontGraph(_0xb55f9e){contextFront['clearRect'](0x0,0x0,SCREENWIDTH,SCREENHEIGHT);contextFront['beginPath']();contextFront['lineCap']='round';contextFront['lineJoin']='round';var _0x40b8d3=contextFront['createPattern'](elasticImg,'repeat');contextFront['strokeStyle']=_0x40b8d3;contextFront['lineWidth']=0x5;contextFront['moveTo'](_0xb55f9e[0x0]['x'],_0xb55f9e[0x0]['y']);for(var _0x1d7e39=0x1;_0x1d7e39<_0xb55f9e['length'];_0x1d7e39++){contextFront['lineTo'](_0xb55f9e[_0x1d7e39]['x'],_0xb55f9e[_0x1d7e39]['y']);}contextFront['lineTo'](_0xb55f9e[0x0]['x'],_0xb55f9e[0x0]['y']);contextFront['stroke']();}function putGraph(_0x3b32ad,_0x5f96f0,_0x547772,_0x8d544c,_0x4f7a54){for(var _0x30cc3c=0x0;_0x30cc3c<_0x3b32ad['length'];_0x30cc3c++){_0x3b32ad[_0x30cc3c]['x']=startX+_0x3b32ad[_0x30cc3c]['column']*gridSize-_0x3b32ad[_0x30cc3c]['column']*(gridSize-_0x5f96f0)*aniTimes/aniDue-(startX+_0x547772*_0x5f96f0-canvas['width']-0x32)*aniTimes/aniDue;_0x3b32ad[_0x30cc3c]['y']=startY+_0x3b32ad[_0x30cc3c]['row']*gridSize-_0x3b32ad[_0x30cc3c]['row']*(gridSize-_0x5f96f0)*aniTimes/aniDue-(startY+_0x8d544c*_0x5f96f0-canvas['height']*0.9+_0x4f7a54+0x14)*aniTimes/aniDue;}drawFrontGraph(_0x3b32ad);if(aniTimes<aniDue){aniTimes++;window['requestAnimationFrame'](function(){putGraph(_0x3b32ad,_0x5f96f0,_0x547772,_0x8d544c,_0x4f7a54);});}else{for(var _0x30cc3c=0x0;_0x30cc3c<_0x3b32ad['length'];_0x30cc3c++){_0x3b32ad[_0x30cc3c]['x']-=canvas['width']+0x1e;}graphs['push']({'points':_0x3b32ad,'gridSize':_0x5f96f0,'fillColor':'white','strokeColor':'black'});aniTimes=0x0;contextFront['clearRect'](0x0,0x0,SCREENWIDTH,SCREENHEIGHT);drawRightGraphs();}}function drawDeleteArea(){contextRight['beginPath']();if(canDeleted){contextRight['fillStyle']='#ff3838';}else{contextRight['fillStyle']='white';}contextRight['textBaseline']='middle';contextRight['textAlign']='center';contextRight['font']='bold\x20'+trashHeight*0.6+'px\x20方正黑体,黑体,Microsoft\u00a0YaHei';contextRight['drawImage'](trashcanImg,trashX+trashWidth/0x4-trashHeight*0x45/0xe4,trashY,trashHeight*0x45/0x72,trashHeight);contextRight['fillText']('删除区',trashX+trashWidth*0x2/0x3,trashY+trashHeight*0.5);contextRight['setLineDash']([]);}function drawRightGraphs(){contextRight['clearRect'](0x0,0x0,canvasRight['width'],canvasRight['height']);for(var _0x17df58=0x0;_0x17df58<graphs['length'];_0x17df58++){var _0x29af70=graphs[_0x17df58];contextRight['beginPath']();contextRight['lineCap']='round';contextRight['lineJoin']='round';var _0x464040=contextRight['createPattern'](elasticImg,'repeat');contextRight['strokeStyle']=_0x464040;contextRight['lineWidth']=0x5;contextRight['moveTo'](_0x29af70['points'][0x0]['x'],_0x29af70['points'][0x0]['y']);for(var _0xc8ac51=0x1;_0xc8ac51<_0x29af70['points']['length'];_0xc8ac51++){contextRight['lineTo'](_0x29af70['points'][_0xc8ac51]['x'],_0x29af70['points'][_0xc8ac51]['y']);}contextRight['lineTo'](_0x29af70['points'][0x0]['x'],_0x29af70['points'][0x0]['y']);contextRight['stroke']();}for(var _0x17df58=0x0;_0x17df58<labels['length'];_0x17df58++){var _0x42acf9=labels[_0x17df58];if(_0x42acf9['show']){contextRight['drawImage'](_0x42acf9['img'],_0x42acf9['x'],_0x42acf9['y'],labelWidth,labelHeight);}}}function drawBg(){context2['clearRect'](0x0,0x0,canvas['width'],canvas['height']);context2['beginPath']();context2['strokeStyle']='#c7dff6';for(var _0x56dd4a=0x1;_0x56dd4a<rows;_0x56dd4a++){context2['moveTo'](startX,startY+_0x56dd4a*gridSize);context2['lineTo'](startX+(columns-0x1)*gridSize,startY+_0x56dd4a*gridSize);}for(var _0x4b4fc8=0x0;_0x4b4fc8<columns;_0x4b4fc8++){context2['moveTo'](startX+_0x4b4fc8*gridSize,startY+gridSize);context2['lineTo'](startX+_0x4b4fc8*gridSize,startY+(rows-0x1)*gridSize);}context2['stroke']();context3['beginPath']();for(var _0x56dd4a=0x1;_0x56dd4a<rows;_0x56dd4a++){for(var _0x4b4fc8=0x0;_0x4b4fc8<columns;_0x4b4fc8++){context3['moveTo'](startX+_0x4b4fc8*gridSize,startY+_0x56dd4a*gridSize);context3['drawImage'](nailImg,startX+(_0x4b4fc8-0.5)*gridSize,startY+(_0x56dd4a-0.5)*gridSize,gridSize,gridSize);}}}function checkPoint(_0x566106,_0x165d1c){for(var _0x21a880=0x0;_0x21a880<points['length'];_0x21a880++){var _0x564dec=points[_0x21a880];var _0x5be2d8=startX+_0x564dec['column']*gridSize;var _0x434e69=startY+_0x564dec['row']*gridSize;if(Math['pow'](_0x566106-_0x5be2d8,0x2)+Math['pow'](_0x165d1c-_0x434e69,0x2)<Math['pow'](ERRORALLOWED,0x2)){if(points['length']>0x2){lpr=_0x564dec['row'];lpc=_0x564dec['column'];points['splice'](_0x21a880,0x1);}return _0x21a880;}}for(var _0x21a880=0x0;_0x21a880<points['length'];_0x21a880++){var _0x2b67b7=points[_0x21a880];var _0x3c47e1=(_0x21a880+0x1)%points['length'];var _0x1a04c3=points[_0x3c47e1];var _0x55258e=startX+_0x2b67b7['column']*gridSize;var _0x52ae4b=startY+_0x2b67b7['row']*gridSize;var _0x401dd5=startX+_0x1a04c3['column']*gridSize;var _0x4791cb=startY+_0x1a04c3['row']*gridSize;if(_0x2b67b7['column']==_0x1a04c3['column']){if(_0x165d1c>Math['min'](_0x52ae4b,_0x4791cb)&&_0x165d1c<Math['max'](_0x52ae4b,_0x4791cb)&&Math['abs'](_0x566106-_0x55258e)<ERRORALLOWED){return _0x3c47e1;}}else if(_0x2b67b7['row']==_0x1a04c3['row']){if(_0x566106>Math['min'](_0x55258e,_0x401dd5)&&_0x566106<Math['max'](_0x55258e,_0x401dd5)&&Math['abs'](_0x165d1c-_0x52ae4b)<ERRORALLOWED){return _0x3c47e1;}}else{var _0x289e8c=(_0x52ae4b-_0x4791cb)/(_0x55258e-_0x401dd5);var _0x3bc398=_0x4791cb-_0x289e8c*_0x401dd5;var _0x412dd2=Math['abs']((_0x289e8c*_0x566106-_0x165d1c+_0x3bc398)/Math['sqrt'](_0x289e8c*_0x289e8c+0x1));if(_0x412dd2<ERRORALLOWED){if(_0x165d1c>Math['min'](_0x52ae4b,_0x4791cb)&&_0x165d1c<Math['max'](_0x52ae4b,_0x4791cb)){return _0x3c47e1;}}}}return-0x1;}function drawLines(_0x1dcbc2,_0x18dd59){console['log']('drawLines\x20start');context['clearRect'](0x0,0x0,canvas['width'],canvas['height']);var _0x140878=context['createPattern'](elasticImg,'repeat');context['strokeStyle']=_0x140878;if(points['length']==0x2&&insertedIndex==-0x1){context['save']();context['beginPath']();var _0x5529ff=Math['atan2'](points[0x0]['row']-points[0x1]['row'],points[0x0]['column']-points[0x1]['column']);if(isNaN(_0x5529ff)){_0x5529ff=Math['PI']/0x2;}var _0x1a6822=startX+gridSize*(points[0x0]['column']+points[0x1]['column'])/0x2;var _0x485567=startY+gridSize*(points[0x0]['row']+points[0x1]['row'])/0x2;var _0x3884a3=Math['sqrt'](Math['pow'](gridSize*(points[0x0]['row']-points[0x1]['row']),0x2)+Math['pow'](gridSize*(points[0x0]['column']-points[0x1]['column']),0x2))/0x2;context['translate'](_0x1a6822,_0x485567);context['rotate'](_0x5529ff);context['scale'](0x1,0.1*gridSize/_0x3884a3);context['lineWidth']=0xa/(gridSize/_0x3884a3);context['moveTo'](_0x3884a3,0x0);context['arc'](0x0,0x0,_0x3884a3,0x0,Math['PI']*0x2,![]);context['stroke']();context['restore']();}else{console['log'](points);context['beginPath']();context['lineJoin']='round';context['lineWidth']=0x5;for(var _0x47d3d1=0x0;_0x47d3d1<points['length'];_0x47d3d1++){if(_0x47d3d1==insertedIndex){if(_0x47d3d1==0x0){context['moveTo'](_0x1dcbc2,_0x18dd59);console['log']('moveTo:'+_0x1dcbc2+','+_0x18dd59);}else{context['lineTo'](_0x1dcbc2,_0x18dd59);console['log']('lineTo:'+_0x1dcbc2+','+_0x18dd59);}}if(insertedIndex==0x0||_0x47d3d1!=0x0){context['lineTo'](startX+points[_0x47d3d1]['column']*gridSize,startY+points[_0x47d3d1]['row']*gridSize);console['log']('lineTo:'+points[_0x47d3d1]['column']+','+points[_0x47d3d1]['row']);}else if(_0x47d3d1==0x0){context['moveTo'](startX+points[_0x47d3d1]['column']*gridSize,startY+points[_0x47d3d1]['row']*gridSize);console['log']('moveTo:'+points[_0x47d3d1]['column']+','+points[_0x47d3d1]['row']);}}if(insertedIndex==0x0){context['lineTo'](_0x1dcbc2,_0x18dd59);console['log']('lineTo:'+_0x1dcbc2+','+_0x18dd59);}else if(insertedIndex==points['length']){context['lineTo'](_0x1dcbc2,_0x18dd59);context['lineTo'](startX+points[0x0]['column']*gridSize,startY+points[0x0]['row']*gridSize);}else{context['lineTo'](startX+points[0x0]['column']*gridSize,startY+points[0x0]['row']*gridSize);console['log']('lineTo:'+points[0x0]['column']+','+points[0x0]['row']);}context['stroke']();console['log']('drawLines\x20end');}}function touchdown(_0x92c54c){var _0x92c54c=_0x92c54c||window['event'];_0x92c54c['preventDefault']();var _0xbbd081,_0x1533ef;if(_0x92c54c['type']['indexOf']('ouch')>-0x1){_0xbbd081=_0x92c54c['touches'][0x0]['clientX']-canvas['offsetLeft'];_0x1533ef=_0x92c54c['touches'][0x0]['clientY']-canvas['offsetTop'];}else{_0xbbd081=_0x92c54c['clientX']-canvas['offsetLeft'];_0x1533ef=_0x92c54c['clientY']-canvas['offsetTop'];}_0xbbd081*=screenRatio;_0x1533ef*=screenRatio;insertedIndex=checkPoint(_0xbbd081,_0x1533ef);console['log'](lpr+','+lpc);console['log']('insertedIndex\x20is\x20'+insertedIndex);lastX=startX;lastY=startY;document['addEventListener']('touchmove',touchmove);document['addEventListener']('touchend',touchup);document['addEventListener']('mousemove',touchmove);document['addEventListener']('mouseup',touchup);}function touchmove(_0x5bfcb0){var _0x5bfcb0=_0x5bfcb0||window['event'];_0x5bfcb0['preventDefault']();if(insertedIndex==-0x1){return;}var _0x125beb,_0x2d46a5;if(_0x5bfcb0['type']['indexOf']('ouch')>-0x1){_0x125beb=_0x5bfcb0['touches'][0x0]['clientX']-canvas['offsetLeft'];_0x2d46a5=_0x5bfcb0['touches'][0x0]['clientY']-canvas['offsetTop'];}else{_0x125beb=_0x5bfcb0['clientX']-canvas['offsetLeft'];_0x2d46a5=_0x5bfcb0['clientY']-canvas['offsetTop'];}_0x125beb*=screenRatio;_0x2d46a5*=screenRatio;drawLines(_0x125beb,_0x2d46a5);var _0x2c0def=Math['round']((_0x2d46a5-startY)/gridSize);var _0x534984=Math['round']((_0x125beb-startX)/gridSize);if(_0x2c0def==0x0||_0x534984==columns||_0x2c0def==rows){}else if(Math['pow'](startX+_0x534984*gridSize-_0x125beb,0x2)+Math['pow'](startY+_0x2c0def*gridSize-_0x2d46a5,0x2)<Math['pow'](ERRORALLOWED,0x2)){context['drawImage'](nail2Img,startX+(_0x534984-0.5)*gridSize,startY+(_0x2c0def-0.5)*gridSize,gridSize,gridSize);}lastX=_0x125beb;lastY=_0x2d46a5;};function touchup(_0x8e5a67){var _0x8e5a67=_0x8e5a67||window['event'];_0x8e5a67['preventDefault']();if(insertedIndex==-0x1){return;}var _0x701b56,_0x4e9bcb;if(_0x8e5a67['type']['indexOf']('ouch')>-0x1){_0x701b56=_0x8e5a67['changedTouches'][0x0]['clientX']-canvas['offsetLeft'];_0x4e9bcb=_0x8e5a67['changedTouches'][0x0]['clientY']-canvas['offsetTop'];}else{_0x701b56=_0x8e5a67['clientX']-canvas['offsetLeft'];_0x4e9bcb=_0x8e5a67['clientY']-canvas['offsetTop'];}_0x701b56*=screenRatio;_0x4e9bcb*=screenRatio;var _0xa0ac62=Math['round']((_0x4e9bcb-startY)/gridSize);var _0x4a685d=Math['round']((_0x701b56-startX)/gridSize);var _0x475cb9=![];if(_0xa0ac62==0x0||_0x4a685d==columns||_0xa0ac62==rows){_0x475cb9=!![];}if(!_0x475cb9&&Math['pow'](_0x701b56-startX-_0x4a685d*gridSize,0x2)+Math['pow'](_0x4e9bcb-startY-_0xa0ac62*gridSize,0x2)>Math['pow'](ERRORALLOWED,0x2)){_0x475cb9=!![];}if(!_0x475cb9){for(var _0x3a589a=0x0;_0x3a589a<points['length'];_0x3a589a++){if(points[_0x3a589a]['row']==_0xa0ac62&&points[_0x3a589a]['column']==_0x4a685d){_0x475cb9=!![];break;}}}if(!_0x475cb9){points['splice'](insertedIndex,0x0,{'column':_0x4a685d,'row':_0xa0ac62});}arrangePoints();if(points['length']==0x1){points['push']({'column':lpc,'row':lpr});}insertedIndex=-0x1;drawLines();console['log'](points);document['removeEventListener']('touchmove',touchmove);document['removeEventListener']('mousemove',touchmove);document['removeEventListener']('touchend',touchup);document['removeEventListener']('mouseup',touchup);};function arrangePoints(){for(var _0x5d320a=0x0;_0x5d320a<points['length'];_0x5d320a++){if(points['length']>0x2){var _0x5d8a0f=(_0x5d320a-0x1+points['length'])%points['length'];var _0x4c1492=(_0x5d320a+0x1)%points['length'];if(points[_0x5d320a]['row']==points[_0x5d8a0f]['row']&&points[_0x5d320a]['row']==points[_0x4c1492]['row']){if(points[_0x5d320a]['column']>=Math['min'](points[_0x5d8a0f]['column'],points[_0x4c1492]['column'])&&points[_0x5d320a]['column']<=Math['max'](points[_0x5d8a0f]['column'],points[_0x4c1492]['column'])){points['splice'](_0x5d320a,0x1);}else if(points[_0x5d8a0f]['column']>=Math['min'](points[_0x5d320a]['column'],points[_0x4c1492]['column'])&&points[_0x5d8a0f]['column']<=Math['max'](points[_0x5d320a]['column'],points[_0x4c1492]['column'])){points['splice'](_0x5d8a0f,0x1);}else{points['splice'](_0x4c1492,0x1);}}else if(points[_0x5d320a]['column']==points[_0x5d8a0f]['column']&&points[_0x5d320a]['column']==points[_0x4c1492]['column']){if(points[_0x5d320a]['row']>=Math['min'](points[_0x5d8a0f]['row'],points[_0x4c1492]['row'])&&points[_0x5d320a]['row']<=Math['max'](points[_0x5d8a0f]['row'],points[_0x4c1492]['row'])){points['splice'](_0x5d320a,0x1);}else if(points[_0x5d8a0f]['row']>=Math['min'](points[_0x5d320a]['row'],points[_0x4c1492]['row'])&&points[_0x5d8a0f]['row']<=Math['max'](points[_0x5d320a]['row'],points[_0x4c1492]['row'])){points['splice'](_0x5d8a0f,0x1);}else{points['splice'](_0x4c1492,0x1);}}else if((points[_0x5d320a]['row']-points[_0x5d8a0f]['row'])/(points[_0x5d320a]['column']-points[_0x5d8a0f]['column'])==(points[_0x5d320a]['row']-points[_0x4c1492]['row'])/(points[_0x5d320a]['column']-points[_0x4c1492]['column'])){points['splice'](_0x5d320a,0x1);}}}}window['onload']=function(){SCREENWIDTH=document['documentElement']['clientWidth'];SCREENHEIGHT=document['documentElement']['clientHeight'];var _0x54925d='rzya03d1560bb650f06';screenRatio=getPixelRatio(context);canvasWidth=SCREENWIDTH*0.33;canvasHeight=SCREENHEIGHT*0.87;canvas['style']['width']=canvasWidth+'px';canvas['style']['height']=canvasHeight+'px';canvas['width']=Math['round'](canvasWidth*screenRatio);canvas['height']=Math['round'](canvasHeight*screenRatio);canvas2['style']['width']=canvasWidth+'px';canvas2['style']['height']=canvasHeight+'px';canvas2['width']=Math['round'](canvasWidth*screenRatio);canvas2['height']=Math['round'](canvasHeight*screenRatio);canvas3['style']['width']=canvasWidth+'px';canvas3['style']['height']=canvasHeight+'px';canvas3['width']=Math['round'](canvasWidth*screenRatio);canvas3['height']=Math['round'](canvasHeight*screenRatio);canvasFront['style']['width']=SCREENWIDTH+'px';canvasFront['style']['height']=canvasHeight+'px';canvasFront['width']=Math['round'](SCREENWIDTH*screenRatio);canvasFront['height']=Math['round'](canvasHeight*screenRatio);SCREENHEIGHT*=screenRatio;SCREENWIDTH*=screenRatio;canvasbg['style']['width']=(canvas['width']+SCREENHEIGHT*0.06)/screenRatio+'px';canvasbg['style']['height']=canvas['height']*(0.9/0.87)/screenRatio+'px';canvasRight['width']=SCREENWIDTH-canvas['width']-SCREENHEIGHT*0.06;canvasRight['height']=canvas['height'];canvasRight['style']['width']=(SCREENWIDTH-canvas['width']-SCREENHEIGHT*0.06)/screenRatio+'px';canvasRight['style']['height']=canvas['height']/screenRatio+'px';gridSize=Math['min'](canvas['width'],SCREENHEIGHT)/0x5;ERRORALLOWED=gridSize/0x3;rows=Math['floor'](SCREENHEIGHT*0.9/gridSize);columns=Math['floor'](canvas['width']/gridSize);startX=(canvas['width']-columns*gridSize)/0x2+gridSize/0x2;startY=(SCREENHEIGHT*0.9-gridSize*rows)/0x2;fontSize=canvas['height']*0.1;;labelHeight=canvas['height']*0.09;labelWidth=labelHeight*0x11f/0x6b;labels['push']({'show':![],'img':document['getElementById']('isoscelesTrapezoidImg'),'x':labelWidth*1.3+0x28,'y':canvasRight['height']-labelHeight-canvas['height']*0.005});labels['push']({'show':![],'img':document['getElementById']('rightTrapezoidImg'),'x':labelWidth*2.4+0x3c,'y':canvasRight['height']-labelHeight-canvas['height']*0.005});trashHeight=canvas['height']*0.08;trashWidth=trashHeight*0x4;trashY=canvas['height']*0.91;trashX=canvasRight['width']-trashWidth;var _0x19c07f=canvasRight['height']*0.9;var _0x31714e=Math['min'](canvasRight['height']/0x14,(canvasRight['width']-0x3c)/0x1b);drawBg();initPoints();drawRightGraphs();canvas['addEventListener']('touchstart',touchdown);canvas['addEventListener']('mousedown',touchdown);canvasRight['addEventListener']('touchstart',rightCanvasdown);canvasRight['addEventListener']('mousedown',rightCanvasdown);};function initPoints(){points=new Array();points['push']({'column':Math['floor'](columns/0x2),'row':Math['floor'](rows/0x2)});points['push']({'column':Math['floor'](columns/0x2),'row':Math['floor'](rows/0x2)+0x1});drawLines(startX+points[0x0]['column']*gridSize,startY+points[0x0]['row']*gridSize);}function pointInGraph(_0x4ad0b1,_0xb37b43){for(var _0x40fdbd=0x0;_0x40fdbd<graphs['length'];_0x40fdbd++){var _0x3debf7=graphs[_0x40fdbd];context2['beginPath']();context2['strokeStyle']='transparent';context2['moveTo'](_0x3debf7['points'][0x0]['x'],_0x3debf7['points'][0x0]['y']);for(var _0xfe6019=0x0;_0xfe6019<_0x3debf7['points']['length'];_0xfe6019++){context2['lineTo'](_0x3debf7['points'][_0xfe6019]['x'],_0x3debf7['points'][_0xfe6019]['y']);}context2['closePath']();context2['stroke']();if(context2['isPointInPath'](_0x4ad0b1,_0xb37b43)||context2['isPointInStroke'](_0x4ad0b1,_0xb37b43)){return _0x40fdbd;}}return-0x1;}function rightCanvasdown(_0x2ac6c6){var _0x2ac6c6=_0x2ac6c6||window['event'];_0x2ac6c6['preventDefault']();var _0x288abd,_0x1526e6;if(_0x2ac6c6['type']['indexOf']('ouch')>-0x1){_0x288abd=_0x2ac6c6['touches'][0x0]['clientX']-canvasRight['offsetLeft'];_0x1526e6=_0x2ac6c6['touches'][0x0]['clientY']-canvasRight['offsetTop'];}else{_0x288abd=_0x2ac6c6['clientX']-canvasRight['offsetLeft'];_0x1526e6=_0x2ac6c6['clientY']-canvasRight['offsetTop'];}_0x288abd*=screenRatio;_0x1526e6*=screenRatio;for(var _0x7b2992=0x0;_0x7b2992<labels['length'];_0x7b2992++){if(labels[_0x7b2992]['show']&&_0x288abd>labels[_0x7b2992]['x']&&_0x288abd<labels[_0x7b2992]['x']+labelWidth&&_0x1526e6>labels[_0x7b2992]['y']&&_0x1526e6<labels[_0x7b2992]['y']+labelHeight){selectedLabelIndex=_0x7b2992;break;}}if(selectedLabelIndex==-0x1){var _0x5fc0e6=pointInGraph(_0x288abd,_0x1526e6);if(_0x5fc0e6!=-0x1){selectedGraphIndex=_0x5fc0e6;}}$('.number')['fadeOut'](0x190);lastX=_0x288abd;lastY=_0x1526e6;document['addEventListener']('touchmove',rightCanvasMove);document['addEventListener']('touchend',rightCanvasUp);document['addEventListener']('mousemove',rightCanvasMove);document['addEventListener']('mouseup',rightCanvasUp);}function rightCanvasMove(_0x4cf3ff){var _0x4cf3ff=_0x4cf3ff||window['event'];_0x4cf3ff['preventDefault']();if(selectedGraphIndex==-0x1&&selectedLabelIndex==-0x1){return;}var _0x2f829c,_0x1d4ff8;if(_0x4cf3ff['type']['indexOf']('ouch')>-0x1){_0x2f829c=_0x4cf3ff['touches'][0x0]['clientX']-canvasRight['offsetLeft'];_0x1d4ff8=_0x4cf3ff['touches'][0x0]['clientY']-canvasRight['offsetTop'];}else{_0x2f829c=_0x4cf3ff['clientX']-canvasRight['offsetLeft'];_0x1d4ff8=_0x4cf3ff['clientY']-canvasRight['offsetTop'];}_0x2f829c*=screenRatio;_0x1d4ff8*=screenRatio;var _0x8bc6da=_0x2f829c-lastX;var _0x4d3aa6=_0x1d4ff8-lastY;if(selectedLabelIndex!=-0x1){labels[selectedLabelIndex]['x']+=_0x8bc6da;labels[selectedLabelIndex]['y']+=_0x4d3aa6;}else{var _0x5bed8b=graphs[selectedGraphIndex]['points'];for(var _0x293796=0x0;_0x293796<_0x5bed8b['length'];_0x293796++){_0x5bed8b[_0x293796]['x']+=_0x8bc6da;_0x5bed8b[_0x293796]['y']+=_0x4d3aa6;}configDeleteStatus();}drawRightGraphs();drawDeleteArea();lastX=_0x2f829c;lastY=_0x1d4ff8;};function configDeleteStatus(_0x22be90,_0x5a1ec5){canDeleted=![];if(selectedGraphIndex!=-0x1){var _0x13960f=graphs[selectedGraphIndex]['points'];for(var _0x2c0b58=0x0;_0x2c0b58<_0x13960f['length'];_0x2c0b58++){if(_0x13960f[_0x2c0b58]['x']>trashX&&_0x13960f[_0x2c0b58]['y']>trashY){canDeleted=!![];break;}}}}function rightCanvasUp(_0x12de1e){var _0x12de1e=_0x12de1e||window['event'];_0x12de1e['preventDefault']();if(selectedGraphIndex==-0x1&&selectedLabelIndex==-0x1){return;}var _0x3e9d6d,_0x5c7f5d;if(_0x12de1e['type']['indexOf']('ouch')>-0x1){_0x3e9d6d=_0x12de1e['changedTouches'][0x0]['clientX']-canvasRight['offsetLeft'];_0x5c7f5d=_0x12de1e['changedTouches'][0x0]['clientY']-canvasRight['offsetTop'];}else{_0x3e9d6d=_0x12de1e['clientX']-canvasRight['offsetLeft'];_0x5c7f5d=_0x12de1e['clientY']-canvasRight['offsetTop'];}_0x3e9d6d*=screenRatio;_0x5c7f5d*=screenRatio;configDeleteStatus();if(canDeleted){graphs['splice'](selectedGraphIndex,0x1);selectedGraphIndex=-0x1;canDeleted=![];drawRightGraphs();}selectedGraphIndex=-0x1;selectedLabelIndex=-0x1;canDeleted=![];document['removeEventListener']('touchmove',rightCanvasMove);document['removeEventListener']('mousemove',rightCanvasMove);document['removeEventListener']('touchend',rightCanvasUp);document['removeEventListener']('mouseup',rightCanvasUp);};
+    </script>
+</body>
+
+</html>
