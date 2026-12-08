@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理后台 · 工具站</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f5f6f8; --panel:#fff; --panel-2:#fafbfd; --line:#e4e7ec; --line-2:#eef0f4;
+  --text:#111418; --muted:#69707d; --brand:#2f6bff; --brand-2:#7c5cff; --brand-soft:#edf2ff;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 10px 28px -14px rgba(16,24,40,.18);
+  --radius:14px; --ok:#0f9d58; --warn:#c2410c; --err:#dc2626;
+}
+html[data-theme="dark"]{
+  --bg:#0b0e12; --panel:#12171e; --panel-2:#161c24; --line:#232a34; --line-2:#1c232c;
+  --text:#e9edf3; --muted:#8d97a6; --brand:#6890ff; --brand-2:#a78bfa; --brand-soft:#17223c;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 32px -16px rgba(0,0,0,.8);
+  --ok:#34d399; --warn:#fb923c; --err:#f87171;
+}
+html,body{margin:0}
+body{background:var(--bg); color:var(--text); min-height:100vh;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{width:min(1000px,100% - 36px); margin:0 auto; padding:24px 0 70px}
+a{color:inherit; text-decoration:none}
+button{font:inherit; color:inherit; cursor:pointer; border:0; background:none}
+input,select,textarea{font:inherit; color:inherit}
+.hidden{display:none !important}
+.muted{color:var(--muted)}
+
+.top{position:sticky; top:0; z-index:20; backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 80%, transparent); border-bottom:1px solid var(--line-2)}
+.top-in{display:flex; align-items:center; gap:12px; height:58px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700}
+.logo{width:26px; height:26px; border-radius:8px; display:grid; place-items:center; color:#fff; font-size:13px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2))}
+.spacer{flex:1 1 auto}
+.btn{height:36px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:var(--panel);
+  font-weight:600; font-size:13.5px; display:inline-flex; align-items:center; gap:6px; transition:.15s; white-space:nowrap}
+.btn:hover{border-color:color-mix(in srgb,var(--brand) 45%, var(--line))}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2)); border-color:transparent; color:#fff;
+  box-shadow:0 6px 18px -10px color-mix(in srgb,var(--brand) 90%, transparent)}
+.btn.primary:hover:enabled{filter:brightness(1.06)}
+.btn.sm{height:30px; padding:0 10px; font-size:12.5px; border-radius:8px}
+.btn.danger{color:var(--err); border-color:color-mix(in srgb,var(--err) 32%, var(--line))}
+.btn.danger:hover{background:color-mix(in srgb,var(--err) 8%, transparent)}
+.icon-btn{width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background:var(--panel);
+  display:grid; place-items:center; font-size:15px}
+
+h2{font-size:16px; margin:0 0 14px; letter-spacing:-.2px}
+.hint{font-size:12px; color:var(--muted)}
+.card{border:1px solid var(--line); background:var(--panel); border-radius:var(--radius); padding:18px;
+  box-shadow:var(--shadow); margin-bottom:16px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px}
+.field{display:flex; flex-direction:column; gap:6px}
+.field label{font-size:12.5px; font-weight:600}
+.field label span{font-weight:400; color:var(--muted)}
+.field input,.field select,.field textarea{height:38px; border-radius:10px; border:1px solid var(--line);
+  background:var(--panel-2); padding:0 11px; outline:none; width:100%}
+.field textarea{height:64px; padding:9px 11px; resize:vertical; line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:color-mix(in srgb,var(--brand) 55%, var(--line));
+  background:var(--panel); box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 13%, transparent)}
+
+.drop{border:2px dashed var(--line); border-radius:var(--radius); padding:30px 20px; text-align:center;
+  background:var(--panel-2); transition:.18s; cursor:pointer}
+.drop.over{border-color:var(--brand); background:var(--brand-soft)}
+.drop .big{font-size:30px; margin-bottom:8px; opacity:.7}
+.drop b{display:block; margin-bottom:4px}
+.drop .row{display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap}
+
+.tablewrap{max-height:300px; overflow:auto; border:1px solid var(--line); border-radius:10px; margin-top:14px}
+table{width:100%; border-collapse:collapse; font-size:12.5px}
+th,td{text-align:left; padding:7px 10px; border-bottom:1px solid var(--line-2); white-space:nowrap}
+th{position:sticky; top:0; background:var(--panel-2); font-weight:600; color:var(--muted); z-index:1}
+td.path{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:420px; font-family:ui-monospace,Menlo,Consolas,monospace}
+tr:last-child td{border-bottom:0}
+.st{font-size:11px; padding:1px 7px; border-radius:6px; border:1px solid var(--line)}
+.st.wait{color:var(--muted)}
+.st.run{color:var(--brand); border-color:color-mix(in srgb,var(--brand) 40%, var(--line))}
+.st.done{color:var(--ok); border-color:color-mix(in srgb,var(--ok) 40%, var(--line))}
+.st.fail{color:var(--err); border-color:color-mix(in srgb,var(--err) 40%, var(--line))}
+
+.bar{height:8px; border-radius:99px; background:var(--line-2); overflow:hidden; margin:14px 0 8px}
+.bar i{display:block; height:100%; width:0; transition:width .2s; background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+.msg{border-radius:10px; padding:10px 13px; font-size:13px; margin-bottom:14px; border:1px solid var(--line);
+  background:var(--panel-2); border-left:3px solid var(--brand)}
+.msg.ok{border-left-color:var(--ok)}
+.msg.warn{border-left-color:var(--warn)}
+.msg.err{border-left-color:var(--err)}
+.msg a{color:var(--brand); font-weight:600}
+
+.toolrow{display:flex; align-items:center; gap:10px; padding:9px 2px; border-bottom:1px solid var(--line-2); font-size:13px}
+.toolrow:last-child{border-bottom:0}
+.toolrow .ico{width:28px; height:28px; border-radius:8px; display:grid; place-items:center; background:var(--panel-2);
+  border:1px solid var(--line-2); font-size:14px; flex:0 0 auto}
+.toolrow .t{flex:1 1 auto; min-width:0}
+.toolrow .t b{display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.toolrow .t span{font-size:11.5px; color:var(--muted)}
+.toolrow .p{font-size:11px; color:var(--muted); font-family:ui-monospace,Menlo,Consolas,monospace}
+
+.toast{position:fixed; left:50%; bottom:24px; transform:translate(-50%,14px); z-index:80; opacity:0; pointer-events:none;
+  background:var(--text); color:var(--bg); font-size:13px; padding:9px 15px; border-radius:10px; transition:.2s; max-width:80vw}
+.toast.on{opacity:1; transform:translate(-50%,0)}
+@media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap top-in" style="padding:0">
+    <a class="brand" href="./"><span class="logo">◧</span><span>管理后台</span></a>
+    <span class="hint" id="repoTag"></span>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="themeBtn" title="切换深浅色">◐</button>
+    <a class="btn" href="./">← 回首页</a>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div id="msgBox"></div>
+
+  <!-- 1. 仓库与令牌 -->
+  <div class="card">
+    <h2>1 · 仓库与令牌</h2>
+    <div class="grid3">
+      <div class="field"><label>用户名 / 组织</label><input id="fOwner" placeholder="Oopshz" spellcheck="false"></div>
+      <div class="field"><label>仓库名</label><input id="fRepo" placeholder="mathtools" spellcheck="false"></div>
+      <div class="field"><label>分支 <span>留空用默认</span></label><input id="fBranch" placeholder="main" spellcheck="false"></div>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label>访问令牌 <span>Fine-grained PAT，权限只需 Contents: Read and write</span></label>
+      <input id="fToken" type="password" placeholder="github_pat_..." spellcheck="false">
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap">
+      <button class="btn primary" id="btnTest">测试连接</button>
+      <label class="hint" style="display:flex; align-items:center; gap:6px; cursor:pointer">
+        <input type="checkbox" id="remember" style="width:auto; height:auto"> 在本机记住（仅存这个浏览器）
+      </label>
+      <span class="spacer"></span>
+      <a class="btn sm" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去创建令牌 ↗</a>
+    </div>
+    <div class="hint" style="margin-top:10px">
+      令牌只在你的浏览器里，直接发给 GitHub，不经过任何第三方。<b>不要</b>把它写进仓库文件。
+    </div>
+  </div>
+
+  <!-- 2. 选择内容 -->
+  <div class="card">
+    <h2>2 · 选择要上传的工具</h2>
+    <div class="drop" id="drop">
+      <div class="big">📁</div>
+      <b>把工具文件夹拖到这里</b>
+      <span class="hint">文件夹结构会原样保留，例如 <code>钟表/index.html</code>、<code>钟表/js/…</code></span>
+      <div class="row">
+        <button class="btn" id="btnDir">选择文件夹</button>
+        <button class="btn" id="btnFiles">选择单个 .html 文件</button>
+        <button class="btn" id="btnClear">清空</button>
+      </div>
+      <input type="file" id="inDir" webkitdirectory directory multiple class="hidden">
+      <input type="file" id="inFiles" accept=".html,.htm" multiple class="hidden">
+    </div>
+    <div class="hint" style="margin-top:10px">
+      压缩包请先解压 —— 浏览器里解压要多下载一个库，收益不大。
+    </div>
+
+    <div id="metaBox" class="hidden" style="margin-top:16px">
+      <div class="grid3">
+        <div class="field"><label>工具名称</label><input id="mName" spellcheck="false"></div>
+        <div class="field"><label>分类</label>
+          <select id="mTag">
+            <option>数与运算</option>
+            <option>图形与几何</option>
+            <option>统计与概率</option>
+            <option>综合与实践</option>
+          </select>
+        </div>
+        <div class="field"><label>目标目录 <span>文件夹名</span></label><input id="mDir" spellcheck="false"></div>
+      </div>
+      <div class="field" style="margin-top:12px"><label>描述 <span>首页卡片上显示</span></label>
+        <textarea id="mDesc" placeholder="一句话说明这个工具怎么用"></textarea>
+      </div>
+      <div class="hint" id="mStat" style="margin-top:8px"></div>
+    </div>
+
+    <div class="tablewrap hidden" id="tableWrap">
+      <table>
+        <thead><tr><th style="width:60%">文件路径</th><th>大小</th><th>状态</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center; margin-top:16px; flex-wrap:wrap">
+      <button class="btn primary" id="btnUpload" disabled>提交到 GitHub</button>
+      <span class="hint" id="upHint"></span>
+    </div>
+    <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
+  </div>
+
+  <!-- 3. 现有工具 -->
+  <div class="card">
+    <h2>3 · 现有工具 <span class="hint" id="countTag"></span></h2>
+    <div id="toolList" class="hint">读取中…</div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LSKEY = "toolbox:admin";
+  var API = "https://api.github.com";
+  var IGNORE = /^(\.DS_Store|Thumbs\.db|desktop\.ini|\.gitignore)$/i;
+
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var toastEl = $("#toast"), toastT;
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove("on"); }, 2600);
+  }
+  function msg(type, html) {
+    var cls = type === "ok" ? "msg ok" : type === "warn" ? "msg warn" : type === "err" ? "msg err" : "msg";
+    $("#msgBox").innerHTML = '<div class="' + cls + '">' + html + "</div>";
+  }
+  function clearMsg() { $("#msgBox").innerHTML = ""; }
+
+  /* ---------- 主题 ---------- */
+  (function () {
+    var t = localStorage.getItem("toolbox:theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t;
+  })();
+  $("#themeBtn").onclick = function () {
+    var t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+    localStorage.setItem("toolbox:theme", t);
+  };
+
+  /* ---------- 配置 ---------- */
+  var cfg = { owner: "", repo: "", branch: "", token: "" };
+  (function loadCfg() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(LSKEY) || "null"); } catch (e) {}
+    if (saved) { cfg = Object.assign(cfg, saved); $("#remember").checked = true; }
+    if (!cfg.owner || !cfg.repo) {
+      var host = location.hostname.split(".");
+      if (location.hostname.indexOf("github.io") > -1) {
+        cfg.owner = host[0] || "";
+        cfg.repo = location.pathname.split("/").filter(Boolean)[0] || "";
+      }
+    }
+    $("#fOwner").value = cfg.owner; $("#fRepo").value = cfg.repo;
+    $("#fBranch").value = cfg.branch || ""; $("#fToken").value = cfg.token || "";
+    syncTag();
+  })();
+  function syncTag() {
+    $("#repoTag").textContent = cfg.owner && cfg.repo ? cfg.owner + "/" + cfg.repo : "未配置仓库";
+  }
+  function readForm() {
+    cfg.owner = $("#fOwner").value.trim().replace(/^@/, "");
+    cfg.repo = $("#fRepo").value.trim();
+    cfg.branch = $("#fBranch").value.trim();
+    cfg.token = $("#fToken").value.trim();
+    if ($("#remember").checked) { try { localStorage.setItem(LSKEY, JSON.stringify(cfg)); } catch (e) {} }
+    else { try { localStorage.removeItem(LSKEY); } catch (e) {} }
+    syncTag();
+  }
+
+  /* ---------- GitHub API ---------- */
+  function gh(path, opts) {
+    opts = opts || {};
+    var headers = { Accept: "application/vnd.github+json" };
+    if (cfg.token) headers.Authorization = "Bearer " + cfg.token;
+    if (opts.body) headers["Content-Type"] = "application/json";
+    return fetch(API + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (res) {
+      if (res.status === 204) return {};
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : {}; } catch (e) { data = { raw: txt }; }
+        if (!res.ok) {
+          var err = new Error((data && data.message) || ("HTTP " + res.status));
+          err.status = res.status; err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function needCfg() {
+    readForm();
+    if (!cfg.owner || !cfg.repo) { msg("err", "先填用户名和仓库名。"); return false; }
+    if (!cfg.token) { msg("err", "需要访问令牌才能写入仓库。点右上「去创建令牌」，权限勾 <b>Contents: Read and write</b>。"); return false; }
+    return true;
+  }
+  function explain(e) {
+    if (e.status === 401) return "令牌无效或已过期（401）。重新生成一个，权限必须包含 <b>Contents: Read and write</b>。";
+    if (e.status === 403) return "没有写权限或被限流（403）：" + esc(e.message) + "。检查令牌的仓库范围是否包含这个仓库。";
+    if (e.status === 404) return "仓库或分支不存在（404）：" + esc(cfg.owner + "/" + cfg.repo) + "。";
+    if (e.status === 409) return "分支被同时修改（409），刷新页面重试。";
+    if (e.status === 422) return "请求被拒绝（422）：" + esc(e.message);
+    return esc(e.message || "未知错误");
+  }
+
+  /* ---------- 连接测试 ---------- */
+  $("#btnTest").onclick = function () {
+    if (!needCfg()) return;
+    clearMsg();
+    var btn = this; btn.disabled = true; btn.textContent = "测试中…";
+    var branch = cfg.branch;
+    gh("/repos/" + cfg.owner + "/" + cfg.repo).then(function (repo) {
+      if (!branch) branch = repo.default_branch || "main";
+      cfg.branch = branch; $("#fBranch").value = branch;
+      return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/branches/" + encodeURIComponent(branch)).then(function (b) {
+        msg("ok", "✅ 连接成功：<b>" + esc(repo.full_name) + "</b> · 分支 <b>" + esc(branch) + "</b> · 最新提交 <code>" +
+          esc(b.commit.sha.slice(0, 7)) + "</code>" + (repo.permissions && repo.permissions.push ? " · <b>有写入权限</b>" : " · ⚠️ 看不出写权限，上传失败会提示"));
+        loadTools(true);
+      });
+    }).catch(function (e) {
+      msg("err", "❌ " + explain(e));
+    }).then(function () { btn.disabled = false; btn.textContent = "测试连接"; });
+  };
+
+  /* ---------- 选择文件（支持拖拽文件夹）---------- */
+  var picked = []; // {path, file, size, status}
+
+  function addFiles(list) {
+    var added = 0;
+    Array.prototype.forEach.call(list, function (item) {
+      var f = item.file || item;
+      var p = item.path || f.webkitRelativePath || f.name;
+      if (IGNORE.test(p.split("/").pop())) return;
+      if (p.indexOf(".git/") > -1 || p.indexOf("node_modules/") > -1) return;
+      picked.push({ path: p, file: f, size: f.size, status: "wait" });
+      added++;
+    });
+    if (added) { toast("已添加 " + added + " 个文件"); refreshPicked(); }
+  }
+
+  function readEntry(entry, prefix) {
+    return new Promise(function (resolve) {
+      if (!entry) return resolve([]);
+      if (entry.isFile) {
+        entry.file(function (f) { resolve([{ file: f, path: prefix + entry.name }]); }, function () { resolve([]); });
+      } else if (entry.isDirectory) {
+        var reader = entry.createReader(), all = [];
+        (function readBatch() {
+          reader.readEntries(function (ents) {
+            if (!ents.length) {
+              Promise.all(all.map(function (e) { return readEntry(e, prefix + entry.name + "/"); }))
+                .then(function (arrs) { resolve(arrs.reduce(function (a, b) { return a.concat(b); }, [])); });
+              return;
+            }
+            all = all.concat(Array.prototype.slice.call(ents));
+            readBatch();
+          }, function () { resolve([]); });
+        })();
+      } else { resolve([]); }
+    });
+  }
+
+  function dropHandler(e) {
+    e.preventDefault();
+    $("#drop").classList.remove("over");
+    var items = e.dataTransfer.items;
+    if (items && items.length && items[0].webkitGetAsEntry) {
+      var jobs = [];
+      for (var i = 0; i < items.length; i++) {
+        var ent = items[i].webkitGetAsEntry();
+        if (ent) jobs.push(readEntry(ent, ""));
+      }
+      Promise.all(jobs).then(function (arrs) {
+        var flat = arrs.reduce(function (a, b) { return a.concat(b); }, []);
+        addFiles(flat);
+      });
+    } else {
+      addFiles(e.dataTransfer.files);
+    }
+  }
+  var drop = $("#drop");
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+  drop.addEventListener("drop", dropHandler);
+  drop.addEventListener("click", function (e) { if (e.target === drop || e.target.classList.contains("big")) $("#inDir").click(); });
+
+  $("#btnDir").onclick = function (e) { e.stopPropagation(); $("#inDir").click(); };
+  $("#btnFiles").onclick = function (e) { e.stopPropagation(); $("#inFiles").click(); };
+  $("#inDir").onchange = function () { addFiles(this.files); this.value = ""; };
+  $("#inFiles").onchange = function () { addFiles(this.files); this.value = ""; };
+  $("#btnClear").onclick = function (e) { e.stopPropagation(); picked = []; refreshPicked(); };
+
+  /* ---------- 推断名称/描述/目标目录 ---------- */
+  var meta = { root: "", kind: "app", name: "", desc: "" };
+
+  function readText(file) {
+    return new Promise(function (resolve) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result || "")); };
+      r.onerror = function () { resolve(""); };
+      r.readAsText(file.slice(0, 200 * 1024));
+    });
+  }
+
+  function refreshPicked() {
+    var show = picked.length > 0;
+    $("#metaBox").classList.toggle("hidden", !show);
+    $("#tableWrap").classList.toggle("hidden", !show);
+    $("#btnUpload").disabled = !show;
+    if (!show) {
+      $("#tb").innerHTML = ""; $("#upHint").textContent = "";
+      $("#barWrap").classList.add("hidden");
+      return;
+    }
+
+    // 判断是「文件夹」还是「散装 html」
+    var tops = {}, htmlRoot = [];
+    picked.forEach(function (p) {
+      var seg = p.path.split("/");
+      if (seg.length > 1) tops[seg[0]] = (tops[seg[0]] || 0) + 1;
+      else htmlRoot.push(p.path);
+    });
+    var rootNames = Object.keys(tops);
+    meta.kind = rootNames.length === 1 ? "app" : (rootNames.length === 0 ? "single" : "multi");
+
+    if (meta.kind === "app") {
+      meta.root = rootNames[0];
+    } else {
+      meta.root = "";
+    }
+
+    // 从 js/config.js 取 toolName，从 index.html 取 title
+    var cfgFile = picked.filter(function (p) { return /\/js\/config\.js$/i.test(p.path); })[0];
+    var idxFile = picked.filter(function (p) { return /\/index\.html$/i.test(p.path); })[0];
+    var firstHtml = picked.filter(function (p) { return /\.html?$/i.test(p.path); })[0];
+
+    var jobs = [];
+    if (cfgFile) jobs.push(readText(cfgFile.file).then(function (s) {
+      var m = s.match(/toolName\s*:\s*["']([^"']+)["']/);
+      if (m) meta.name = m[1].trim();
+    }));
+    var titleSrc = idxFile || firstHtml;
+    if (titleSrc) jobs.push(readText(titleSrc.file).then(function (s) {
+      var m = s.match(/<title>([^<]*)<\/title>/i);
+      if (m && m[1].trim()) meta.desc = m[1].trim();
+    }));
+
+    Promise.all(jobs).then(function () {
+      var nm = meta.name || (meta.kind === "app" ? meta.root : (titleSrc ? titleSrc.path.replace(/\.html?$/i, "").split("/").pop() : "新工具"));
+      $("#mName").value = nm;
+      $("#mDir").value = meta.root || "";
+      $("#mDir").disabled = meta.kind !== "app";
+      $("#mDesc").value = meta.desc || "";
+      updateStats();
+    });
+
+    $("#tb").innerHTML = picked.slice(0, 400).map(function (p) {
+      return '<tr><td class="path" title="' + esc(p.path) + '">' + esc(p.path) + "</td><td>" +
+        fmtSize(p.size) + '</td><td><span class="st ' + stCls(p.status) + '" data-p="' + esc(p.path) + '">' + stText(p.status) + "</span></td></tr>";
+    }).join("") + (picked.length > 400 ? '<tr><td colspan="3" class="hint">…还有 ' + (picked.length - 400) + " 个文件</td></tr>" : "");
+  }
+
+  function updateStats() {
+    var total = picked.reduce(function (a, p) { return a + p.size; }, 0);
+    var kind = meta.kind === "app" ? "文件夹工具" : meta.kind === "single" ? "单文件工具" : "混合（多个文件夹，将按第一个目录名归组）";
+    $("#mStat").innerHTML = "共 <b>" + picked.length + "</b> 个文件 / <b>" + fmtSize(total) + "</b> · 识别为：" + kind +
+      " · 预计 <b>" + picked.length + " + 4</b> 次 API 请求";
+    $("#upHint").textContent = "一次提交原子完成，中途失败不会留下半成品";
+    $("#barWrap").classList.remove("hidden");
+    $("#bar").style.width = "0%";
+  }
+
+  function fmtSize(b) {
+    if (b < 1024) return b + " B";
+    if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+    return (b / 1048576).toFixed(2) + " MB";
+  }
+  function stCls(s) { return s === "done" ? "done" : s === "run" ? "run" : s === "fail" ? "fail" : "wait"; }
+  function stText(s) { return s === "done" ? "完成" : s === "run" ? "上传中" : s === "fail" ? "失败" : "待上传"; }
+  function setStatus(path, status) {
+    var el = document.querySelector('.st[data-p="' + path.replace(/"/g, '\\"') + '"]');
+    if (el) { el.className = "st " + stCls(status); el.textContent = stText(status); }
+  }
+
+  /* ---------- base64 ---------- */
+  function toBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () {
+        var s = String(r.result);
+        var i = s.indexOf(",");
+        resolve(i > -1 ? s.slice(i + 1) : s);
+      };
+      r.onerror = function () { reject(new Error("读取文件失败：" + file.name)); };
+      r.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- 上传主流程 ---------- */
+  $("#btnUpload").onclick = function () {
+    if (!needCfg()) return;
+    if (!picked.length) { toast("先选文件"); return; }
+
+    var name = $("#mName").value.trim();
+    var desc = $("#mDesc").value.trim();
+    var tag = $("#mTag").value;
+    var dir = $("#mDir").value.trim();
+    if (meta.kind === "app" && !dir) { msg("err", "目标目录不能为空。"); return; }
+    if (!name) { msg("err", "工具名称不能为空。"); return; }
+
+    var ok = confirm("将上传 " + picked.length + " 个文件到 " + cfg.owner + "/" + cfg.repo + "\n\n" +
+      (meta.kind === "app" ? "目录：" + dir + "/\n" : "位置：仓库根目录\n") +
+      "并写入 tools.json（名称：" + name + "）\n\n确认提交？");
+    if (!ok) return;
+
+    clearMsg();
+    var btn = this; btn.disabled = true;
+    var branch = cfg.branch, headSha, baseTree, commitSha, fileBlobs = [], i = 0;
+    var done = 0, failed = 0;
+
+    function progress() {
+      var pct = Math.round((done / (picked.length + 1)) * 100);
+      $("#bar").style.width = Math.min(pct, 99) + "%";
+    }
+
+    msg("info", "正在读取分支信息…");
+
+    gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/ref/heads/" + encodeURIComponent(branch || "main"))
+      .catch(function () {
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo).then(function (r) {
+          branch = cfg.branch || r.default_branch || "main";
+          return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/ref/heads/" + encodeURIComponent(branch));
+        });
+      })
+      .then(function (ref) {
+        headSha = ref.object.sha;
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/commits/" + headSha);
+      })
+      .then(function (commit) {
+        baseTree = commit.tree.sha;
+        msg("info", "开始上传文件…（共 " + picked.length + " 个）");
+
+        // 并发 4 上传 blob
+        var queue = picked.slice();
+        function worker() {
+          if (!queue.length) return Promise.resolve();
+          var item = queue.shift();
+          setStatus(item.path, "run");
+          return toBase64(item.file).then(function (b64) {
+            var targetPath = (meta.kind === "app") ? (dir + "/" + item.path.replace(new RegExp("^" + escapeRe(meta.root) + "/"), "")) : item.path;
+            item.target = targetPath;
+            return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/blobs", {
+              method: "POST", body: { content: b64, encoding: "base64" }
+            }).then(function (blob) {
+              fileBlobs.push({ path: targetPath, mode: "100644", type: "blob", sha: blob.sha });
+              item.status = "done"; done++; setStatus(item.path, "done"); progress();
+            });
+          }).catch(function (e) {
+            item.status = "fail"; failed++; done++; setStatus(item.path, "fail"); progress();
+            throw e;
+          }).then(function () { return worker(); });
+        }
+        var workers = [];
+        for (var w = 0; w < 4; w++) workers.push(worker());
+        return Promise.all(workers);
+      })
+      .then(function () {
+        if (failed) throw new Error(failed + " 个文件上传失败");
+        msg("info", "文件上传完成，正在更新 tools.json…");
+        // 读现有 tools.json（走 API 拿最新，避免用到缓存）
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/contents/tools.json?ref=" + encodeURIComponent(branch))
+          .then(function (file) {
+            var manifest = { title: "我的工具箱", description: "", linkBase: "relative", tools: [] };
+            if (file && file.content) {
+              try {
+                var txt = decodeURIComponent(escape(atob(String(file.content).replace(/\s/g, ""))));
+                manifest = JSON.parse(txt);
+              } catch (e) { /* 解析失败就用空清单重建 */ }
+            }
+            if (!Array.isArray(manifest.tools)) manifest.tools = [];
+
+            var adds = [];
+            var entryKind = meta.kind === "app" ? "app" : "single";
+            if (meta.kind === "app") {
+              adds.push({ url: dir + "/index.html", name: name, desc: desc });
+            } else {
+              var htmls = picked.filter(function (p) { return /\.html?$/i.test(p.path); });
+              htmls.forEach(function (h, idx) {
+                var nm = idx === 0 ? name : h.path.replace(/\.html?$/i, "").split("/").pop();
+                adds.push({ url: h.path, name: nm, desc: idx === 0 ? desc : "" });
+              });
+            }
+            adds.forEach(function (a) {
+              var ex = manifest.tools.filter(function (t) { return t.url === a.url; })[0];
+              if (ex) {
+                ex.name = a.name; ex.desc = a.desc; ex.tags = [tag]; ex.kind = entryKind;
+              } else {
+                manifest.tools.push({
+                  name: a.name, desc: a.desc, url: a.url, tags: [tag],
+                  icon: guessIcon(a.name), kind: entryKind
+                });
+              }
+            });
+
+            var json = JSON.stringify(manifest, null, 2) + "\n";
+            var b64 = btoa(unescape(encodeURIComponent(json)));
+            return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/blobs", {
+              method: "POST", body: { content: b64, encoding: "base64" }
+            }).then(function (blob) {
+              fileBlobs.push({ path: "tools.json", mode: "100644", type: "blob", sha: blob.sha });
+              $("#bar").style.width = "96%";
+            });
+          });
+      })
+      .then(function () {
+        msg("info", "正在创建提交…");
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/trees", {
+          method: "POST",
+          body: { base_tree: baseTree, tree: fileBlobs }
+        });
+      })
+      .then(function (tree) {
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/commits", {
+          method: "POST",
+          body: {
+            message: "feat: 上传工具「" + name + "」（" + picked.length + " 个文件）",
+            tree: tree.sha,
+            parents: [headSha]
+          }
+        });
+      })
+      .then(function (nc) {
+        commitSha = nc.sha;
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/refs/heads/" + encodeURIComponent(branch), {
+          method: "PATCH", body: { sha: commitSha, force: false }
+        });
+      })
+      .then(function () {
+        $("#bar").style.width = "100%";
+        msg("ok", "✅ 上传成功！提交 <code>" + esc(commitSha.slice(0, 7)) + "</code>。「" + esc(name) + "」已写入 tools.json。" +
+          "<br>GitHub Pages 会在 1~2 分钟内自动重建：<a href='./' target='_blank'>打开首页</a>（看不到就 Ctrl + F5）。");
+        picked = []; refreshPicked(); loadTools(true);
+        toast("上传完成");
+      })
+      .catch(function (e) {
+        msg("err", "❌ 失败：" + (e.status ? explain(e) : esc(e.message)) + "<br><span class='hint'>失败时仓库没有被改动（未更新分支），可以修好后重试。</span>");
+        toast("上传失败");
+      })
+      .then(function () {
+        btn.disabled = false;
+      });
+  };
+
+  function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function guessIcon(name) {
+    var n = String(name);
+    var map = [
+      [/竖式|加减|除法|乘法|凑十|分成/, "✏️"], [/七巧|拼/, "🧩"], [/角|三角/, "📐"], [/计数|数位|计数器/, "🧮"],
+      [/分数/, "🧱"], [/多边形|方格|图形|视图|立体/, "📐"], [/百数/, "💯"], [/统计/, "📊"],
+      [/骰|可能/, "🎲"], [/钟|时间/, "⏰"], [/规律|消消/, "🎯"], [/游戏|比赛|花生/, "🎮"],
+      [/出题|填空/, "📝"], [/钉板/, "📌"]
+    ];
+    for (var i = 0; i < map.length; i++) if (map[i][0].test(n)) return map[i][1];
+    return "🧰";
+  }
+
+  /* ---------- 现有工具列表 ---------- */
+  function loadTools(force) {
+    var url = "./tools.json" + (force ? "?t=" + Date.now() : "");
+    fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (j) {
+      var tools = (j.tools || []);
+      $("#countTag").textContent = "共 " + tools.length + " 个";
+      $("#toolList").innerHTML = tools.map(function (t) {
+        var icon = t.icon || guessIcon(t.name);
+        return '<div class="toolrow">' +
+          '<div class="ico">' + esc(icon) + "</div>" +
+          '<div class="t"><b>' + esc(t.name) + "</b><span>" + esc((t.tags || []).join(" / ") || "未分类") + " · " + esc(t.desc || "无描述") + "</span></div>" +
+          '<span class="p">' + esc(t.url) + "</span>" +
+          '<button class="btn sm danger" data-del="' + esc(t.url) + '" data-name="' + esc(t.name) + '">删除</button>' +
+        "</div>";
+      }).join("") || '<span class="hint">清单为空</span>';
+
+      Array.prototype.forEach.call(document.querySelectorAll("[data-del]"), function (b) {
+        b.onclick = function () { removeTool(b.dataset.del, b.dataset.name, b); };
+      });
+    }).catch(function (e) {
+      $("#toolList").innerHTML = '<span class="hint">读取 tools.json 失败：' + esc(e.message) + "</span>";
+    });
+  }
+
+  function removeTool(url, name, btn) {
+    if (!needCfg()) return;
+    var dir = url.replace(/\/index\.html$/i, "");
+    var isDir = /\/index\.html$/i.test(url);
+    if (!confirm("确定删除「" + name + "」？\n\n" + (isDir ? "会一并删除目录 " + dir + "/ 下的所有文件" : "会删除文件 " + url) +
+      "\n并从 tools.json 移除条目。\n\n（可用 git 历史恢复）")) return;
+
+    btn.disabled = true; btn.textContent = "删除中…";
+    clearMsg();
+    var branch = cfg.branch, headSha, baseTree;
+    msg("info", "正在读取目录结构…");
+
+    gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/ref/heads/" + encodeURIComponent(branch || "main"))
+      .catch(function () {
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo).then(function (r) {
+          branch = cfg.branch || r.default_branch || "main";
+          return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/ref/heads/" + encodeURIComponent(branch));
+        });
+      })
+      .then(function (ref) { headSha = ref.object.sha; return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/commits/" + headSha); })
+      .then(function (c) {
+        baseTree = c.tree.sha;
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/trees/" + baseTree + "?recursive=1");
+      })
+      .then(function (tree) {
+        var entries = [];
+        (tree.tree || []).forEach(function (n) {
+          if (n.type !== "blob") return;
+          if (isDir) { if (n.path === dir || n.path.indexOf(dir + "/") === 0) entries.push({ path: n.path, mode: "100644", type: "blob", sha: null }); }
+          else if (n.path === url) entries.push({ path: n.path, mode: "100644", type: "blob", sha: null });
+        });
+        // 更新 tools.json
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/contents/tools.json?ref=" + encodeURIComponent(branch)).then(function (f) {
+          var manifest = { tools: [] };
+          if (f && f.content) {
+            try { manifest = JSON.parse(decodeURIComponent(escape(atob(String(f.content).replace(/\s/g, ""))))); } catch (e) {}
+          }
+          manifest.tools = (manifest.tools || []).filter(function (t) { return t.url !== url; });
+          var json = JSON.stringify(manifest, null, 2) + "\n";
+          return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/blobs", {
+            method: "POST", body: { content: btoa(unescape(encodeURIComponent(json))), encoding: "base64" }
+          }).then(function (blob) {
+            entries.push({ path: "tools.json", mode: "100644", type: "blob", sha: blob.sha });
+            return entries;
+          });
+        });
+      })
+      .then(function (entries) {
+        msg("info", "正在提交删除（" + entries.length + " 项）…");
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/trees", { method: "POST", body: { base_tree: baseTree, tree: entries } });
+      })
+      .then(function (tree) {
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/commits", {
+          method: "POST", body: { message: "chore: 删除工具「" + name + "」", tree: tree.sha, parents: [headSha] }
+        });
+      })
+      .then(function (nc) {
+        return gh("/repos/" + cfg.owner + "/" + cfg.repo + "/git/refs/heads/" + encodeURIComponent(branch), {
+          method: "PATCH", body: { sha: nc.sha, force: false }
+        });
+      })
+      .then(function () {
+        msg("ok", "✅ 已删除「" + esc(name) + "」。1~2 分钟后首页自动更新。");
+        loadTools(true); toast("已删除");
+      })
+      .catch(function (e) {
+        msg("err", "❌ 删除失败：" + (e.status ? explain(e) : esc(e.message)));
+        btn.disabled = false; btn.textContent = "删除";
+      });
+  }
+
+  /* ---------- 启动 ---------- */
+  loadTools(false);
+  if (cfg.owner && cfg.repo && cfg.token) { /* 自动测试留给用户点 */ }
+})();
+</script>
+</body>
+</html>
