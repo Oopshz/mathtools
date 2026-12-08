@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>管理后台 · 工具站</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
 <style>
 *{box-sizing:border-box}
 :root{
@@ -138,13 +139,14 @@ tr:last-child td{border-bottom:0}
     <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap">
       <button class="btn primary" id="btnTest">测试连接</button>
       <label class="hint" style="display:flex; align-items:center; gap:6px; cursor:pointer">
-        <input type="checkbox" id="remember" style="width:auto; height:auto"> 在本机记住（仅存这个浏览器）
+        <input type="checkbox" id="remember" style="width:auto; height:auto"> 在这台电脑上记住（不勾则关掉标签页即失效）
       </label>
       <span class="spacer"></span>
       <a class="btn sm" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去创建令牌 ↗</a>
     </div>
     <div class="hint" style="margin-top:10px">
-      令牌只在你的浏览器里，直接发给 GitHub，不经过任何第三方。<b>不要</b>把它写进仓库文件。
+      令牌只在你的浏览器里，直接发给 GitHub，不经过任何第三方。<b>不要</b>把它写进仓库文件。<br>
+      建议用 <b>Fine-grained</b> 令牌：只授权这个仓库、只给 <b>Contents: Read and write</b>、有效期设 30~90 天。这样即使泄露，影响也只限于这一个仓库的内容。
     </div>
   </div>
 
@@ -251,7 +253,10 @@ tr:last-child td{border-bottom:0}
   (function loadCfg() {
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(LSKEY) || "null"); } catch (e) {}
-    if (saved) { cfg = Object.assign(cfg, saved); $("#remember").checked = true; }
+    if (!saved) { try { saved = JSON.parse(sessionStorage.getItem(LSKEY) || "null"); } catch (e) {} }
+    if (saved) { cfg = Object.assign(cfg, saved); }
+    // 只有令牌真的存进了 localStorage 才回显"记住"
+    try { $("#remember").checked = !!localStorage.getItem(LSKEY); } catch (e) {}
     if (!cfg.owner || !cfg.repo) {
       var host = location.hostname.split(".");
       if (location.hostname.indexOf("github.io") > -1) {
@@ -271,8 +276,12 @@ tr:last-child td{border-bottom:0}
     cfg.repo = $("#fRepo").value.trim();
     cfg.branch = $("#fBranch").value.trim();
     cfg.token = $("#fToken").value.trim();
-    if ($("#remember").checked) { try { localStorage.setItem(LSKEY, JSON.stringify(cfg)); } catch (e) {} }
-    else { try { localStorage.removeItem(LSKEY); } catch (e) {} }
+    // 默认只存当前会话（关掉标签页即失效）；勾选"记住"才落盘到 localStorage
+    var data = JSON.stringify({ owner: cfg.owner, repo: cfg.repo, branch: cfg.branch, token: cfg.token });
+    try {
+      if ($("#remember").checked) { localStorage.setItem(LSKEY, data); sessionStorage.removeItem(LSKEY); }
+      else { localStorage.removeItem(LSKEY); sessionStorage.setItem(LSKEY, data); }
+    } catch (e) {}
     syncTag();
   }
 

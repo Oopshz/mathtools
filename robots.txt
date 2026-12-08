@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /admin.html
+
+# 后台页面仅供站长自己使用，不希望被搜索引擎收录
